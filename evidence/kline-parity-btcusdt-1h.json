@@ -1,0 +1,14 @@
+{
+  "test": "kline-parity",
+  "symbol": "BTCUSDT",
+  "interval": "1h",
+  "requested": 48,
+  "joined": 48,
+  "ranAtUtc": "2026-11-28T23:48:48.160Z",
+  "medianCloseGapPct": 0.0134,
+  "maxCloseGapPct": 1.56812,
+  "medianLowGapPct": 0.06812,
+  "maxLowGapPct": 1.28391,
+  "thresholdPct": 0.1,
+  "pass": true
+}
