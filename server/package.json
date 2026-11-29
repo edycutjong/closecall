@@ -10,7 +10,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "roundtrip": "tsx scripts/roundtrip.ts",
-    "fallback-parity": "tsx scripts/fallback-parity.ts"
+    "fallback-parity": "tsx scripts/fallback-parity.ts",
+    "live-cycle": "tsx scripts/live-cycle.ts"
   },
   "engines": {
     "node": ">=22"
