@@ -1,0 +1,147 @@
+{
+  "what": "k.x close vs (a) /fapi/v1/klines?limit=2 row at boundary + 3 s and (b) the shipped fallback (last aggTrade before the boundary, two equal reads), Binance Futures TESTNET, 1m",
+  "symbol": "BTCUSDT",
+  "bars": 12,
+  "equal": 10,
+  "klinesRowAt3sEqual": 10,
+  "shippedFallbackEqual": 12,
+  "kxLatencyMs": {
+    "median": 389,
+    "max": 1049
+  },
+  "generatedAt": "2026-11-29T01:11:05.206Z",
+  "rows": [
+    {
+      "openTimeUtc": "2026-11-29T00:59:00.000Z",
+      "openTime": 1795913940000,
+      "kxClose": "59204.20",
+      "kxLatencyMs": 791,
+      "restClose": "59204.20",
+      "equal": true,
+      "fallbackClose": 59204.2,
+      "fallbackEqual": true,
+      "fallbackDecidedAtMs": 5279
+    },
+    {
+      "openTimeUtc": "2026-11-29T01:00:00.000Z",
+      "openTime": 1795914000000,
+      "kxClose": "59213.40",
+      "kxLatencyMs": 293,
+      "restClose": "59213.40",
+      "equal": true,
+      "fallbackClose": 59213.4,
+      "fallbackEqual": true,
+      "fallbackDecidedAtMs": 5269
+    },
+    {
+      "openTimeUtc": "2026-11-29T01:01:00.000Z",
+      "openTime": 1795914060000,
+      "kxClose": "59200.00",
+      "kxLatencyMs": 576,
+      "restClose": "59200.00",
+      "equal": true,
+      "fallbackClose": 59200,
+      "fallbackEqual": true,
+      "fallbackDecidedAtMs": 5304
+    },
+    {
+      "openTimeUtc": "2026-11-29T01:02:00.000Z",
+      "openTime": 1795914120000,
+      "kxClose": "59213.50",
+      "kxLatencyMs": 529,
+      "restClose": "59197.10",
+      "equal": false,
+      "fallbackClose": 59213.5,
+      "fallbackEqual": true,
+      "fallbackDecidedAtMs": 5197
+    },
+    {
+      "openTimeUtc": "2026-11-29T01:03:00.000Z",
+      "openTime": 1795914180000,
+      "kxClose": "59213.50",
+      "kxLatencyMs": 1049,
+      "restClose": "59213.50",
+      "equal": true,
+      "fallbackClose": 59213.5,
+      "fallbackEqual": true,
+      "fallbackDecidedAtMs": 5192
+    },
+    {
+      "openTimeUtc": "2026-11-29T01:04:00.000Z",
+      "openTime": 1795914240000,
+      "kxClose": "59213.40",
+      "kxLatencyMs": 351,
+      "restClose": "59213.40",
+      "equal": true,
+      "fallbackClose": 59213.4,
+      "fallbackEqual": true,
+      "fallbackDecidedAtMs": 5202
+    },
+    {
+      "openTimeUtc": "2026-11-29T01:05:00.000Z",
+      "openTime": 1795914300000,
+      "kxClose": "59213.40",
+      "kxLatencyMs": 87,
+      "restClose": "59213.40",
+      "equal": true,
+      "fallbackClose": 59213.4,
+      "fallbackEqual": true,
+      "fallbackDecidedAtMs": 5198
+    },
+    {
+      "openTimeUtc": "2026-11-29T01:06:00.000Z",
+      "openTime": 1795914360000,
+      "kxClose": "59194.30",
+      "kxLatencyMs": 389,
+      "restClose": "59194.30",
+      "equal": true,
+      "fallbackClose": 59194.3,
+      "fallbackEqual": true,
+      "fallbackDecidedAtMs": 5213
+    },
+    {
+      "openTimeUtc": "2026-11-29T01:07:00.000Z",
+      "openTime": 1795914420000,
+      "kxClose": "59194.30",
+      "kxLatencyMs": 89,
+      "restClose": "59194.30",
+      "equal": true,
+      "fallbackClose": 59194.3,
+      "fallbackEqual": true,
+      "fallbackDecidedAtMs": 5198
+    },
+    {
+      "openTimeUtc": "2026-11-29T01:08:00.000Z",
+      "openTime": 1795914480000,
+      "kxClose": "59194.30",
+      "kxLatencyMs": 162,
+      "restClose": "59194.30",
+      "equal": true,
+      "fallbackClose": 59194.3,
+      "fallbackEqual": true,
+      "fallbackDecidedAtMs": 5349
+    },
+    {
+      "openTimeUtc": "2026-11-29T01:09:00.000Z",
+      "openTime": 1795914540000,
+      "kxClose": "59199.50",
+      "kxLatencyMs": 377,
+      "restClose": "59199.30",
+      "equal": false,
+      "fallbackClose": 59199.5,
+      "fallbackEqual": true,
+      "fallbackDecidedAtMs": 5191
+    },
+    {
+      "openTimeUtc": "2026-11-29T01:10:00.000Z",
+      "openTime": 1795914600000,
+      "kxClose": "59202.90",
+      "kxLatencyMs": 728,
+      "restClose": "59202.90",
+      "equal": true,
+      "fallbackClose": 59202.9,
+      "fallbackEqual": true,
+      "fallbackDecidedAtMs": 5206
+    }
+  ]
+}

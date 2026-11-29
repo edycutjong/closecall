@@ -125,13 +125,15 @@ describe('service — the moment', () => {
   it('reconnect mid-window: GET /api/state carries the countdown (boundary, serverNow, grace)', async () => {
     await boot();
     await svc.arm({ via: 'long-press', line: 59_350 });
-    watcher.tick(59_340);
     vi.setSystemTime(T0 + 47_000);
+    watcher.tick(59_340);
     const s = await svc.snapshot();
     expect(s.frame.phase).toMatchObject({ kind: 'countdown', secsLeft: 13, boundary: T0 + M, barOpenTime: T0 });
     expect(s.serverNow).toBe(T0 + 47_000);
     expect(s.graceMs).toBe(1000);
-    expect(s.frame).toMatchObject({ price: 59_340, line: 59_350, relation: 'BELOW' });
+    expect(s.frame).toMatchObject({ price: 59_340, line: 59_350, relation: 'BELOW', priceStale: false });
+    vi.setSystemTime(T0 + 53_000); // 6 s without a tick
+    expect(svc.frameData()).toMatchObject({ relation: null, priceStale: true });
   });
   it('pushes a frame every countdown second', async () => {
     await boot();
@@ -223,5 +225,131 @@ describe('missed bar', () => {
     watcher.close({ openTime: T0, close: 1, source: 'ws' }); // a late k.x can't fire a missed bar
     await vi.advanceTimersByTimeAsync(10);
     expect(x.count('reduceOnlyClose')).toBe(0);
+  });
+});
+
+describe('round-1 QA fixes', () => {
+  it('a veto keyed to a wrong / NaN bar is refused, never acknowledged', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    vi.setSystemTime(T0 + 50_000);
+    expect(svc.veto('glasses', NaN)).toMatchObject({ ok: false, reason: 'bad-bar' });
+    expect(svc.veto('glasses', T0 + 1)).toMatchObject({ ok: false, reason: 'bad-bar' });
+    expect(svc.veto('glasses', T0 - M)).toMatchObject({ ok: false, reason: 'bad-bar' });
+    expect(svc.veto('glasses', T0).ok).toBe(true);
+  });
+  it('crash between "decided: fire" and the outcome → the close is resumed on start with the same client id', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    const saved = JSON.parse(JSON.stringify(svc.store.state));
+    const cid = `cc-${saved.rule.id}-${T0}`;
+    saved.rule.decided[String(T0)] = 'fire';
+    saved.pendingFire = { ruleId: saved.rule.id, barOpenTime: T0, clientOrderId: cid, close: 59_340, source: 'ws' };
+    svc.stop();
+    vi.setSystemTime(T0 + M + 5_000);
+    const store2 = new Store(':memory:');
+    store2.state = saved;
+    const svc2 = new CloseCallService({ exchange: x, store: store2, watcherFactory: (s, i) => (watcher = new FakeWatcher(s, i)), pollMs: 1e9 });
+    await svc2.start();
+    expect(x.calls.filter((c) => c.m === 'reduceOnlyClose').map((c) => c.args[3])).toEqual([cid]);
+    expect(store2.state.pendingFire).toBeNull();
+    expect(store2.state.log.some((e) => e.kind === 'resume')).toBe(true);
+    expect(svc2.activity).toMatchObject({ kind: 'result', outcome: 'closed' });
+    svc2.stop();
+  });
+  it('an order-path throw never leaves the service stuck in "closing"', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    x.closeQ.push(() => {
+      throw new Error('boom');
+    });
+    x.queryQ.push(new Error('q1'), new Error('q2'), new Error('q3'));
+    vi.setSystemTime(T0 + M + 1_000);
+    watcher.close({ openTime: T0, close: 59_340, source: 'ws' });
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(svc.activity.kind).not.toBe('closing');
+    expect(svc.store.state.log.at(-1)!.text).toBe('NOT closed | stop on Binance');
+    expect(svc.rule).not.toBeNull(); // stop still live → rule stays on record
+  });
+  it('two simultaneous arms (long press + phone) place ONE stop', async () => {
+    await boot();
+    const [a, b] = await Promise.all([svc.arm({ via: 'long-press', line: 59_350 }), svc.arm({ via: 'phone', line: 59_350 })]);
+    expect(a).toBe(b);
+    expect(x.count('placeDisasterStop')).toBe(1);
+  });
+  it('auto-disarm whose stop cancel fails keeps an orphan record and retries it on the next poll', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    x.amt = 0;
+    x.cancelQ.push(new Error('net'));
+    await svc.poll();
+    expect(svc.rule).toBeNull();
+    // the same poll already retried once (cancel queue now default OK) → cleared
+    expect(svc.store.state.orphanStops).toHaveLength(0);
+    expect(svc.store.state.log.some((e) => e.kind === 'orphan-cleared')).toBe(true);
+  });
+  it('dust keeps the stop while the position is open, clears it once flat', async () => {
+    await boot();
+    x.filters.minQty = 0.001;
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    const cid = `cc-${svc.rule!.id}-${T0}`;
+    x.closeQ.push(() => {
+      x.amt = 0.0005;
+      return x.fill(cid, 0.0015, 'PARTIALLY_FILLED');
+    });
+    vi.setSystemTime(T0 + M + 1_000);
+    watcher.close({ openTime: T0, close: 59_340, source: 'ws' });
+    await vi.advanceTimersByTimeAsync(50);
+    expect(svc.store.state.log.some((e) => e.text === 'Dust left | stop on Binance')).toBe(true);
+    await svc.poll();
+    expect(svc.store.state.orphanStops).toHaveLength(1);
+    expect(x.count('cancelDisasterStop')).toBe(0);
+    x.amt = 0;
+    await svc.poll();
+    expect(svc.store.state.orphanStops).toHaveLength(0);
+    expect(x.count('cancelDisasterStop')).toBe(1);
+  });
+  it('a missing exchange stop is re-placed; refused → "Stop missing on Binance | re-arm"', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    (x as any).stopIsLive = async () => false;
+    await svc.checkStop();
+    expect(x.count('placeDisasterStop')).toBe(2);
+    expect(svc.store.state.log.at(-1)!.text).toBe('Stop was missing | re-placed on Binance');
+    x.stopQ.push(new Error('refused'));
+    await svc.checkStop();
+    expect(svc.store.state.log.at(-1)!.text).toBe('Stop missing on Binance | re-arm');
+  });
+  it('REST-decided bars are audited too', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    x.klines = async () => [[T0, '', '', '', '59360']];
+    vi.setSystemTime(T0 + M + 5_000);
+    watcher.close({ openTime: T0, close: 59_360, source: 'rest' });
+    await vi.advanceTimersByTimeAsync(61_000);
+    expect(svc.store.state.log.some((e) => e.kind === 'audit')).toBe(true);
+  });
+  it('a bar that closed while the watcher was down is caught up via the fallback', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    const calls: number[] = [];
+    vi.setSystemTime(T0 + M + 10_000);
+    (watcher as any).fallbackFor = async (o: number) => {
+      calls.push(o);
+      return null;
+    };
+    watcher.emit('reconnected');
+    expect(calls).toEqual([T0]);
+  });
+  it('armed snapshot does not wait on the preset klines call', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    let hit = 0;
+    x.klines = async () => {
+      hit++;
+      return [];
+    };
+    await svc.snapshot();
+    expect(hit).toBe(0);
   });
 });

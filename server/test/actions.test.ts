@@ -31,6 +31,15 @@ describe('arm (atomic)', () => {
     expect(r).toMatchObject({ ok: false, reason: 'stop-refused', message: 'NOT armed | stop refused', code: -2021 });
     if (!r.ok) expect(r.attempts).toHaveLength(2);
   });
+  it('stop POST outcome unknown → cancels the deterministic id everywhere before reporting NOT armed', async () => {
+    const x = new FakeExchange();
+    const cleaned: string[] = [];
+    (x as any).cancelStopEverywhere = async (_s: string, id: string) => (cleaned.push(id), true);
+    x.stopQ.push(new (await import('../src/binance.js')).DisasterStopError('net', [], null, true));
+    const r = await armRule(x, { symbol: 'BTCUSDT', line: 59_800, interval: '1h', disasterPct: 1.5, ruleId: 'r1' });
+    expect(r.ok).toBe(false);
+    expect(cleaned).toEqual(['cc-r1-ds']);
+  });
   it('refused in hedge mode before touching the position', async () => {
     const x = new FakeExchange();
     x.hedge = true;
@@ -188,6 +197,29 @@ describe('close — failure path (spec §6)', () => {
     const o = await executeClose(x, rule, BAR);
     expect(o.kind).not.toBe('closed');
     expect(x.count('cancelDisasterStop')).toBe(0);
+  });
+});
+
+describe('post-order re-read fails', () => {
+  it('FILLED in full but positionRisk unreachable → closed, stop NOT cancelled (deferred), no remainder order', async () => {
+    const x = new FakeExchange();
+    const rule = await armed(x);
+    x.positionQ.push(0.002, new Error('down'), new Error('down'));
+    const o = await executeClose(x, rule, BAR);
+    expect(o).toMatchObject({ kind: 'closed', stopCancelled: false });
+    expect(x.count('reduceOnlyClose')).toBe(1);
+    expect(x.count('cancelDisasterStop')).toBe(0);
+  });
+  it('filters unavailable → uses the ones stored at arm time, never guessed step sizes', async () => {
+    const x = new FakeExchange();
+    x.filters = { tickSize: 0.1, stepSize: 0.0001, minQty: 0.0001, pricePrecision: 2, quantityPrecision: 4 };
+    const rule = await armed(x);
+    (x as any).symbolFilters = async () => {
+      throw new Error('down');
+    };
+    x.amt = 0.0025;
+    await executeClose(x, rule, BAR);
+    expect(x.calls.find((c) => c.m === 'reduceOnlyClose')!.args[2]).toBe('0.0025');
   });
 });
 

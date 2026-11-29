@@ -27,13 +27,17 @@ export interface PersistedState {
   log: LogEvent[];
   /** sha256 hex of bearer tokens; raw tokens are never stored. */
   tokenHashes: string[];
+  /** Set before a close order leaves, cleared after its outcome: a crash in between is resumed on start. */
+  pendingFire: { ruleId: string; barOpenTime: number; clientOrderId: string; close: number; source: 'ws' | 'rest' } | null;
+  /** Stops the exchange may still hold with no rule behind them; retried every poll until confirmed gone. */
+  orphanStops: Array<{ symbol: string; stop: { endpoint: 'order' | 'algoOrder'; clientId: string; stopPrice: number }; reason: string; keepWhileOpen: boolean; since: number }>;
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_STATE_PATH = process.env.CC_STATE_FILE ?? resolve(here, '..', '.data', 'state.json');
 
 export function defaultState(): PersistedState {
-  return { version: 1, rule: null, prefs: { symbol: 'BTCUSDT', interval: '1h', disasterPct: 1.5, lines: {} }, log: [], tokenHashes: [] };
+  return { version: 1, rule: null, prefs: { symbol: 'BTCUSDT', interval: '1h', disasterPct: 1.5, lines: {} }, log: [], tokenHashes: [], pendingFire: null, orphanStops: [] };
 }
 
 /**

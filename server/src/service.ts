@@ -8,8 +8,8 @@ import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { armRule, disarmRule, executeClose, type ArmedRule, type CloseOutcome, type ExchangePort } from './actions.js';
-import { boundaryOf, cancelVeto, decide, GRACE_MS, isBreach, intervalLabel, phaseAt, positionCheck, veto, isInterval, type ClosedBar, type Interval, type Phase } from './engine.js';
-import { errInfo, type Position } from './binance.js';
+import { barOpenAt, boundaryOf, cancelVeto, clientOrderId, closeSide, decide, GRACE_MS, INTERVAL_MS, isBreach, intervalLabel, KX_FALLBACK_MS, phaseAt, positionCheck, veto, isInterval, type ClosedBar, type Interval, type Phase } from './engine.js';
+import { errInfo, toStep, type Position } from './binance.js';
 import { KlineWatcher, type Tick } from './klines.js';
 import { Store, type LogEvent } from './store.js';
 import { EVIDENCE_DIR } from './evidence.js';
@@ -26,10 +26,16 @@ export interface WatcherLike {
   on(ev: 'close', fn: (b: ClosedBar) => void): unknown;
   on(ev: 'status', fn: (s: unknown) => void): unknown;
   on(ev: 'missed', fn: (m: { openTime: number }) => void): unknown;
+  on(ev: 'late-kx', fn: (m: { openTime: number; restClose: number; kxClose: number }) => void): unknown;
+  on(ev: 'reconnected', fn: () => void): unknown;
+  fallbackFor?(openTime: number): Promise<ClosedBar | null>;
 }
 
 export interface ServiceOptions {
-  exchange: ExchangePort & { klines?(symbol: string, interval: string, limit?: number, startTime?: number): Promise<any[][]>; syncTime?(): Promise<number> };
+  exchange: ExchangePort & {
+    klines?(symbol: string, interval: string, limit?: number, startTime?: number): Promise<any[][]>;
+    syncTime?(): Promise<number>;
+  };
   store: Store;
   watcherFactory?: (symbol: string, interval: Interval, now: () => number) => WatcherLike;
   /** Write per-fire timing evidence (boundary → order accepted) to build/evidence/fires/. */
@@ -62,6 +68,10 @@ export class CloseCallService extends EventEmitter {
   position: Position | null = null;
   positionAt = 0;
   lastPrice: number | null = null;
+  lastPriceAt = 0;
+  private pollCount = 0;
+  private armInFlight: Promise<any> | null = null;
+  private presetFailedAt = 0;
   activity: Activity = { kind: 'idle' };
   private preset: { symbol: string; low: number; high: number; at: number } | null = null;
   private readonly opts: ServiceOptions;
@@ -89,6 +99,8 @@ export class CloseCallService extends EventEmitter {
     if (this.rule) {
       this.store.log('restored', `Still armed | ${intervalLabel(this.rule.interval)} ${this.rule.side === 'LONG' ? '<' : '>'} ${fmt(this.rule.line)}`, { ruleId: this.rule.id });
       this.startWatcher(this.rule.symbol, this.rule.interval);
+      await this.resumePendingFire();
+      void this.checkStop();
     }
     this.pollTimer = setInterval(() => void this.poll(), this.opts.pollMs ?? 15_000);
     this.frameTimer = setInterval(() => this.frame(), this.opts.frameMs ?? 250);
@@ -109,6 +121,7 @@ export class CloseCallService extends EventEmitter {
     const w = this.watcherFactory(symbol, interval, () => this.now());
     w.on('tick', (t: Tick) => {
       this.lastPrice = t.price;
+      this.lastPriceAt = this.now();
     });
     w.on('close', (b: ClosedBar) => {
       if (b.source === 'ws') this.kxSeenAt.set(b.openTime, this.now());
@@ -116,8 +129,11 @@ export class CloseCallService extends EventEmitter {
     });
     w.on('status', () => this.emit('state'));
     w.on('missed', (m: { openTime: number }) => this.onMissed(m.openTime));
+    w.on('late-kx', (m) => this.store.log('late-kx', 'late k.x disagrees with the fallback close', { ...m }, this.now()));
+    w.on('reconnected', () => this.catchUp());
     w.start();
     this.watcher = w;
+    this.catchUp();
   }
 
   /** 15 s positionRisk poll: drives the POSITION card and auto-disarm (gone / flipped). */
@@ -131,7 +147,9 @@ export class CloseCallService extends EventEmitter {
       if (r && this.activity.kind !== 'closing') {
         const chk = positionCheck(r.side, this.position.positionAmt);
         if (chk !== 'ok') await this.autoDisarm(chk);
+        else if (++this.pollCount % 4 === 0) await this.checkStop();
       }
+      await this.sweepOrphanStops(this.position);
       this.emit('state');
     } catch (e) {
       this.emit('error', e);
@@ -142,6 +160,7 @@ export class CloseCallService extends EventEmitter {
     const r = this.rule;
     if (!r) return;
     const res = await disarmRule(this.x, r);
+    if (!res.ok) this.addOrphanStop(r, `auto-disarm-${chk}`, false);
     this.store.state.rule = null;
     this.watcher?.stop();
     this.watcher = null;
@@ -161,7 +180,7 @@ export class CloseCallService extends EventEmitter {
   /** Last closed 1H bar's low/high — the labelled preset ("preset — edit it"), a market fact, not advice. */
   async presetLines(symbol: string): Promise<{ low: number; high: number } | null> {
     if (this.preset && this.preset.symbol === symbol && this.now() - this.preset.at < 60_000) return this.preset;
-    if (!this.x.klines) return null;
+    if (!this.x.klines || this.now() - this.presetFailedAt < 30_000) return null;
     try {
       const rows = await this.x.klines(symbol, '1h', 2);
       const closed = rows[0];
@@ -169,6 +188,7 @@ export class CloseCallService extends EventEmitter {
       this.preset = { symbol, low: Number(closed[3]), high: Number(closed[2]), at: this.now() };
       return this.preset;
     } catch {
+      this.presetFailedAt = this.now();
       return null;
     }
   }
@@ -212,7 +232,17 @@ export class CloseCallService extends EventEmitter {
   }
 
   /** All three arm paths (long press, menu, phone button) land here. Idempotent: an armed rule is returned as-is. */
-  async arm(req: { line?: number; interval?: string; disasterPct?: number; via: 'long-press' | 'menu' | 'phone' }) {
+  arm(req: { line?: number; interval?: string; disasterPct?: number; via: 'long-press' | 'menu' | 'phone' }) {
+    // One arm at a time: a long press and the phone button together must not place two stops.
+    if (this.armInFlight) return this.armInFlight;
+    const p = this.armInner(req).finally(() => {
+      this.armInFlight = null;
+    });
+    this.armInFlight = p;
+    return p;
+  }
+
+  private async armInner(req: { line?: number; interval?: string; disasterPct?: number; via: 'long-press' | 'menu' | 'phone' }) {
     if (this.rule) return { ok: true as const, rule: this.rule, already: true };
     if (this.activity.kind === 'closing') return { ok: false as const, reason: 'closing', message: 'Close in progress' };
     const prefs = this.store.state.prefs;
@@ -282,7 +312,8 @@ export class CloseCallService extends EventEmitter {
     if (!r) return { ok: false, reason: 'not-armed' as const };
     if (this.activity.kind === 'closing') return { ok: false, reason: 'too-late' as const, text: 'too late | closing' };
     const ph = phaseAt(r, now);
-    const bar = barOpenTime ?? ph.barOpenTime;
+    if (barOpenTime !== undefined && barOpenTime !== ph.barOpenTime) return { ok: false, reason: 'bad-bar' as const, serverNow: now };
+    const bar = ph.barOpenTime;
     const res = veto(r, bar, now, source);
     if (res.ok) {
       this.store.save();
@@ -313,8 +344,21 @@ export class CloseCallService extends EventEmitter {
     this.setResult('missed', 'No close data | stop on Binance', { barOpenTime: openTime, stopPrice: r.stop.stopPrice });
   }
 
-  /** k.x (or REST fallback) → decide → persist → close. Never before boundary + grace. */
+  /** k.x (or REST fallback) → decide → persist → close. Never before boundary + grace. Never throws. */
   async onBarClose(bar: ClosedBar): Promise<void> {
+    try {
+      await this.onBarCloseInner(bar);
+    } catch (e) {
+      this.emit('error', e);
+      try {
+        this.store.log('engine-error', `engine error | ${errInfo(e).msg}`, { barOpenTime: bar.openTime });
+      } catch {
+        /* disk full etc.: the exchange-held stop still protects */
+      }
+    }
+  }
+
+  private async onBarCloseInner(bar: ClosedBar): Promise<void> {
     const r = this.rule;
     if (!r) return;
     const now = this.now();
@@ -329,9 +373,12 @@ export class CloseCallService extends EventEmitter {
       return;
     }
     if (d.action === 'duplicate' || d.action === 'before-arm') return;
-    this.store.save(); // decision persisted before any order leaves
-    if (bar.source === 'ws') this.scheduleAudit(r, bar, d.action);
-    const label = intervalLabel(r.interval);
+    if (d.action === 'fire') {
+      // Persist the intent BEFORE any order leaves: a crash between here and the outcome is resumed on start.
+      this.store.state.pendingFire = { ruleId: r.id, barOpenTime: d.barOpenTime, clientOrderId: d.clientOrderId, close: d.close, source: bar.source };
+    }
+    this.store.save();
+    this.scheduleAudit(r, bar, d.action);
     if (d.action === 'hold') {
       this.setResult('held', `Bar closed ${r.side === 'LONG' ? 'above' : 'below'} | holding`, { close: d.close, line: r.line, barOpenTime: d.barOpenTime, source: bar.source });
       return;
@@ -341,46 +388,63 @@ export class CloseCallService extends EventEmitter {
       this.setResult('vetoed', 'Vetoed | stop still on exchange', { close: d.close, line: r.line, breach: d.breach, barOpenTime: d.barOpenTime, vetoSource: v?.source, vetoAt: v?.at, source: bar.source });
       return;
     }
-    // fire
-    const boundary = boundaryOf(d.barOpenTime, r.interval);
-    this.activity = { kind: 'closing', barOpenTime: d.barOpenTime, close: d.close, since: now };
-    this.store.log('closing', `Closing | ${label} closed ${fmt(d.close)}`, { close: d.close, line: r.line, clientOrderId: d.clientOrderId, source: bar.source }, now);
+    await this.fire(r, d.barOpenTime, d.close, bar.source, d);
+  }
+
+  /** The close itself (also the crash-resume path). activity never stays 'closing'. */
+  private async fire(r: ArmedRule, barOpenTime: number, close: number, source: ClosedBar['source'], decision: unknown): Promise<void> {
+    const boundary = boundaryOf(barOpenTime, r.interval);
+    const now = this.now();
+    this.activity = { kind: 'closing', barOpenTime, close, since: now };
+    this.store.log('closing', `Closing | ${intervalLabel(r.interval)} closed ${fmt(close)}`, { close, line: r.line, clientOrderId: clientOrderId(r.id, barOpenTime), source }, now);
     this.emit('state');
     const sendAt = this.now();
     let outcome: CloseOutcome;
     try {
-      outcome = await executeClose(this.x, r, d.barOpenTime, (ev, data) => this.store.log(`close:${ev}`, ev, data, this.now()));
+      outcome = await executeClose(this.x, r, barOpenTime, (ev, data) => this.store.log(`close:${ev}`, ev, data, this.now()));
     } catch (e) {
       outcome = { kind: 'not-closed', code: errInfo(e).code, message: errInfo(e).msg };
+    } finally {
+      if (this.activity.kind === 'closing') this.activity = { kind: 'idle' };
     }
     const doneAt = this.now();
+    const accepted = outcome.kind === 'closed' && outcome.exchangeTime ? outcome.exchangeTime : null;
     const timing = {
       boundary,
       graceEnd: boundary + GRACE_MS,
-      kxSeenAt: this.kxSeenAt.get(d.barOpenTime) ?? null,
-      decisionSource: bar.source,
+      kxSeenAt: this.kxSeenAt.get(barOpenTime) ?? null,
+      decisionSource: source,
       sendAt,
       doneAt,
-      exchangeTime: outcome.kind === 'closed' ? outcome.exchangeTime : null,
-      boundaryToOrderAcceptedMs: outcome.kind === 'closed' && outcome.exchangeTime ? outcome.exchangeTime - boundary : null,
+      exchangeTime: accepted,
+      /** grace end → exchange accepted: the latency the product adds after the veto window closes. */
+      graceEndToOrderAcceptedMs: accepted ? accepted - boundary - GRACE_MS : null,
+      /** boundary → accepted: includes the mandatory 1,000 ms grace (and, on fallback bars, the REST confirmation wait). */
+      boundaryToOrderAcceptedMs: accepted ? accepted - boundary : null,
     };
-    this.writeFireEvidence(r, d, outcome, timing);
-    if (outcome.kind === 'not-closed' || outcome.kind === 'dust') {
-      // Rule stays on record but the stop is still live on the exchange; keep it armed so the lens shows the stop.
-      this.activity = { kind: 'idle' };
-      const text = outcome.kind === 'dust' ? 'Dust left | stop on Binance' : 'NOT closed | stop on Binance';
-      this.setResult(outcome.kind, text, { ...outcome, stopPrice: r.stop.stopPrice, ...timing });
-      if (outcome.kind === 'dust') {
-        this.store.state.rule = null;
-        this.watcher?.stop();
-        this.watcher = null;
-        this.store.save();
-      }
+    this.store.state.pendingFire = null;
+    try {
+      this.writeFireEvidence(r, decision, outcome, timing);
+    } catch {
+      /* evidence is best-effort; the order outcome is logged below */
+    }
+    if (outcome.kind === 'not-closed') {
+      // Rule stays armed on record: the disaster stop is still live on the exchange and the lens must say so.
+      this.setResult(outcome.kind, 'NOT closed | stop on Binance', { ...outcome, stopPrice: r.stop.stopPrice, ...timing });
       return;
     }
     this.store.state.rule = null;
     this.watcher?.stop();
     this.watcher = null;
+    if (outcome.kind === 'dust') {
+      // The closePosition stop covers the dust: keep it while the position is open, clear it once flat.
+      this.addOrphanStop(r, 'dust', true);
+      this.setResult('dust', 'Dust left | stop on Binance', { ...outcome, stopPrice: r.stop.stopPrice, ...timing });
+      return;
+    }
+    // Stop not confirmed cancelled: remove it only once the position reads flat (it may still be the only protection),
+    // except after a flip / hedge switch, where a closePosition stop for the old side must go regardless.
+    if ('stopCancelled' in outcome && !outcome.stopCancelled) this.addOrphanStop(r, `after-${outcome.kind}`, outcome.kind !== 'flipped' && outcome.kind !== 'hedge-mode');
     const texts: Record<string, string> = {
       closed: outcome.kind === 'closed' ? `Closed ${outcome.qty} ${baseAsset(r.symbol)} | fill ${fmt(outcome.avgPrice)}` : '',
       'closed-by-disaster-stop': 'Closed by disaster stop',
@@ -388,8 +452,86 @@ export class CloseCallService extends EventEmitter {
       flipped: 'Position flipped | disarmed',
       'hedge-mode': 'Hedge mode | switch to one-way',
     };
-    this.setResult(outcome.kind, texts[outcome.kind] ?? outcome.kind, { ...outcome, close: d.close, line: r.line, ...timing });
+    this.setResult(outcome.kind, texts[outcome.kind] ?? outcome.kind, { ...outcome, close, line: r.line, ...timing });
     void this.poll();
+  }
+
+  /** A stop the exchange may still hold with no rule behind it. Retried every poll until confirmed gone. */
+  private addOrphanStop(r: ArmedRule, reason: string, keepWhileOpen: boolean): void {
+    this.store.state.orphanStops.push({ symbol: r.symbol, stop: { endpoint: r.stop.endpoint, clientId: r.stop.clientId, stopPrice: r.stop.stopPrice }, reason, keepWhileOpen, since: this.now() });
+    this.store.save();
+  }
+
+  private async sweepOrphanStops(position: Position | null): Promise<void> {
+    const list = this.store.state.orphanStops;
+    if (!list.length) return;
+    const keep: typeof list = [];
+    for (const o of list) {
+      const open = position && position.symbol === o.symbol && position.positionAmt !== 0;
+      if (o.keepWhileOpen && open) {
+        keep.push(o);
+        continue;
+      }
+      try {
+        await this.x.cancelDisasterStop(o.symbol, o.stop);
+        this.store.log('orphan-cleared', 'Leftover stop removed', { ...o }, this.now());
+      } catch {
+        keep.push(o);
+      }
+    }
+    this.store.state.orphanStops = keep;
+    this.store.save();
+  }
+
+  /** After a crash between "decided: fire" and the outcome: finish the close with the same client id. */
+  private async resumePendingFire(): Promise<void> {
+    const pf = this.store.state.pendingFire;
+    const r = this.rule;
+    if (!pf) return;
+    if (!r || pf.ruleId !== r.id) {
+      this.store.state.pendingFire = null;
+      this.store.save();
+      return;
+    }
+    this.store.log('resume', 'Resuming close after restart', { ...pf }, this.now());
+    await this.fire(r, pf.barOpenTime, pf.close, pf.source, { action: 'fire', resumed: true, ...pf });
+  }
+
+  /** Is the exchange still holding the rule's disaster stop? Missing → re-place it; refused → say so loudly. */
+  async checkStop(): Promise<void> {
+    const r = this.rule;
+    if (!r || !this.x.stopIsLive || this.activity.kind === 'closing') return;
+    let live: boolean;
+    try {
+      live = await this.x.stopIsLive(r.symbol, r.stop);
+    } catch {
+      return; // unknown: check again next time
+    }
+    if (live || this.rule !== r) return;
+    if (this.position && positionCheck(r.side, this.position.positionAmt) !== 'ok') return; // poll handles gone/flipped
+    try {
+      const f = r.filters ?? (await this.x.symbolFilters(r.symbol));
+      const stop = await this.x.placeDisasterStop(r.symbol, closeSide(r.side), toStep(r.stop.stopPrice, f.tickSize), `cc-${r.id}-d${(this.now() % 1e6).toString(36)}`);
+      r.stop = stop;
+      this.store.save();
+      const e = this.store.log('stop-replaced', 'Stop was missing | re-placed on Binance', { endpoint: stop.endpoint, id: stop.id, stopPrice: stop.stopPrice }, this.now());
+      this.emit('event', e);
+      this.emit('state');
+    } catch (e) {
+      this.setResult('stop-missing', 'Stop missing on Binance | re-arm', { code: errInfo(e).code, msg: errInfo(e).msg });
+    }
+  }
+
+  /** On watcher start / WS reconnect: decide a bar that closed while we were down (never a silent skip). */
+  private catchUp(): void {
+    const r = this.rule;
+    const w = this.watcher;
+    if (!r || !w?.fallbackFor) return;
+    const now = this.now();
+    const prevOpen = barOpenAt(now, r.interval) - INTERVAL_MS[r.interval];
+    const boundary = prevOpen + INTERVAL_MS[r.interval];
+    if (boundary <= r.armedAt || String(prevOpen) in r.decided || now - boundary <= KX_FALLBACK_MS) return;
+    void w.fallbackFor(prevOpen);
   }
 
   /**
@@ -450,9 +592,12 @@ export class CloseCallService extends EventEmitter {
       graceMs: GRACE_MS,
       phase: ph,
       price: this.lastPrice,
+      priceAt: this.lastPriceAt || null,
+      /** A price older than 5 s is not shown as BELOW/ABOVE: the user decides the veto on this line. */
+      priceStale: !this.lastPriceAt || this.now() - this.lastPriceAt > 5_000,
       line: r?.line ?? null,
       side: r?.side ?? null,
-      relation: r && this.lastPrice !== null ? (this.lastPrice < r.line ? 'BELOW' : this.lastPrice > r.line ? 'ABOVE' : 'AT') : null,
+      relation: r && this.lastPrice !== null && this.lastPriceAt && this.now() - this.lastPriceAt <= 5_000 ? (this.lastPrice < r.line ? 'BELOW' : this.lastPrice > r.line ? 'ABOVE' : 'AT') : null,
       activity: this.activity,
     };
   }
@@ -460,7 +605,7 @@ export class CloseCallService extends EventEmitter {
   async snapshot() {
     const r = this.rule;
     const prefs = this.store.state.prefs;
-    const def = await this.defaultLine();
+    const def = r ? null : await this.defaultLine(); // armed: the line is the rule's; no REST call on the reconnect path
     return {
       type: 'state' as const,
       serverNow: this.now(),
@@ -483,6 +628,8 @@ export class CloseCallService extends EventEmitter {
       },
       frame: this.frameData(),
       stream: this.watcher ? { ws: this.watcher.wsState, fallbacks: this.watcher.fallbacks } : null,
+      orphanStops: this.store.state.orphanStops,
+      pendingFire: this.store.state.pendingFire,
       lastEvent: this.store.state.log.at(-1) ?? null,
       log: this.store.state.log.slice(-30),
     };

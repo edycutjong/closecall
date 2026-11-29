@@ -11,8 +11,12 @@ export type RuleSide = 'LONG' | 'SHORT';
 export type Interval = '1m' | '1h' | '4h' | '1d';
 
 export const GRACE_MS = 1000;
-/** If no k.x=true arrives within this long after the boundary, read the closed row over REST. */
+/** If no k.x=true arrives within this long after the boundary, read the close over REST (last aggTrade before it). */
 export const KX_FALLBACK_MS = 3000;
+/** Gaps between fallback reads: first at boundary + 3 s, then +2, +3, +5, +8, +13 s (last read ≈ boundary + 34 s). */
+export const FALLBACK_READ_GAPS_MS = [0, 2000, 3000, 5000, 8000, 13000];
+/** How long after the boundary a bar may still be "reading": the whole fallback schedule plus a 3 s request margin. */
+export const READING_WINDOW_MS = KX_FALLBACK_MS + FALLBACK_READ_GAPS_MS.reduce((a, b) => a + b, 0) + 3000;
 /** A veto cancel (menu-gesture guard) is honoured only within this long of its veto. */
 export const VETO_CANCEL_MS = 500;
 
@@ -96,7 +100,7 @@ export function phaseAt(rule: Pick<Rule, 'interval' | 'decided' | 'armedAt'>, no
   // ...but only if it closed after the rule was armed (a bar that closed before arming is not ours).
   if (prevBoundary > rule.armedAt && !(String(prevOpen) in rule.decided) && now - prevBoundary < ms) {
     if (now < prevBoundary + GRACE_MS) return { kind: 'grace', barOpenTime: prevOpen, boundary: prevBoundary, msLeft: 0 };
-    if (now < prevBoundary + KX_FALLBACK_MS + 34_000) return { kind: 'reading', barOpenTime: prevOpen, boundary: prevBoundary };
+    if (now < prevBoundary + READING_WINDOW_MS) return { kind: 'reading', barOpenTime: prevOpen, boundary: prevBoundary };
   }
   const boundary = currentOpen + ms;
   const win = finalWindowMs(rule.interval);
@@ -109,13 +113,16 @@ export function phaseAt(rule: Pick<Rule, 'interval' | 'decided' | 'armedAt'>, no
 
 export type VetoResult =
   | { ok: true; veto: Veto }
-  | { ok: false; reason: 'too-late' | 'not-in-window' | 'already-decided' | 'already-vetoed'; veto?: Veto };
+  | { ok: false; reason: 'too-late' | 'not-in-window' | 'already-decided' | 'already-vetoed' | 'bad-bar'; veto?: Veto };
 
 /**
  * One code path for the glasses click and the phone fallback button: same window, same grace, same idempotency.
  * Accepted iff the bar is in its final window or its grace, i.e. windowOpen ≤ now < boundary + GRACE_MS.
  */
 export function veto(rule: Rule, barOpenTime: number, now: number, source: Veto['source']): VetoResult {
+  // A veto that is acknowledged but keyed to no real bar would let the close fire: reject anything that is not an
+  // interval-aligned bar open time (NaN, strings, off-by-one).
+  if (!Number.isSafeInteger(barOpenTime) || barOpenTime % INTERVAL_MS[rule.interval] !== 0) return { ok: false, reason: 'bad-bar' };
   const key = String(barOpenTime);
   const existing = rule.vetoes[key];
   if (existing) return { ok: false, reason: 'already-vetoed', veto: existing };
@@ -134,6 +141,7 @@ export function veto(rule: Rule, barOpenTime: number, now: number, source: Veto[
  * extends the grace).
  */
 export function cancelVeto(rule: Rule, barOpenTime: number, now: number): { ok: boolean; reason?: 'no-veto' | 'too-late' | 'stale' } {
+  if (!Number.isSafeInteger(barOpenTime)) return { ok: false, reason: 'no-veto' };
   const key = String(barOpenTime);
   const v = rule.vetoes[key];
   if (!v) return { ok: false, reason: 'no-veto' };
@@ -146,7 +154,7 @@ export function cancelVeto(rule: Rule, barOpenTime: number, now: number): { ok: 
 export interface ClosedBar {
   openTime: number;
   close: number;
-  /** 'ws' = kline stream k.x=true; 'rest' = /fapi/v1/klines fallback. */
+  /** 'ws' = kline stream k.x=true; 'rest' = fallback (last aggTrade before the boundary, two equal reads). */
   source: 'ws' | 'rest';
 }
 

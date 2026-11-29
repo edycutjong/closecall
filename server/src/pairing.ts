@@ -44,9 +44,9 @@ export class Pairing {
       this.code = null;
       return { ok: false, reason: 'expired' };
     }
-    const a = Buffer.from(String(input ?? '').padEnd(6, ' ').slice(0, 6));
-    const b = Buffer.from(c.value);
-    if (!timingSafeEqual(a, b)) return { ok: false, reason: 'invalid' };
+    const str = String(input ?? '');
+    if (!/^\d{6}$/.test(str)) return { ok: false, reason: 'invalid' };
+    if (!timingSafeEqual(Buffer.from(str), Buffer.from(c.value))) return { ok: false, reason: 'invalid' };
     this.code = null; // single use
     const token = randomBytes(16).toString('hex'); // 128-bit
     this.tokenHashes.push(hashToken(token));

@@ -59,7 +59,10 @@ export function createApi(svc: CloseCallService, pairing: Pairing): { server: Se
       }
       if (req.method === 'POST' && p === '/api/pair/new') {
         // A fresh code is printed on the server's terminal; only a caller on the same machine may ask for one.
-        if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '')) return send(res, 403, { error: 'localhost only' });
+        // Behind a reverse proxy every caller looks like 127.0.0.1: refuse anything forwarded, and browsers (Origin set).
+        const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '');
+        const forwarded = req.headers['x-forwarded-for'] || req.headers.forwarded || req.headers['x-real-ip'];
+        if (!local || forwarded || req.headers.origin) return send(res, 403, { error: 'localhost terminal only' });
         svc.emit('pair-code', pairing.issue());
         return send(res, 200, { ok: true, printedOn: 'server terminal' });
       }

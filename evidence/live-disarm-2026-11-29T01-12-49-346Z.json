@@ -1,0 +1,51 @@
+{
+  "what": "Live disarm with the position open: the exchange-held stop is cancelled on its own endpoint and confirmed gone by listing",
+  "host": "https://testnet.binancefuture.com",
+  "stopEndpoint": "algoOrder",
+  "stopId": 1000000307009529,
+  "stopListedBefore": true,
+  "stopListedAfter": false,
+  "positionAfter": 0,
+  "steps": [
+    {
+      "step": "open",
+      "at": "2026-11-29T01:12:48.182Z",
+      "orderId": 28699792841,
+      "avgPrice": 59203
+    },
+    {
+      "step": "armed",
+      "at": "2026-11-29T01:12:48.651Z",
+      "line": 58602,
+      "stopEndpoint": "algoOrder",
+      "stopId": 1000000307009529,
+      "stopPrice": 57722.9,
+      "clientId": "cc-d79d273280-ds"
+    },
+    {
+      "step": "stop-listed-before",
+      "at": "2026-11-29T01:12:48.744Z",
+      "live": true
+    },
+    {
+      "step": "disarm",
+      "at": "2026-11-29T01:12:48.849Z",
+      "ok": true,
+      "already": false,
+      "glasses": "Disarmed | no stop on exchange"
+    },
+    {
+      "step": "stop-listed-after",
+      "at": "2026-11-29T01:12:49.031Z",
+      "live": false,
+      "positionStillOpen": 0.002
+    },
+    {
+      "step": "flatten",
+      "at": "2026-11-29T01:12:49.259Z",
+      "orderId": 28699792850,
+      "status": "FILLED",
+      "avgPrice": 59193
+    }
+  ]
+}

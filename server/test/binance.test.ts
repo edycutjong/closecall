@@ -104,6 +104,23 @@ describe('disaster stop: classic → algo fallback', () => {
   });
 });
 
+describe('cancel confirmation', () => {
+  it('-2011 while the stop is still listed → throws (a wrong id must not read as "gone")', async () => {
+    const { f } = fakeFetch([
+      { status: 400, body: { code: -2011, msg: 'Unknown order sent.' } },
+      { status: 200, body: [{ clientAlgoId: 'b', algoStatus: 'NEW' }] },
+    ]);
+    const bx = new BinanceClient({ creds, fetchImpl: f, evidence: () => {} });
+    await expect(bx.cancelDisasterStop('BTCUSDT', { endpoint: 'algoOrder', clientId: 'b' })).rejects.toMatchObject({ code: -2011 });
+  });
+  it('timeout on the classic stop POST → outcomeUnknown, so the caller cleans up the id on both endpoints', async () => {
+    const { f } = fakeFetch([new TypeError('fetch failed')]);
+    const bx = new BinanceClient({ creds, fetchImpl: f, evidence: () => {} });
+    const e = await bx.placeDisasterStop('BTCUSDT', 'SELL', '1', 'c').catch((x) => x);
+    expect(e.outcomeUnknown).toBe(true);
+  });
+});
+
 describe('orders', () => {
   it('reduce-only close sends reduceOnly=true + RESULT; fill price read back when RESULT omits avgPrice (testnet)', async () => {
     const { f, calls } = fakeFetch([

@@ -14,12 +14,17 @@ export interface ExchangePort {
   queryOrder(symbol: string, clientId: string): Promise<OrderResult | null>;
   placeDisasterStop(symbol: string, side: 'BUY' | 'SELL', stopPrice: string, clientId: string): Promise<DisasterStop>;
   cancelDisasterStop(symbol: string, stop: Pick<DisasterStop, 'endpoint' | 'clientId'>): Promise<{ cancelled: boolean; alreadyGone: boolean }>;
+  /** Optional: used to clean up after a stop POST with an unknown outcome, and to verify the stop is still live. */
+  cancelStopEverywhere?(symbol: string, clientId: string): Promise<boolean>;
+  stopIsLive?(symbol: string, stop: Pick<DisasterStop, 'endpoint' | 'clientId'>): Promise<boolean>;
 }
 
 export interface ArmedRule extends Rule {
   qtyAtArm: number;
   disasterPct: number;
   stop: DisasterStop;
+  /** Symbol filters read at arm time, so a cold restart never rounds with guessed step sizes. */
+  filters?: SymbolFilters;
 }
 
 export interface ArmRequest {
@@ -56,6 +61,8 @@ export async function armRule(x: ExchangePort, req: ArmRequest): Promise<ArmResu
       stop = await x.placeDisasterStop(req.symbol, closeSide(side), stopPrice, `cc-${req.ruleId}-ds`);
     } catch (e) {
       const code = e instanceof DisasterStopError ? e.code : errInfo(e).code;
+      // The POST may have reached the exchange (timeout / network): remove any stop with this id before saying NOT armed.
+      if (!(e instanceof DisasterStopError) || e.outcomeUnknown) await x.cancelStopEverywhere?.(req.symbol, `cc-${req.ruleId}-ds`).catch(() => false);
       return { ok: false, reason: 'stop-refused', message: `NOT armed | stop refused`, code, attempts: e instanceof DisasterStopError ? e.attempts : undefined };
     }
     const now = x.serverNow();
@@ -71,6 +78,7 @@ export async function armRule(x: ExchangePort, req: ArmRequest): Promise<ArmResu
       qtyAtArm: Math.abs(pos.positionAmt),
       disasterPct: req.disasterPct,
       stop,
+      filters: f,
     };
     return { ok: true, rule, position: pos };
   } catch (e) {
@@ -135,7 +143,10 @@ export async function executeClose(x: ExchangePort, rule: ArmedRule, barOpenTime
   if (chk === 'gone') return { kind: 'closed-elsewhere', stopCancelled: await cancelStop() };
   if (chk === 'flipped') return { kind: 'flipped', stopCancelled: await cancelStop() };
 
-  const f = await x.symbolFilters(rule.symbol).catch(() => ({ stepSize: 0.001, minQty: 0.001, tickSize: 0.1, pricePrecision: 1, quantityPrecision: 3 }));
+  // Filters: live read, else the ones stored at arm time; never guessed step sizes (a wrong step floors the size).
+  const f = await x.symbolFilters(rule.symbol).catch(() => rule.filters ?? null);
+  const qtyStr = (q: number) => (f ? toStep(q, f.stepSize) : String(q));
+  const minQty = f?.minQty ?? 0;
   const side = closeSide(rule.side);
   const id = clientOrderId(rule.id, barOpenTime);
 
@@ -178,7 +189,7 @@ export async function executeClose(x: ExchangePort, rule: ArmedRule, barOpenTime
   };
 
   const absQty = Math.abs(pos.positionAmt);
-  const first = await sendWithRecovery(toStep(absQty, f.stepSize), id);
+  const first = await sendWithRecovery(qtyStr(absQty), id);
   if (first === 'flat') return { kind: 'closed-by-disaster-stop', stopCancelled: await cancelStop() };
   if ('error' in first) {
     const i = errInfo(first.error);
@@ -186,7 +197,15 @@ export async function executeClose(x: ExchangePort, rule: ArmedRule, barOpenTime
   }
 
   // Order exists. Confirm against the position, not the order status.
-  pos = (await readPos()) ?? pos;
+  const reread = await readPos();
+  if (!reread) {
+    // Position unknown: never reuse the pre-order read (it would send a full-size remainder into a flat position).
+    if (first.status === 'FILLED' && first.executedQty >= absQty) {
+      return { kind: 'closed', qty: first.executedQty, avgPrice: first.avgPrice, orderId: first.orderId, clientOrderId: first.clientOrderId || id, exchangeTime: first.updateTime, stopCancelled: false };
+    }
+    return { kind: 'not-closed', code: null, message: `order ${first.status} ${first.executedQty}; positionRisk unreachable` };
+  }
+  pos = reread;
   if (pos.positionAmt === 0) {
     return { kind: 'closed', qty: first.executedQty || absQty, avgPrice: first.avgPrice, orderId: first.orderId, clientOrderId: first.clientOrderId || id, exchangeTime: first.updateTime, stopCancelled: await cancelStop() };
   }
@@ -196,23 +215,24 @@ export async function executeClose(x: ExchangePort, rule: ArmedRule, barOpenTime
   }
   const remaining = Math.abs(pos.positionAmt);
   log('partial-fill', { filled: first.executedQty, remaining });
-  if (remaining < f.minQty) return { kind: 'dust', remaining, filledQty: first.executedQty, avgPrice: first.avgPrice };
+  if (remaining < minQty) return { kind: 'dust', remaining, filledQty: first.executedQty, avgPrice: first.avgPrice };
 
   const rid = clientOrderId(rule.id, barOpenTime, true);
-  const second = await sendWithRecovery(toStep(remaining, f.stepSize), rid);
+  const second = await sendWithRecovery(qtyStr(remaining), rid);
   if (second === 'flat') return { kind: 'closed', qty: first.executedQty, avgPrice: first.avgPrice, orderId: first.orderId, clientOrderId: first.clientOrderId || id, exchangeTime: first.updateTime, stopCancelled: await cancelStop() };
   if ('error' in second) {
     const i = errInfo(second.error);
     return { kind: 'not-closed', code: i.code, message: `partial fill ${first.executedQty}; remainder failed: ${i.msg}` };
   }
-  pos = (await readPos()) ?? pos;
+  const reread2 = await readPos();
   const totalQty = first.executedQty + second.executedQty;
   const avg = totalQty > 0 ? (first.avgPrice * first.executedQty + second.avgPrice * second.executedQty) / totalQty : 0;
-  if (pos.positionAmt === 0) {
+  if (!reread2) return { kind: 'not-closed', code: null, message: `remainder ${second.status} ${second.executedQty}; positionRisk unreachable` };
+  if (reread2.positionAmt === 0) {
     return { kind: 'closed', qty: totalQty, avgPrice: avg, orderId: second.orderId, clientOrderId: rid, exchangeTime: second.updateTime, stopCancelled: await cancelStop() };
   }
-  const left = Math.abs(pos.positionAmt);
-  if (left < f.minQty) return { kind: 'dust', remaining: left, filledQty: totalQty, avgPrice: avg };
+  const left = Math.abs(reread2.positionAmt);
+  if (left < minQty) return { kind: 'dust', remaining: left, filledQty: totalQty, avgPrice: avg };
   return { kind: 'not-closed', code: null, message: `still open: ${left}` };
 }
 

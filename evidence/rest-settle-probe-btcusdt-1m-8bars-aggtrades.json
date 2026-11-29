@@ -1,0 +1,490 @@
+{
+  "what": "Testnet REST kline row settling time vs k.x close (1m). limit2Close = /fapi/v1/klines?limit=2 row; startTimeClose = ?startTime=<open>&limit=1; settled = re-read at boundary + 65 s",
+  "symbol": "BTCUSDT",
+  "bars": 8,
+  "kxEqualsSettled": 8,
+  "aggTradeEqualsSettledAtEveryOffset": 8,
+  "generatedAt": "2026-11-29T01:04:05.098Z",
+  "rows": [
+    {
+      "openTimeUtc": "2026-11-29T00:55:00.000Z",
+      "openTime": 1795913700000,
+      "kxClose": 59194.2,
+      "kxLatencyMs": 323,
+      "reads": [
+        {
+          "offsetMs": 1000,
+          "limit2Close": 59195,
+          "startTimeClose": 59195,
+          "lastAggTrade": 59194.2
+        },
+        {
+          "offsetMs": 2000,
+          "limit2Close": 59195,
+          "startTimeClose": 59195,
+          "lastAggTrade": 59194.2
+        },
+        {
+          "offsetMs": 3000,
+          "limit2Close": 59195,
+          "startTimeClose": 59195,
+          "lastAggTrade": 59194.2
+        },
+        {
+          "offsetMs": 5000,
+          "limit2Close": 59194.2,
+          "startTimeClose": 59194.2,
+          "lastAggTrade": 59194.2
+        },
+        {
+          "offsetMs": 8000,
+          "limit2Close": 59194.2,
+          "startTimeClose": 59194.2,
+          "lastAggTrade": 59194.2
+        },
+        {
+          "offsetMs": 13000,
+          "limit2Close": 59194.2,
+          "startTimeClose": 59194.2,
+          "lastAggTrade": 59194.2
+        },
+        {
+          "offsetMs": 21000,
+          "limit2Close": 59194.2,
+          "startTimeClose": 59194.2,
+          "lastAggTrade": 59194.2
+        },
+        {
+          "offsetMs": 34000,
+          "limit2Close": 59194.2,
+          "startTimeClose": 59194.2,
+          "lastAggTrade": 59194.2
+        }
+      ],
+      "settledClose": 59194.2,
+      "kxEqualsSettled": true,
+      "aggTradeEqualsSettledAtEveryOffset": true,
+      "firstSettledOffsetMs": 5000
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:56:00.000Z",
+      "openTime": 1795913760000,
+      "kxClose": 59202,
+      "kxLatencyMs": 68,
+      "reads": [
+        {
+          "offsetMs": 1000,
+          "limit2Close": 59200.5,
+          "startTimeClose": 59200.5,
+          "lastAggTrade": 59202
+        },
+        {
+          "offsetMs": 2000,
+          "limit2Close": 59200.5,
+          "startTimeClose": 59200.5,
+          "lastAggTrade": 59202
+        },
+        {
+          "offsetMs": 3000,
+          "limit2Close": 59200.5,
+          "startTimeClose": 59200.5,
+          "lastAggTrade": 59202
+        },
+        {
+          "offsetMs": 5000,
+          "limit2Close": 59200.5,
+          "startTimeClose": 59200.5,
+          "lastAggTrade": 59202
+        },
+        {
+          "offsetMs": 8000,
+          "limit2Close": 59202,
+          "startTimeClose": 59202,
+          "lastAggTrade": 59202
+        },
+        {
+          "offsetMs": 13000,
+          "limit2Close": 59202,
+          "startTimeClose": 59202,
+          "lastAggTrade": 59202
+        },
+        {
+          "offsetMs": 21000,
+          "limit2Close": 59202,
+          "startTimeClose": 59202,
+          "lastAggTrade": 59202
+        },
+        {
+          "offsetMs": 34000,
+          "limit2Close": 59202,
+          "startTimeClose": 59202,
+          "lastAggTrade": 59202
+        }
+      ],
+      "settledClose": 59202,
+      "kxEqualsSettled": true,
+      "aggTradeEqualsSettledAtEveryOffset": true,
+      "firstSettledOffsetMs": 8000
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:57:00.000Z",
+      "openTime": 1795913820000,
+      "kxClose": 59197.6,
+      "kxLatencyMs": 149,
+      "reads": [
+        {
+          "offsetMs": 1000,
+          "limit2Close": 59203.6,
+          "startTimeClose": 59203.6,
+          "lastAggTrade": 59197.6
+        },
+        {
+          "offsetMs": 2000,
+          "limit2Close": 59203.6,
+          "startTimeClose": 59203.6,
+          "lastAggTrade": 59197.6
+        },
+        {
+          "offsetMs": 3000,
+          "limit2Close": 59203.6,
+          "startTimeClose": 59203.6,
+          "lastAggTrade": 59197.6
+        },
+        {
+          "offsetMs": 5000,
+          "limit2Close": 59203.6,
+          "startTimeClose": 59203.6,
+          "lastAggTrade": 59197.6
+        },
+        {
+          "offsetMs": 8000,
+          "limit2Close": 59197.6,
+          "startTimeClose": 59203.6,
+          "lastAggTrade": 59197.6
+        },
+        {
+          "offsetMs": 13000,
+          "limit2Close": 59197.6,
+          "startTimeClose": 59197.6,
+          "lastAggTrade": 59197.6
+        },
+        {
+          "offsetMs": 21000,
+          "limit2Close": 59197.6,
+          "startTimeClose": 59197.6,
+          "lastAggTrade": 59197.6
+        },
+        {
+          "offsetMs": 34000,
+          "limit2Close": 59197.6,
+          "startTimeClose": 59197.6,
+          "lastAggTrade": 59197.6
+        }
+      ],
+      "settledClose": 59197.6,
+      "kxEqualsSettled": true,
+      "aggTradeEqualsSettledAtEveryOffset": true,
+      "firstSettledOffsetMs": 13000
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:58:00.000Z",
+      "openTime": 1795913880000,
+      "kxClose": 59209.8,
+      "kxLatencyMs": 395,
+      "reads": [
+        {
+          "offsetMs": 1000,
+          "limit2Close": 59202.2,
+          "startTimeClose": 59202.2,
+          "lastAggTrade": 59209.8
+        },
+        {
+          "offsetMs": 2000,
+          "limit2Close": 59202.2,
+          "startTimeClose": 59202.2,
+          "lastAggTrade": 59209.8
+        },
+        {
+          "offsetMs": 3000,
+          "limit2Close": 59209.8,
+          "startTimeClose": 59202.2,
+          "lastAggTrade": 59209.8
+        },
+        {
+          "offsetMs": 5000,
+          "limit2Close": 59209.8,
+          "startTimeClose": 59209.8,
+          "lastAggTrade": 59209.8
+        },
+        {
+          "offsetMs": 8000,
+          "limit2Close": 59209.8,
+          "startTimeClose": 59209.8,
+          "lastAggTrade": 59209.8
+        },
+        {
+          "offsetMs": 13000,
+          "limit2Close": 59209.8,
+          "startTimeClose": 59209.8,
+          "lastAggTrade": 59209.8
+        },
+        {
+          "offsetMs": 21000,
+          "limit2Close": 59209.8,
+          "startTimeClose": 59209.8,
+          "lastAggTrade": 59209.8
+        },
+        {
+          "offsetMs": 34000,
+          "limit2Close": 59209.8,
+          "startTimeClose": 59209.8,
+          "lastAggTrade": 59209.8
+        }
+      ],
+      "settledClose": 59209.8,
+      "kxEqualsSettled": true,
+      "aggTradeEqualsSettledAtEveryOffset": true,
+      "firstSettledOffsetMs": 5000
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:59:00.000Z",
+      "openTime": 1795913940000,
+      "kxClose": 59204.2,
+      "kxLatencyMs": 795,
+      "reads": [
+        {
+          "offsetMs": 1000,
+          "limit2Close": 59204.2,
+          "startTimeClose": 59204.2,
+          "lastAggTrade": 59204.2
+        },
+        {
+          "offsetMs": 2000,
+          "limit2Close": 59204.2,
+          "startTimeClose": 59204.2,
+          "lastAggTrade": 59204.2
+        },
+        {
+          "offsetMs": 3000,
+          "limit2Close": 59204.2,
+          "startTimeClose": 59204.2,
+          "lastAggTrade": 59204.2
+        },
+        {
+          "offsetMs": 5000,
+          "limit2Close": 59204.2,
+          "startTimeClose": 59204.2,
+          "lastAggTrade": 59204.2
+        },
+        {
+          "offsetMs": 8000,
+          "limit2Close": 59204.2,
+          "startTimeClose": 59204.2,
+          "lastAggTrade": 59204.2
+        },
+        {
+          "offsetMs": 13000,
+          "limit2Close": 59204.2,
+          "startTimeClose": 59204.2,
+          "lastAggTrade": 59204.2
+        },
+        {
+          "offsetMs": 21000,
+          "limit2Close": 59204.2,
+          "startTimeClose": 59204.2,
+          "lastAggTrade": 59204.2
+        },
+        {
+          "offsetMs": 34000,
+          "limit2Close": 59204.2,
+          "startTimeClose": 59204.2,
+          "lastAggTrade": 59204.2
+        }
+      ],
+      "settledClose": 59204.2,
+      "kxEqualsSettled": true,
+      "aggTradeEqualsSettledAtEveryOffset": true,
+      "firstSettledOffsetMs": 1000
+    },
+    {
+      "openTimeUtc": "2026-11-29T01:00:00.000Z",
+      "openTime": 1795914000000,
+      "kxClose": 59213.4,
+      "kxLatencyMs": 298,
+      "reads": [
+        {
+          "offsetMs": 1000,
+          "limit2Close": 59213.4,
+          "startTimeClose": 59213.4,
+          "lastAggTrade": 59213.4
+        },
+        {
+          "offsetMs": 2000,
+          "limit2Close": 59213.4,
+          "startTimeClose": 59213.4,
+          "lastAggTrade": 59213.4
+        },
+        {
+          "offsetMs": 3000,
+          "limit2Close": 59213.4,
+          "startTimeClose": 59213.4,
+          "lastAggTrade": 59213.4
+        },
+        {
+          "offsetMs": 5000,
+          "limit2Close": 59213.4,
+          "startTimeClose": 59213.4,
+          "lastAggTrade": 59213.4
+        },
+        {
+          "offsetMs": 8000,
+          "limit2Close": 59213.4,
+          "startTimeClose": 59213.4,
+          "lastAggTrade": 59213.4
+        },
+        {
+          "offsetMs": 13000,
+          "limit2Close": 59213.4,
+          "startTimeClose": 59213.4,
+          "lastAggTrade": 59213.4
+        },
+        {
+          "offsetMs": 21000,
+          "limit2Close": 59213.4,
+          "startTimeClose": 59213.4,
+          "lastAggTrade": 59213.4
+        },
+        {
+          "offsetMs": 34000,
+          "limit2Close": 59213.4,
+          "startTimeClose": 59213.4,
+          "lastAggTrade": 59213.4
+        }
+      ],
+      "settledClose": 59213.4,
+      "kxEqualsSettled": true,
+      "aggTradeEqualsSettledAtEveryOffset": true,
+      "firstSettledOffsetMs": 1000
+    },
+    {
+      "openTimeUtc": "2026-11-29T01:01:00.000Z",
+      "openTime": 1795914060000,
+      "kxClose": 59200,
+      "kxLatencyMs": 577,
+      "reads": [
+        {
+          "offsetMs": 1000,
+          "limit2Close": 59200,
+          "startTimeClose": 59200,
+          "lastAggTrade": 59200
+        },
+        {
+          "offsetMs": 2000,
+          "limit2Close": 59200,
+          "startTimeClose": 59200,
+          "lastAggTrade": 59200
+        },
+        {
+          "offsetMs": 3000,
+          "limit2Close": 59200,
+          "startTimeClose": 59200,
+          "lastAggTrade": 59200
+        },
+        {
+          "offsetMs": 5000,
+          "limit2Close": 59200,
+          "startTimeClose": 59200,
+          "lastAggTrade": 59200
+        },
+        {
+          "offsetMs": 8000,
+          "limit2Close": 59200,
+          "startTimeClose": 59200,
+          "lastAggTrade": 59200
+        },
+        {
+          "offsetMs": 13000,
+          "limit2Close": 59200,
+          "startTimeClose": 59200,
+          "lastAggTrade": 59200
+        },
+        {
+          "offsetMs": 21000,
+          "limit2Close": 59200,
+          "startTimeClose": 59200,
+          "lastAggTrade": 59200
+        },
+        {
+          "offsetMs": 34000,
+          "limit2Close": 59200,
+          "startTimeClose": 59200,
+          "lastAggTrade": 59200
+        }
+      ],
+      "settledClose": 59200,
+      "kxEqualsSettled": true,
+      "aggTradeEqualsSettledAtEveryOffset": true,
+      "firstSettledOffsetMs": 1000
+    },
+    {
+      "openTimeUtc": "2026-11-29T01:02:00.000Z",
+      "openTime": 1795914120000,
+      "kxClose": 59213.5,
+      "kxLatencyMs": 530,
+      "reads": [
+        {
+          "offsetMs": 1000,
+          "limit2Close": 59197.1,
+          "startTimeClose": 59197.1,
+          "lastAggTrade": 59213.5
+        },
+        {
+          "offsetMs": 2000,
+          "limit2Close": 59197.1,
+          "startTimeClose": 59197.1,
+          "lastAggTrade": 59213.5
+        },
+        {
+          "offsetMs": 3000,
+          "limit2Close": 59197.1,
+          "startTimeClose": 59197.1,
+          "lastAggTrade": 59213.5
+        },
+        {
+          "offsetMs": 5000,
+          "limit2Close": 59197.1,
+          "startTimeClose": 59197.1,
+          "lastAggTrade": 59213.5
+        },
+        {
+          "offsetMs": 8000,
+          "limit2Close": 59213.5,
+          "startTimeClose": 59213.5,
+          "lastAggTrade": 59213.5
+        },
+        {
+          "offsetMs": 13000,
+          "limit2Close": 59213.5,
+          "startTimeClose": 59213.5,
+          "lastAggTrade": 59213.5
+        },
+        {
+          "offsetMs": 21000,
+          "limit2Close": 59213.5,
+          "startTimeClose": 59213.5,
+          "lastAggTrade": 59213.5
+        },
+        {
+          "offsetMs": 34000,
+          "limit2Close": 59213.5,
+          "startTimeClose": 59213.5,
+          "lastAggTrade": 59213.5
+        }
+      ],
+      "settledClose": 59213.5,
+      "kxEqualsSettled": true,
+      "aggTradeEqualsSettledAtEveryOffset": true,
+      "firstSettledOffsetMs": 8000
+    }
+  ]
+}

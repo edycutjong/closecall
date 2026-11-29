@@ -27,5 +27,5 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
   } else why.push('neither response nor error');
   if (why.length) { fail++; console.log(`FAIL ${f}: ${why.join(', ')}`); } else pass++;
 }
-console.log(`evidence gate: ${pass} pass, ${legacy} legacy refusal (code only), ${fail} fail`);
+console.log(`evidence gate: ${pass} pass (accepted orders: id + exchange time; refusals: exchange code + exchange Date header), ${legacy} legacy refusal (exchange code only, written before the Date header was captured), ${fail} fail`);
 process.exit(fail ? 1 : 0);

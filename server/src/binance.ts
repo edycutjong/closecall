@@ -313,7 +313,7 @@ export class BinanceClient {
       this.evidence('disaster-stop-classic-refused', { endpoint: 'POST /fapi/v1/order', host: this.baseUrl, request: classic, error: info });
       if (e instanceof BinanceError && e.kind !== 'exchange') {
         // Network/timeout: the classic order may exist. Do not double-place; let the caller re-query.
-        throw new DisasterStopError('disaster stop: classic endpoint unreachable', attempts, info.code);
+        throw new DisasterStopError('disaster stop: classic endpoint unreachable', attempts, info.code, true);
       }
     }
     const algo = { algoType: 'CONDITIONAL', symbol, side, type: 'STOP_MARKET', triggerPrice: stopPrice, closePosition: 'true', workingType: 'MARK_PRICE', clientAlgoId: clientId };
@@ -327,11 +327,15 @@ export class BinanceClient {
       const info = errInfo(e);
       attempts.push({ endpoint: 'POST /fapi/v1/algoOrder', ok: false, code: info.code, msg: info.msg });
       this.evidence('disaster-stop-algo-refused', { endpoint: 'POST /fapi/v1/algoOrder', host: this.baseUrl, request: algo, error: info, attempts });
-      throw new DisasterStopError(`disaster stop refused on both endpoints (last: ${info.code} ${info.msg})`, attempts, info.code);
+      throw new DisasterStopError(`disaster stop refused on both endpoints (last: ${info.code} ${info.msg})`, attempts, info.code, e instanceof BinanceError && e.kind !== 'exchange');
     }
   }
 
-  /** Cancels on the endpoint that placed it. An already-gone stop (-2011 / -2013) counts as cancelled. */
+  /**
+   * Cancels on the endpoint that placed it. -2011 / -2013 ("unknown order") is only reported as alreadyGone after the
+   * open-order list confirms the stop is absent (a wrong id would answer the same code and leave a live stop).
+   * Measured on testnet: a closePosition algo stop is removed by the exchange once the position is flat.
+   */
   async cancelDisasterStop(symbol: string, stop: Pick<DisasterStop, 'endpoint' | 'clientId'>): Promise<{ cancelled: boolean; alreadyGone: boolean }> {
     const path = stop.endpoint === 'order' ? '/fapi/v1/order' : '/fapi/v1/algoOrder';
     const params = stop.endpoint === 'order' ? { symbol, origClientOrderId: stop.clientId } : { clientAlgoId: stop.clientId };
@@ -341,10 +345,37 @@ export class BinanceClient {
       return { cancelled: true, alreadyGone: false };
     } catch (e) {
       const info = errInfo(e);
+      if (e instanceof BinanceError && (e.code === -2011 || e.code === -2013)) {
+        const live = await this.stopIsLive(symbol, stop);
+        this.evidence(`disaster-stop-cancel-${stop.endpoint}-error`, { endpoint: `DELETE ${path}`, host: this.baseUrl, request: params, error: info, confirmedAbsent: !live });
+        if (!live) return { cancelled: false, alreadyGone: true };
+        throw e;
+      }
       this.evidence(`disaster-stop-cancel-${stop.endpoint}-error`, { endpoint: `DELETE ${path}`, host: this.baseUrl, request: params, error: info });
-      if (e instanceof BinanceError && (e.code === -2011 || e.code === -2013 || e.code === -4130)) return { cancelled: false, alreadyGone: true };
       throw e;
     }
+  }
+
+  /** Is this disaster stop still sitting on the exchange? (open conditional/algo orders by client id) */
+  async stopIsLive(symbol: string, stop: Pick<DisasterStop, 'endpoint' | 'clientId'>): Promise<boolean> {
+    if (stop.endpoint === 'algoOrder') return (await this.openAlgoOrders(symbol)).some((o) => o.clientAlgoId === stop.clientId);
+    return (await this.openOrders(symbol)).some((o) => o.clientOrderId === stop.clientId);
+  }
+
+  /**
+   * After a stop POST whose outcome is unknown (timeout / network), make sure no stop with this client id is left
+   * behind on either endpoint. Best effort; returns true when both endpoints confirm absence.
+   */
+  async cancelStopEverywhere(symbol: string, clientId: string): Promise<boolean> {
+    let clean = true;
+    for (const endpoint of ['order', 'algoOrder'] as const) {
+      try {
+        await this.cancelDisasterStop(symbol, { endpoint, clientId });
+      } catch {
+        clean = false;
+      }
+    }
+    return clean;
   }
 
   /** Open algo (conditional) orders — used by tests/evidence to show the stop sitting on the exchange. */
@@ -368,6 +399,8 @@ export class DisasterStopError extends Error {
     message: string,
     readonly attempts: DisasterStop['attempts'],
     readonly code: number | null,
+    /** true when a request may have reached the exchange (timeout / network): the caller must clean up the client id. */
+    readonly outcomeUnknown = false,
   ) {
     super(message);
     this.name = 'DisasterStopError';

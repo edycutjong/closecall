@@ -1,10 +1,7 @@
 import { EventEmitter } from 'node:events';
 import WebSocket from 'ws';
 import { TESTNET_REST, TESTNET_WS } from './config.js';
-import { boundaryOf, barOpenAt, INTERVAL_MS, KX_FALLBACK_MS, type ClosedBar, type Interval } from './engine.js';
-
-/** Gaps between fallback reads: first at boundary + 3 s, then +2, +3, +5, +8, +13 s (last read ≈ boundary + 34 s). */
-export const FALLBACK_READ_GAPS_MS = [0, 2000, 3000, 5000, 8000, 13000];
+import { boundaryOf, barOpenAt, FALLBACK_READ_GAPS_MS, INTERVAL_MS, KX_FALLBACK_MS, type ClosedBar, type Interval } from './engine.js';
 
 export interface Tick {
   price: number;
@@ -59,7 +56,9 @@ export function closedRowFromRest(rows: any[][], openTime: number, interval: Int
  *   'tick'  (Tick)      every stream message (≈ every 250 ms on testnet)
  *   'close' (ClosedBar) once per bar — from k.x=true, or from the REST row if k.x has not arrived 3 s after the boundary
  *   'status' ({ws: 'open'|'closed'|'disabled', fallbacks})
- *   'missed' ({openTime, reads}) no k.x and no settled REST row by boundary + ~34 s
+ *   'missed' ({openTime, reads}) no k.x and no confirmed fallback close by boundary + ~34 s
+ *   'late-kx' ({openTime, restClose, kxClose}) a k.x after a fallback decision, disagreeing
+ *   'reconnected' the WebSocket came back (the service catches up on a bar closed while it was down)
  */
 export class KlineWatcher extends EventEmitter {
   readonly symbol: string;
@@ -70,11 +69,13 @@ export class KlineWatcher extends EventEmitter {
   private reconnectMs = 500;
   private emitted = new Set<number>();
   private fallbackTimer: NodeJS.Timeout | null = null;
+  private reconnectTimer: NodeJS.Timeout | null = null;
   lastTick: Tick | null = null;
   fallbacks = 0;
   /** The REST reads behind the last fallback decision (for evidence). */
   lastFallbackReads: Array<{ at: number; close: number | null }> = [];
   wsState: 'open' | 'closed' | 'disabled' = 'closed';
+  private everOpened = false;
 
   constructor(opts: KlineWatcherOptions) {
     super();
@@ -95,7 +96,9 @@ export class KlineWatcher extends EventEmitter {
   stop(): void {
     this.stopped = true;
     if (this.fallbackTimer) clearTimeout(this.fallbackTimer);
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     this.fallbackTimer = null;
+    this.reconnectTimer = null;
     this.ws?.close();
     this.ws = null;
   }
@@ -105,8 +108,11 @@ export class KlineWatcher extends EventEmitter {
     const ws = this.opts.wsFactory ? this.opts.wsFactory(url) : (new WebSocket(url) as unknown as WebSocketLike);
     this.ws = ws;
     ws.on('open', () => {
+      const wasReconnect = this.everOpened;
+      this.everOpened = true;
       this.reconnectMs = 500;
       this.wsState = 'open';
+      if (wasReconnect) this.emit('reconnected');
       this.emit('status', { ws: this.wsState, fallbacks: this.fallbacks });
     });
     ws.on('message', (data: unknown) => this.onMessage(String(data)));
@@ -115,7 +121,7 @@ export class KlineWatcher extends EventEmitter {
       this.wsState = 'closed';
       this.emit('status', { ws: this.wsState, fallbacks: this.fallbacks });
       if (this.stopped) return;
-      setTimeout(() => !this.stopped && this.connect(), this.reconnectMs);
+      this.reconnectTimer = setTimeout(() => !this.stopped && this.connect(), this.reconnectMs);
       this.reconnectMs = Math.min(this.reconnectMs * 2, 10_000);
     });
   }
@@ -129,9 +135,18 @@ export class KlineWatcher extends EventEmitter {
     if (p.bar) this.emitClose(p.bar);
   }
 
+  private readonly emittedClose = new Map<number, ClosedBar>();
+
   private emitClose(bar: ClosedBar): void {
-    if (this.emitted.has(bar.openTime)) return;
+    if (this.emitted.has(bar.openTime)) {
+      const first = this.emittedClose.get(bar.openTime);
+      // A k.x that lands after the fallback already decided: never silent if it disagrees.
+      if (first && first.source === 'rest' && bar.source === 'ws' && first.close !== bar.close) this.emit('late-kx', { openTime: bar.openTime, restClose: first.close, kxClose: bar.close });
+      return;
+    }
     this.emitted.add(bar.openTime);
+    this.emittedClose.set(bar.openTime, bar);
+    if (this.emittedClose.size > 500) this.emittedClose.delete(this.emittedClose.keys().next().value as number);
     if (this.emitted.size > 500) this.emitted.delete(this.emitted.values().next().value as number);
     this.emit('close', bar);
   }
@@ -162,7 +177,16 @@ export class KlineWatcher extends EventEmitter {
       let start = Math.max(openTime, boundary - span);
       for (let page = 0; page < 5; page++) {
         const url = `${this.opts.restBase ?? TESTNET_REST}/fapi/v1/aggTrades?symbol=${this.symbol}&startTime=${start}&endTime=${boundary - 1}&limit=1000`;
-        const trades = (await (await f(url)).json()) as Array<{ p: string; T: number }>;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3000);
+        let trades: Array<{ p: string; T: number }>;
+        try {
+          const res = await f(url, { signal: ctrl.signal });
+          if (!res.ok) throw new Error(`aggTrades HTTP ${res.status}`); // an error body is not a quiet bar
+          trades = (await res.json()) as Array<{ p: string; T: number }>;
+        } finally {
+          clearTimeout(timer);
+        }
         if (!Array.isArray(trades) || !trades.length) break;
         const last = trades[trades.length - 1]!;
         if (trades.length < 1000) return Number(last.p);
