@@ -51,11 +51,20 @@ export const api = {
   prefs: (p: Record<string, unknown>) => call('/api/prefs', p),
 };
 
+export type Conn = {
+  stop: () => void;
+  isOpen: () => boolean;
+  /** Send a message with an id and resolve with the server's reply carrying the same id (null on timeout). */
+  request: (m: Record<string, unknown>, timeoutMs: number) => Promise<any>;
+};
+
 /** WS with auto-reconnect; on every (re)connect the server sends a full state first, so a countdown resumes at once. */
-export function connect(onMsg: (m: Msg) => void, onStatus: (s: 'open' | 'closed') => void): () => void {
+export function connect(onMsg: (m: Msg) => void, onStatus: (s: 'open' | 'closed') => void): Conn {
   let ws: WebSocket | null = null;
   let stopped = false;
   let backoff = 500;
+  let seq = 0;
+  const pending = new Map<string, (v: any) => void>();
   const open = () => {
     const token = getToken();
     if (!token || stopped) return;
@@ -65,21 +74,43 @@ export function connect(onMsg: (m: Msg) => void, onStatus: (s: 'open' | 'closed'
       onStatus('open');
     };
     ws.onmessage = (e) => {
+      let m: Msg;
       try {
-        onMsg(JSON.parse(String(e.data)));
+        m = JSON.parse(String(e.data));
       } catch {
-        /* ignore */
+        return;
       }
+      if (typeof m.id === 'string' && pending.has(m.id)) {
+        pending.get(m.id)!(m);
+        pending.delete(m.id);
+        return;
+      }
+      onMsg(m);
     };
     ws.onclose = () => {
       onStatus('closed');
+      for (const [, res] of pending) res(null);
+      pending.clear();
       if (!stopped) setTimeout(open, backoff);
       backoff = Math.min(backoff * 2, 8000);
     };
   };
   open();
-  return () => {
-    stopped = true;
-    ws?.close();
+  return {
+    stop: () => {
+      stopped = true;
+      ws?.close();
+    },
+    isOpen: () => ws?.readyState === 1,
+    request: (m, timeoutMs) =>
+      new Promise((resolve) => {
+        if (!ws || ws.readyState !== 1) return resolve(null);
+        const id = `r${++seq}`;
+        pending.set(id, resolve);
+        setTimeout(() => {
+          if (pending.delete(id)) resolve(null);
+        }, timeoutMs);
+        ws.send(JSON.stringify({ ...m, id }));
+      }),
   };
 }
