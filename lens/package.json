@@ -21,6 +21,6 @@
     "@evenrealities/evenhub-simulator": "0.9.5",
     "typescript": "^5.9.3",
     "vite": "^8.4.0",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.12"
   }
 }
