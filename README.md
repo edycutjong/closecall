@@ -10,6 +10,7 @@
 
   [![Built for Even Realities Heads Up](https://img.shields.io/badge/DoraHacks-Even_Realities_Heads_Up-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/even-realities/detail)
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-diagram-06b6d4?style=for-the-badge)](docs/architecture.html)
+  [![CI](https://github.com/edycutjong/closecall/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/closecall/actions/workflows/ci.yml)
 
   <br/>
 
