@@ -70,6 +70,56 @@ describe('KlineWatcher', () => {
     expect(await p).toBeNull();
     expect(closes).toEqual([{ openTime: T0, close: 59340.1, source: 'ws' }]);
   });
+  it('a late k.x that disagrees with the REST-decided close is reported, never re-emitted', async () => {
+    vi.useFakeTimers();
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify([{ p: '59199.1', T: T0 + 59_000 }]))) as unknown as typeof fetch;
+    const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1m', now: () => T0 + M + 3000, fetchImpl, wsFactory: noWs });
+    const closes: any[] = [];
+    const late: any[] = [];
+    w.on('close', (b) => closes.push(b));
+    w.on('late-kx', (m) => late.push(m));
+    const p = w.fallbackFor(T0);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await p;
+    w.onMessage(msg(T0, '59205.0', true)); // disagrees
+    w.onMessage(msg(T0, '59199.1', true)); // agrees: silent
+    expect(closes).toEqual([{ openTime: T0, close: 59199.1, source: 'rest' }]);
+    expect(late).toEqual([{ openTime: T0, restClose: 59199.1, kxClose: 59205 }]);
+  });
+  it('a hung REST request is aborted after 3 s and the bar ends as missed, never decided on a guess', async () => {
+    vi.useFakeTimers();
+    const fetchImpl = vi.fn((_url: string, init?: { signal?: AbortSignal }) => new Promise<Response>((_res, rej) => {
+      init?.signal?.addEventListener('abort', () => rej(new Error('aborted')));
+    })) as unknown as typeof fetch;
+    const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1m', now: () => T0 + M + 3000, fetchImpl, wsFactory: noWs });
+    const closes: any[] = [];
+    const missed: any[] = [];
+    w.on('close', (b) => closes.push(b));
+    w.on('missed', (m) => missed.push(m));
+    const p = w.fallbackFor(T0);
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(await p).toBeNull();
+    expect(closes).toEqual([]);
+    expect(missed).toHaveLength(1);
+    expect(missed[0].openTime).toBe(T0);
+    expect(missed[0].reads.every((r: { close: number | null }) => r.close === null)).toBe(true);
+    expect(w.fallbacks).toBe(0);
+  });
+  it('REST reads that never agree twice in a row end as missed', async () => {
+    vi.useFakeTimers();
+    let n = 0;
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify([{ p: String(59000 + n++), T: T0 + 59_000 }]))) as unknown as typeof fetch;
+    const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1m', now: () => T0 + M + 3000, fetchImpl, wsFactory: noWs });
+    const closes: any[] = [];
+    let missed = 0;
+    w.on('close', (b) => closes.push(b));
+    w.on('missed', () => missed++);
+    const p = w.fallbackFor(T0);
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(await p).toBeNull();
+    expect(closes).toEqual([]);
+    expect(missed).toBe(1);
+  });
   it('a quiet bar widens the window; a truncated page (1,000 trades) continues from the last trade', async () => {
     const pages = [
       [],
