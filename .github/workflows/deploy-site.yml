@@ -22,6 +22,9 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://closecall.edycu.dev
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
