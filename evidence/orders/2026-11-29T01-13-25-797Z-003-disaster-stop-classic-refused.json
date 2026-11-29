@@ -1,0 +1,20 @@
+{
+  "endpoint": "POST /fapi/v1/order",
+  "host": "https://testnet.binancefuture.com",
+  "request": {
+    "symbol": "BTCUSDT",
+    "side": "SELL",
+    "type": "STOP_MARKET",
+    "stopPrice": "57726.5",
+    "closePosition": "true",
+    "workingType": "MARK_PRICE",
+    "newClientOrderId": "cc-19f4406245-ds"
+  },
+  "error": {
+    "code": -4120,
+    "msg": "Order type not supported for this endpoint. Please use the Algo Order API endpoints instead.",
+    "kind": "exchange",
+    "httpStatus": 400,
+    "exchangeDate": "Sun, 29 Nov 2026 01:13:25 GMT"
+  }
+}

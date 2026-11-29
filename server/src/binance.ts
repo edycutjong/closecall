@@ -62,6 +62,12 @@ export interface DisasterStop {
 
 type Fetch = typeof fetch;
 
+const EXCHANGE_DATE = Symbol('exchangeDate');
+/** The exchange HTTP Date header of a response body returned by BinanceClient (null if absent). */
+export function exchangeDateOf(body: unknown): string | null {
+  return (body && typeof body === 'object' && (body as any)[EXCHANGE_DATE]) || null;
+}
+
 export interface BinanceClientOptions {
   baseUrl?: string;
   creds: Credentials;
@@ -177,6 +183,8 @@ export class BinanceClient {
     if (!res.ok || (body && typeof body.code === 'number' && body.code < 0)) {
       throw new BinanceError(body?.msg ?? `HTTP ${res.status}`, typeof body?.code === 'number' ? body.code : null, res.status, 'exchange', res.headers.get('date'));
     }
+    // The exchange's own HTTP Date header, kept (non-enumerable) for evidence records whose body has no timestamp.
+    if (body && typeof body === 'object') Object.defineProperty(body, EXCHANGE_DATE, { value: res.headers.get('date'), enumerable: false });
     return body;
   }
 
@@ -244,7 +252,7 @@ export class BinanceClient {
     const params = { symbol, side, type: 'MARKET', quantity, newClientOrderId: clientId, newOrderRespType: 'RESULT' };
     try {
       const b = await this.request('POST', '/fapi/v1/order', params);
-      this.evidence('open-market', { endpoint: 'POST /fapi/v1/order', host: this.baseUrl, request: params, response: b });
+      this.evidence('open-market', { endpoint: 'POST /fapi/v1/order', host: this.baseUrl, request: params, response: b, exchangeDate: exchangeDateOf(b) });
       return await this.withFillPrice(symbol, this.toOrder(b));
     } catch (e) {
       this.evidence('open-market-error', { endpoint: 'POST /fapi/v1/order', host: this.baseUrl, request: params, error: errInfo(e) });
@@ -257,7 +265,7 @@ export class BinanceClient {
     const params = { symbol, side, type: 'MARKET', quantity, reduceOnly: 'true', newClientOrderId: clientId, newOrderRespType: 'RESULT' };
     try {
       const b = await this.request('POST', '/fapi/v1/order', params);
-      this.evidence('close-reduce-only', { endpoint: 'POST /fapi/v1/order', host: this.baseUrl, request: params, response: b });
+      this.evidence('close-reduce-only', { endpoint: 'POST /fapi/v1/order', host: this.baseUrl, request: params, response: b, exchangeDate: exchangeDateOf(b) });
       return await this.withFillPrice(symbol, this.toOrder(b));
     } catch (e) {
       this.evidence('close-reduce-only-error', { endpoint: 'POST /fapi/v1/order', host: this.baseUrl, request: params, error: errInfo(e) });
@@ -274,7 +282,7 @@ export class BinanceClient {
     try {
       const q = await this.queryOrder(symbol, o.clientOrderId);
       if (q) {
-        this.evidence('order-query-fill-price', { endpoint: 'GET /fapi/v1/order', host: this.baseUrl, request: { symbol, origClientOrderId: o.clientOrderId }, response: q.raw });
+        this.evidence('order-query-fill-price', { endpoint: 'GET /fapi/v1/order', host: this.baseUrl, request: { symbol, origClientOrderId: o.clientOrderId }, response: q.raw, exchangeDate: exchangeDateOf(q.raw) });
         return { ...o, avgPrice: q.avgPrice, status: q.status || o.status, executedQty: q.executedQty || o.executedQty };
       }
     } catch {
@@ -305,7 +313,7 @@ export class BinanceClient {
     try {
       const b = await this.request('POST', '/fapi/v1/order', classic);
       attempts.push({ endpoint: 'POST /fapi/v1/order', ok: true, id: num(b.orderId) });
-      this.evidence('disaster-stop-classic', { endpoint: 'POST /fapi/v1/order', host: this.baseUrl, request: classic, response: b });
+      this.evidence('disaster-stop-classic', { endpoint: 'POST /fapi/v1/order', host: this.baseUrl, request: classic, response: b, exchangeDate: exchangeDateOf(b) });
       return { endpoint: 'order', id: num(b.orderId), clientId, stopPrice: num(stopPrice), attempts };
     } catch (e) {
       const info = errInfo(e);
@@ -321,7 +329,7 @@ export class BinanceClient {
       const b = await this.request('POST', '/fapi/v1/algoOrder', algo);
       const id = num(b.algoId);
       attempts.push({ endpoint: 'POST /fapi/v1/algoOrder', ok: true, id });
-      this.evidence('disaster-stop-algo', { endpoint: 'POST /fapi/v1/algoOrder', host: this.baseUrl, request: algo, response: b, attempts });
+      this.evidence('disaster-stop-algo', { endpoint: 'POST /fapi/v1/algoOrder', host: this.baseUrl, request: algo, response: b, exchangeDate: exchangeDateOf(b), attempts });
       return { endpoint: 'algoOrder', id, clientId, stopPrice: num(stopPrice), attempts };
     } catch (e) {
       const info = errInfo(e);
@@ -341,7 +349,7 @@ export class BinanceClient {
     const params = stop.endpoint === 'order' ? { symbol, origClientOrderId: stop.clientId } : { clientAlgoId: stop.clientId };
     try {
       const b = await this.request('DELETE', path, params);
-      this.evidence(`disaster-stop-cancel-${stop.endpoint}`, { endpoint: `DELETE ${path}`, host: this.baseUrl, request: params, response: b });
+      this.evidence(`disaster-stop-cancel-${stop.endpoint}`, { endpoint: `DELETE ${path}`, host: this.baseUrl, request: params, response: b, exchangeDate: exchangeDateOf(b) });
       return { cancelled: true, alreadyGone: false };
     } catch (e) {
       const info = errInfo(e);

@@ -17,7 +17,10 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
     const id = r.orderId ?? r.algoId;
     const ts = r.updateTime ?? r.createTime;
     if (!(Number(id) > 0)) why.push('no orderId/algoId');
-    if (!(Number(ts) > 1.7e12)) why.push('no exchange timestamp');
+    if (!(Number(ts) > 1.7e12) && !d.exchangeDate) {
+      if (!why.length) { legacy++; console.log(`LEGACY ${f}: exchange id ${id}, body has no timestamp, written before the Date header was captured`); continue; }
+      why.push('no exchange timestamp');
+    }
   } else if (d.error) {
     if (!(Number(d.error.code) < 0)) why.push('no exchange error code');
     if (!d.error.exchangeDate) {
@@ -27,5 +30,5 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
   } else why.push('neither response nor error');
   if (why.length) { fail++; console.log(`FAIL ${f}: ${why.join(', ')}`); } else pass++;
 }
-console.log(`evidence gate: ${pass} pass (accepted orders: id + exchange time; refusals: exchange code + exchange Date header), ${legacy} legacy refusal (exchange code only, written before the Date header was captured), ${fail} fail`);
+console.log(`evidence gate: ${pass} pass (accepted orders: id + exchange time; refusals: exchange code + exchange Date header), ${legacy} legacy (exchange id/code but no timestamp, written before the Date header was captured), ${fail} fail`);
 process.exit(fail ? 1 : 0);
