@@ -4,11 +4,11 @@
  * plugin WebView is foreground-bound, and a stop that only works while the phone is awake is not a stop.
  */
 import { EventEmitter } from 'node:events';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import { armRule, disarmRule, executeClose, type ArmedRule, type CloseOutcome, type ExchangePort } from './actions.js';
-import { boundaryOf, cancelVeto, decide, GRACE_MS, intervalLabel, phaseAt, positionCheck, veto, isInterval, type ClosedBar, type Interval, type Phase } from './engine.js';
+import { boundaryOf, cancelVeto, decide, GRACE_MS, isBreach, intervalLabel, phaseAt, positionCheck, veto, isInterval, type ClosedBar, type Interval, type Phase } from './engine.js';
 import { errInfo, type Position } from './binance.js';
 import { KlineWatcher, type Tick } from './klines.js';
 import { Store, type LogEvent } from './store.js';
@@ -320,6 +320,7 @@ export class CloseCallService extends EventEmitter {
     }
     if (d.action === 'duplicate' || d.action === 'before-arm') return;
     this.store.save(); // decision persisted before any order leaves
+    if (bar.source === 'ws') this.scheduleAudit(r, bar, d.action);
     const label = intervalLabel(r.interval);
     if (d.action === 'hold') {
       this.setResult('held', `Bar closed ${r.side === 'LONG' ? 'above' : 'below'} | holding`, { close: d.close, line: r.line, barOpenTime: d.barOpenTime, source: bar.source });
@@ -379,6 +380,34 @@ export class CloseCallService extends EventEmitter {
     };
     this.setResult(outcome.kind, texts[outcome.kind] ?? outcome.kind, { ...outcome, close: d.close, line: r.line, ...timing });
     void this.poll();
+  }
+
+  /**
+   * Decision audit (measured P1a: on testnet the k.x close and the final REST row differ on some 1m bars). At boundary
+   * + 3.5 s re-read the closed REST row and record whether it would have reached the same decision. Audit only — the
+   * decision already made stands (one decision per bar); disagreements are logged and kept as evidence.
+   */
+  private scheduleAudit(r: ArmedRule, bar: ClosedBar, action: string): void {
+    if (!this.x.klines) return;
+    const due = boundaryOf(bar.openTime, r.interval) + 3_500 - this.now();
+    setTimeout(async () => {
+      try {
+        const rows = await this.x.klines!(r.symbol, r.interval, 2);
+        const row = rows.find((x) => Number(x[0]) === bar.openTime);
+        if (!row) return;
+        const restClose = Number(row[4]);
+        const restBreach = isBreach(r.side, restClose, r.line);
+        const wsBreach = isBreach(r.side, bar.close, r.line);
+        const rec = { barOpenTime: bar.openTime, ruleId: r.id, side: r.side, line: r.line, kxClose: bar.close, restClose, equal: restClose === bar.close, sameDecision: restBreach === wsBreach, action };
+        this.store.log('audit', rec.sameDecision ? 'audit | REST agrees' : 'audit | REST close disagrees', rec, this.now());
+        if (this.opts.fireEvidence) {
+          mkdirSync(EVIDENCE_DIR, { recursive: true });
+          appendFileSync(join(EVIDENCE_DIR, 'decision-audit.jsonl'), JSON.stringify({ at: new Date().toISOString(), ...rec }) + '\n');
+        }
+      } catch {
+        /* audit is best-effort */
+      }
+    }, Math.max(0, due));
   }
 
   private writeFireEvidence(r: ArmedRule, d: unknown, outcome: CloseOutcome, timing: Record<string, unknown>): void {

@@ -9,6 +9,8 @@ export class BinanceError extends Error {
     readonly code: number | null,
     readonly httpStatus: number | null,
     readonly kind: 'exchange' | 'network' | 'timeout',
+    /** The exchange's HTTP Date header on the refusal — the exchange-side timestamp for evidence. */
+    readonly exchangeDate: string | null = null,
   ) {
     super(message);
     this.name = 'BinanceError';
@@ -170,10 +172,10 @@ export class BinanceClient {
     try {
       body = text ? JSON.parse(text) : {};
     } catch {
-      throw new BinanceError(`non-JSON response (HTTP ${res.status}): ${text.slice(0, 120)}`, null, res.status, 'exchange');
+      throw new BinanceError(`non-JSON response (HTTP ${res.status}): ${text.slice(0, 120)}`, null, res.status, 'exchange', res.headers.get('date'));
     }
     if (!res.ok || (body && typeof body.code === 'number' && body.code < 0)) {
-      throw new BinanceError(body?.msg ?? `HTTP ${res.status}`, typeof body?.code === 'number' ? body.code : null, res.status, 'exchange');
+      throw new BinanceError(body?.msg ?? `HTTP ${res.status}`, typeof body?.code === 'number' ? body.code : null, res.status, 'exchange', res.headers.get('date'));
     }
     return body;
   }
@@ -372,7 +374,7 @@ export class DisasterStopError extends Error {
   }
 }
 
-export function errInfo(e: unknown): { code: number | null; msg: string; kind: string; httpStatus: number | null } {
-  if (e instanceof BinanceError) return { code: e.code, msg: e.message, kind: e.kind, httpStatus: e.httpStatus };
-  return { code: null, msg: (e as Error)?.message ?? String(e), kind: 'unknown', httpStatus: null };
+export function errInfo(e: unknown): { code: number | null; msg: string; kind: string; httpStatus: number | null; exchangeDate: string | null } {
+  if (e instanceof BinanceError) return { code: e.code, msg: e.message, kind: e.kind, httpStatus: e.httpStatus, exchangeDate: e.exchangeDate };
+  return { code: null, msg: (e as Error)?.message ?? String(e), kind: 'unknown', httpStatus: null, exchangeDate: null };
 }

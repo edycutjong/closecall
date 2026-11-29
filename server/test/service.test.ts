@@ -194,3 +194,17 @@ describe('service — the moment', () => {
     expect(svc.rule).toBeNull();
   });
 });
+
+describe('decision audit', () => {
+  it('re-reads the REST row 3.5 s after the boundary and logs whether it agrees', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    x.klines = async () => [[T0, '', '', '', '59351'], [T0 + M, '', '', '', '1']];
+    vi.setSystemTime(T0 + M + 1_000);
+    watcher.close({ openTime: T0, close: 59_340, source: 'ws' });
+    await vi.advanceTimersByTimeAsync(3_000);
+    const audit = svc.store.state.log.find((e) => e.kind === 'audit')!;
+    expect(audit.text).toBe('audit | REST close disagrees');
+    expect(audit.data).toMatchObject({ kxClose: 59_340, restClose: 59_351, equal: false, sameDecision: false, action: 'fire' });
+  });
+});

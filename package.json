@@ -1,0 +1,14 @@
+{
+  "name": "closecall",
+  "private": true,
+  "description": "Close Call: a stop that fires only on the candle close, with a one-tap veto on Even G2. Binance USD-M Futures TESTNET only.",
+  "scripts": {
+    "install:all": "npm --prefix server ci && npm --prefix lens ci",
+    "test": "npm --prefix server test",
+    "typecheck": "npm --prefix server run typecheck && npm --prefix lens run build",
+    "server": "npm --prefix server start",
+    "lens": "npm --prefix lens run dev",
+    "simulate": "npm --prefix lens run simulate",
+    "evidence:gate": "node server/scripts/evidence-gate.mjs"
+  }
+}
