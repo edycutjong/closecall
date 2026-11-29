@@ -117,7 +117,7 @@ jobs:
           { echo "### Build budget"; echo "| target | size | budget |"; echo "|---|---|---|"; echo "| lens/dist | ${JS} KB | 1,000 KB |"; echo "| site/ | ${SITE} KB | 25,000 KB |"; } >> "$GITHUB_STEP_SUMMARY"
           [ "$JS" -le 1000 ] || { echo "::error::lens bundle ${JS} KB > 1,000 KB"; exit 1; }
           [ "$SITE" -le 25000 ] || { echo "::error::site ${SITE} KB > 25,000 KB"; exit 1; }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: closecall-ehpk
           path: release/closecall-0.1.0.ehpk
@@ -144,7 +144,7 @@ jobs:
       - name: Site E2E (landing, deck, architecture, judge)
         run: npx playwright test
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: |
