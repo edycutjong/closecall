@@ -1,7 +1,8 @@
 /**
  * The demo-video take: one continuous Close Call session in the Even Hub SIMULATOR against Binance Futures TESTNET on
- * 1m DEMO bars, with the glasses framebuffer recorded the whole time. Driven only through the simulator's automation API
- * (the touchpad gestures a wearer makes); nothing is injected into the app's state.
+ * 1m DEMO bars, with the glasses framebuffer recorded the whole time. Every glasses gesture goes through the simulator's automation
+ * API (the touchpad gestures a wearer makes); the staged line + 1m interval are set through the backend's /api/prefs (the endpoint the
+ * phone page uses). Nothing is injected into the lens's state.
  *
  *   CC_FRAMES_DIR=/path/to/frames npx tsx scripts/demo-take.ts      (needs ~/.config/binance/testnet.env)
  *
