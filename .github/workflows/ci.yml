@@ -1,0 +1,35 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            lens/package-lock.json
+      - name: Install
+        run: npm run install:all
+      - name: Server typecheck
+        run: npm --prefix server run typecheck
+      - name: Server tests (vitest)
+        run: npm --prefix server test
+      - name: Lens tests (vitest)
+        run: npm --prefix lens test
+      - name: Lens typecheck + build
+        run: npm --prefix lens run build
+      - name: Evidence gate (every number in the docs greps to a recorded file)
+        run: npm run evidence:gate
