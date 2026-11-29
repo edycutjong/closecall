@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/assets/icon.svg" alt="Close Call icon" width="144">
+  <img src="docs/assets/icon-animated.svg" alt="Close Call icon" width="144">
   <h1>Close Call ⏱️</h1>
   <p><em>A stop that waits for the candle to close, with a one-tap veto on your Even G2 glasses.</em></p>
   <img src="docs/assets/readme-hero-animated.svg" alt="Close Call — waits for the candle to close. At 0:00 the candle closes below your line: the green countdown runs out and the line turns amber." width="100%">
@@ -170,7 +170,18 @@ npm run typecheck         # server tsc + lens tsc and build
 npm run evidence:gate     # every committed fire/order evidence file parses and agrees
 ```
 
-Workflows: `ci.yml` (typecheck, both Vitest suites, evidence gate), `security.yml` (gitleaks over full history, npm audit, CodeQL), `release.yml` (automatic semantic versioning from Angular commits: `fix:` → patch, `feat:` → minor, `feat!:` → major; tags the release and attaches the `.ehpk`), `deploy-site.yml` (landing + deck to Vercel when `site/` changes), plus grouped monthly Dependabot. Judge guide: [`DEMO.md`](DEMO.md).
+**Six-stage CI/CD** ([`ci.yml`](.github/workflows/ci.yml)): Quality and Security run in parallel, then Build, then E2E and Performance in parallel, then Deploy (main only).
+
+| Stage | What runs | Gate |
+|---|---|---|
+| 1 · Quality | server + lens `tsc`, both Vitest suites, Node 22 and 24 on main | blocking |
+| 2 · Security | gitleaks over full history; `npm audit` (runtime deps high+ blocking, dev tooling advisory); CodeQL in [`security.yml`](.github/workflows/security.yml) | blocking |
+| 3 · Build | lens production bundle, `.ehpk` pack (uploaded as an artifact), evidence gate, size budget | blocking |
+| 4 · E2E | Playwright ([`e2e/`](e2e/)) on desktop + mobile: landing, deck, architecture and judge pages load with no auth, no console errors, no broken assets, no horizontal overflow | blocking |
+| 5 · Performance | Lighthouse CI ([`lighthouserc.json`](lighthouserc.json)) on landing, judge, deck | accessibility ≥ 0.9 blocking, rest warn |
+| 6 · Deploy | `site/` to Vercel production ([closecall.edycu.dev](https://closecall.edycu.dev)), then a smoke check of every page | main only |
+
+Also: [`release.yml`](.github/workflows/release.yml) (automatic semantic versioning from Angular commits: `fix:` → patch, `feat:` → minor, `feat!:` → major; tags the release and attaches the `.ehpk`) and grouped monthly Dependabot. Run the E2E locally: `npm --prefix e2e ci && npx --prefix e2e playwright install chromium && npm --prefix e2e test`. Judge guide: [`DEMO.md`](DEMO.md).
 
 Live scripts (use your testnet key, place real testnet orders): `npm --prefix server run roundtrip`, `live-cycle`, `fallback-parity`, and `cd server && npx tsx scripts/sim-cycle.ts` (the full simulator cycle; needs ports 9898, 5173, 8787 free; `server/scripts/flatten.ts` is the safety net after an interrupted run).
 
