@@ -10,6 +10,6 @@ Binance USDⓈ-M Futures **testnet**, BTCUSDT, 1m demo bars for the fires. Sampl
 | reduce-only MARKET: send → response done (ms, real fires) | 6 | 687 | 750 | 750 | `fires/*.json` timing.doneAt − sendAt |
 | boundary → exchange order accepted (ms, real fires; includes the 1,000 ms grace) | 6 | 1248 | 5407 | 5407 | `fires/*.json` timing.boundaryToOrderAcceptedMs |
 
-The 5,407 ms max is the one deliberately forced REST-fallback fire (`live-cycle-force-rest-*`, decisionSource not `ws`); the other fires decided on the WebSocket `k.x`. One fire has no `kxSeenAt` (REST decision), hence n=5 in row 2. The 2,051 ms k.x max exceeds the 2,000 ms target (12 of 13 bars were within it).
+1 of 6 fires were decided on the REST fallback instead of the WebSocket k.x (`decisionSource` ≠ ws): boundary → accepted 5407 ms; they have no `kxSeenAt`, so row 2 has n=5. k.x within the 2,000 ms target: 12 of 13 bars (max 2051 ms).
 
 Not benchmarked here: tap → backend offset (single simulator cycle: see `sim/p1b-cycle-*.json`, one tap, not enough samples for a percentile).

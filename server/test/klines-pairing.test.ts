@@ -88,7 +88,9 @@ describe('KlineWatcher', () => {
   });
   it('a hung REST request is aborted after 3 s and the bar ends as missed, never decided on a guess', async () => {
     vi.useFakeTimers();
+    const signals: AbortSignal[] = [];
     const fetchImpl = vi.fn((_url: string, init?: { signal?: AbortSignal }) => new Promise<Response>((_res, rej) => {
+      if (init?.signal) signals.push(init.signal);
       init?.signal?.addEventListener('abort', () => rej(new Error('aborted')));
     })) as unknown as typeof fetch;
     const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1m', now: () => T0 + M + 3000, fetchImpl, wsFactory: noWs });
@@ -97,6 +99,10 @@ describe('KlineWatcher', () => {
     w.on('close', (b) => closes.push(b));
     w.on('missed', (m) => missed.push(m));
     const p = w.fallbackFor(T0);
+    await vi.advanceTimersByTimeAsync(2900);
+    expect(signals[0]!.aborted).toBe(false); // still inside the 3 s budget
+    await vi.advanceTimersByTimeAsync(200);
+    expect(signals[0]!.aborted).toBe(true); // aborted at 3 s, not later
     await vi.advanceTimersByTimeAsync(120_000);
     expect(await p).toBeNull();
     expect(closes).toEqual([]);

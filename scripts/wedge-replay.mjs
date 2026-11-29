@@ -3,7 +3,9 @@
 //   plain stop  fires on bar t  when low(t)  <  line      (any trade through the line)
 //   Close Call  fires on bar t  when close(t) <  line      (the bar CLOSED through the line)
 //   wick-only   = plain fires, Close Call does not (the bar closed back at/above the line)
-// Descriptive replay of an arbitrary-but-named line, NOT a P&L claim: it says nothing about what the position did next.
+// Descriptive replay of an arbitrary-but-named line, NOT a P&L claim and NOT a stop-out rate: the line re-arms every bar (a real
+// rule holds one fixed line and ends the position once it fires), and bars are counted independently. Testnet BTCUSDT is thinner than
+// mainnet, so wick frequency here is likely HIGHER than on mainnet. Price basis: raw bar low / close (a live stop may trigger on mark price).
 // Usage: node scripts/wedge-replay.mjs [SYMBOL=BTCUSDT] [N=500] [INTERVAL=1h]
 import { writeFileSync, mkdirSync } from 'node:fs';
 const [symbol = 'BTCUSDT', nArg = '500', interval = '1h'] = process.argv.slice(2);
@@ -28,7 +30,7 @@ const summary = {
   line: 'previous closed bar low (preset "Last 1H low")', plainStopFires: plain, closeCallFires: closeCall,
   wickOnlyBreaches: wickOnly, wickOnlyShareOfPlainFiresPct: plain ? +((wickOnly / plain) * 100).toFixed(1) : null,
   deepestWickOnlyBreachPct: +worstDepthPct.toFixed(3),
-  caveat: 'Descriptive replay on testnet candles of one named preset line; says nothing about P&L or what price did after the bar.',
+  caveat: 'Descriptive replay, not a stop-out rate and not P&L: the line re-arms every bar (a real rule holds one fixed line and ends the position once it fires) and bars are counted independently. Testnet candles: wick frequency is likely higher than on mainnet. Price basis is the raw bar low/close, not mark price.',
 };
 mkdirSync(new URL('../evidence/', import.meta.url), { recursive: true });
 const out = new URL(`../evidence/wedge-replay-${symbol.toLowerCase()}-${interval}-${n}bars.json`, import.meta.url);

@@ -4,14 +4,14 @@
   "interval": "1h",
   "source": "https://testnet.binancefuture.com",
   "bars": 500,
-  "ranAtUtc": "2026-11-29T02:24:37.566Z",
+  "ranAtUtc": "2026-11-29T02:27:25.908Z",
   "line": "previous closed bar low (preset \"Last 1H low\")",
   "plainStopFires": 259,
   "closeCallFires": 152,
   "wickOnlyBreaches": 107,
   "wickOnlyShareOfPlainFiresPct": 41.3,
   "deepestWickOnlyBreachPct": 1.444,
-  "caveat": "Descriptive replay on testnet candles of one named preset line; says nothing about P&L or what price did after the bar.",
+  "caveat": "Descriptive replay, not a stop-out rate and not P&L: the line re-arms every bar (a real rule holds one fixed line and ends the position once it fires) and bars are counted independently. Testnet candles: wick frequency is likely higher than on mainnet. Price basis is the raw bar low/close, not mark price.",
   "rows": [
     {
       "openTimeUtc": "2026-11-08T06:00:00.000Z",
