@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Close Call — waits for the candle to close. At 0:00 the candle closes below your line: the green countdown runs out and the line turns amber.">
+<!-- STORYBOARD (dur 6s — must equal this file's single master dur)
+  0-8%    steady state: plate, phosphor candle (wick + body above the line), the user's line (dim green: undecided).
+  8-40%   trigger:      a countdown bar appears under the candle and drains block by block; at 14-30 % a price block dips
+                        through the line and comes back — only a wick, nothing fires.                       data-story="beat-2"
+  40-58%  mechanism:    At 0:00 the candle closes below your line: the green countdown runs out and the line turns amber.
+                        (body extends below the line, amber ripple from the line)                            data-story="beat-3"
+  58-92%  resolution:   closed-below body + amber line hold; glow breath.                                     data-story="beat-4"
+  92-100% breathe + seam fade: story layer fades out, line back to dim green (rules 5-7).
+  Geometry = icon.svg (12×12 grid of 2×2-pixel blocks, 32 units, origin 64).
+-->
+  <defs>
+    <radialGradient id="plate" cx="50%" cy="38%" r="75%">
+      <stop offset="0%" stop-color="#122019"/>
+      <stop offset="100%" stop-color="#0B0F0C"/>
+    </radialGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="12"/></filter>
+    <pattern id="gaps" x="64" y="64" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 0H32M0 0V32" stroke="#0B0F0C" stroke-width="3" fill="none"/>
+    </pattern>
+    <clipPath id="plate-clip"><rect x="8" y="8" width="496" height="496" rx="112"/></clipPath>
+  </defs>
+  <style>
+    .breath { animation: breath 6s ease-in-out infinite; }
+    @keyframes breath { 0% { opacity: 0.35; } 58% { opacity: 0.35; } 75% { opacity: 0.8; } 92% { opacity: 0.35; } 100% { opacity: 0.35; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+
+  <!-- plate (self-plated: reads on GitHub light and dark) -->
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#plate)"/>
+  <rect x="8.75" y="8.75" width="494.5" height="494.5" rx="111.25" fill="none" stroke="#3CFF8F" stroke-opacity="0.22" stroke-width="1.5"/>
+
+  <g clip-path="url(#plate-clip)">
+    <!-- glow breath (behind the mark) -->
+    <g class="breath" filter="url(#glow)">
+      <rect x="160" y="160" width="192" height="128" fill="#3CFF8F"/>
+      <rect x="64" y="288" width="384" height="32" fill="#3CFF8F">
+        <animate attributeName="fill" dur="6s" repeatCount="indefinite" keyTimes="0;0.40;0.42;0.92;0.97;1" values="#3CFF8F;#3CFF8F;#FFB347;#FFB347;#3CFF8F;#3CFF8F"/>
+      </rect>
+    </g>
+
+    <!-- amber ripple from the line at the close -->
+    <circle cx="256" cy="304" r="10" fill="none" stroke="#FFB347" stroke-width="6" opacity="0" data-story="beat-3">
+      <animate attributeName="r" dur="6s" repeatCount="indefinite" keyTimes="0;0.40;0.56;1" values="10;10;230;230"/>
+      <animate attributeName="opacity" dur="6s" repeatCount="indefinite" keyTimes="0;0.40;0.41;0.56;1" values="0;0;0.9;0;0"/>
+    </circle>
+
+    <!-- the candle: wick + body (bar open) -->
+    <g fill="#3CFF8F">
+      <rect x="224" y="96" width="64" height="64"/>
+      <rect x="160" y="160" width="192" height="128"/>
+      <rect x="224" y="320" width="64" height="96"/>
+    </g>
+    <!-- body extension: the close lands BELOW the line -->
+    <g opacity="0" data-story="beat-3">
+      <animate attributeName="opacity" dur="6s" repeatCount="indefinite" keyTimes="0;0.40;0.41;0.92;0.97;1" values="0;0;1;1;0;0"/>
+      <rect x="160" y="320" width="192" height="64" fill="#3CFF8F"/>
+      <rect x="160" y="320" width="192" height="64" fill="url(#gaps)"/>
+    </g>
+    <!-- price block probing through the line during the countdown: only a wick, nothing fires -->
+    <rect x="224" y="256" width="64" height="32" fill="#B8FFD6" opacity="0" data-story="beat-2">
+      <animate attributeName="y" dur="6s" repeatCount="indefinite" keyTimes="0;0.14;0.22;0.30;1" values="256;256;352;224;224"/>
+      <animate attributeName="opacity" dur="6s" repeatCount="indefinite" keyTimes="0;0.13;0.14;0.30;0.32;1" values="0;0;1;1;0;0"/>
+    </rect>
+    <!-- the user's line, through the close: dim green while the bar is open, amber once the close decides -->
+    <rect x="64" y="288" width="384" height="32" fill="#1F7A4A">
+      <animate attributeName="fill" dur="6s" repeatCount="indefinite" keyTimes="0;0.40;0.42;0.92;0.97;1" values="#1F7A4A;#1F7A4A;#FFB347;#FFB347;#1F7A4A;#1F7A4A"/>
+    </rect>
+    <!-- countdown: track + draining fill -->
+    <g opacity="0" data-story="beat-2">
+      <animate attributeName="opacity" dur="6s" repeatCount="indefinite" keyTimes="0;0.06;0.10;0.92;0.97;1" values="0;0;1;1;0;0"/>
+      <rect x="64" y="440" width="384" height="12" fill="#1F7A4A" fill-opacity="0.55"/>
+      <rect x="64" y="440" width="384" height="12" fill="#3CFF8F">
+        <animate attributeName="width" dur="6s" repeatCount="indefinite" keyTimes="0;0.10;0.40;1" values="384;384;0;0"/>
+      </rect>
+    </g>
+    <!-- LED pixel gaps -->
+    <g fill="url(#gaps)">
+      <rect x="224" y="96" width="64" height="64"/>
+      <rect x="160" y="160" width="192" height="128"/>
+      <rect x="224" y="320" width="64" height="96"/>
+      <rect x="64" y="288" width="384" height="32"/>
+    </g>
+  </g>
+</svg>
