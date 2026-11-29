@@ -3,7 +3,8 @@
 This run used Even Hub simulator 0.9.5. It was driven only through the simulator's automation API (`POST /api/input`), which sends the
 same touchpad gestures a wearer makes. It ran against the real backend and Binance USDⓈ-M Futures **testnet**, on **1m DEMO** bars.
 The breach is **STAGED**: the line was set 150 USDT above the mark, so the 1m close lands below a long's line.
-Driver: `server/scripts/sim-cycle.ts`. Run record: `p1b-cycle-2026-11-29T01-49-03-063Z.json` (timeline, lens console, server log).
+Driver: `server/scripts/sim-cycle.ts`. The simulator's automation API cannot type into the WebView, so the lens redeemed the server's
+single-use code through the same `/api/pair` call via the dev `?pair=<code>` URL; the phone pairing form itself is not shown. Run record: `p1b-cycle-2026-11-29T01-49-03-063Z.json` (timeline, lens console, server log).
 
 | Frame | What happened |
 |---|---|
@@ -26,8 +27,8 @@ Driver: `server/scripts/sim-cycle.ts`. Run record: `p1b-cycle-2026-11-29T01-49-0
 Measured in this run. The automation POST, the lens and the backend share one machine clock; no G2 / R1 hardware was involved.
 - Automation tap → lens click handler: 0–1 ms (5 taps).
 - Lens → backend → lens WebSocket round trip: 1–4 ms.
-- Tap → backend veto accepted: about 2 ms. This is one accepted tap (the other 4 answered `already-vetoed`), so it sits inside the
-  clock-offset error (offset 14 ms, measured once).
+- Tap → backend veto accepted: about 1 ms after correcting for the 14 ms clock offset (15 ms raw). This is one accepted tap (the other
+  4 answered `already-vetoed`), and the offset was measured once, so the figure sits inside that error.
 
 A real G2 adds its Bluetooth hop, which this run does not measure.
 

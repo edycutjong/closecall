@@ -15,7 +15,8 @@ import {
 import { api, connect, getToken, type Msg, type Conn } from './backend';
 import { mountPhonePage } from './phone';
 import { view, type Lines, type ViewInput } from './screens';
-import { awayOnReconnect, doubleTapAction, guardShouldCancel, vetoLanded, vetoNotice, type LastVeto } from './guard';
+import { awayOnReconnect, doubleTapAction, guardShouldCancel, sessionDismissedAt, shouldClearAway, vetoLanded, vetoNotice, type LastVeto } from './guard';
+import { isResultEvent } from './screens';
 
 const log = (...a: unknown[]) => console.log('[closecall]', ...a);
 const bridge = await waitForEvenAppBridge();
@@ -82,6 +83,7 @@ function render() {
 const SEEN_KEY = 'closecall.seen';
 let seenWrittenAt = 0;
 let awaitingFirstState = false;
+let sessionStarted = false;
 function markSeen(serverNow: number) {
   if (Date.now() - seenWrittenAt < 2000) return;
   seenWrittenAt = Date.now();
@@ -102,11 +104,15 @@ function onMsg(m: Msg) {
       } catch {
         /* storage unavailable */
       }
+      if (!sessionStarted) {
+        sessionStarted = true;
+        ui.dismissedAt = Math.max(ui.dismissedAt, sessionDismissedAt(seen, m.serverNow));
+      }
       ui.away = awayOnReconnect(m, seen, Date.now());
       if (ui.away) log('away', ui.away.kind, 'seen', seen, 'serverNow', m.serverNow);
     }
     // A newer result than the reconnect card ends the card (the result speaks for itself).
-    if (ui.away && m.lastEvent && m.lastEvent.at > ui.away.at) ui.away = null;
+    if (shouldClearAway(ui.away, m)) ui.away = null;
     ui.state = m;
     ui.frame = m.frame;
     ui.lastMsgAt = Date.now();
@@ -118,6 +124,13 @@ function onMsg(m: Msg) {
     markSeen(m.serverNow);
   } else if (m.type === 'event') {
     log('event', m.event?.kind, m.event?.text);
+    // The server's state broadcast is debounced; fold a result event in at once so the next frame (already showing the
+    // following bar) never renders over a log that lacks the result (no "Armed" flash between "skipped" and "Vetoed").
+    if (ui.state && m.event && isResultEvent(m.event)) {
+      ui.state.log = [...(ui.state.log ?? []), m.event].slice(-30);
+      ui.state.lastEvent = m.event;
+      if (shouldClearAway(ui.away, ui.state)) ui.away = null;
+    }
   }
   render();
 }
@@ -225,12 +238,22 @@ function maybeCancelVeto(trigger: string) {
   const bar = lastVeto!.bar;
   lastVeto = null;
   log('veto-guard', trigger, 'cancelling veto for bar', bar);
-  void (conn?.isOpen() ? conn.request({ type: 'veto-cancel', barOpenTime: bar }, 1500) : api.cancelVeto(bar)).then((r) => log('veto-cancel-result', JSON.stringify(r)));
+  void (conn?.isOpen() ? conn.request({ type: 'veto-cancel', barOpenTime: bar }, 1500) : api.cancelVeto(bar)).then(
+    (r) => {
+      log('veto-cancel-result', JSON.stringify(r));
+      if (!r?.ok) notify('skip kept | menu came too late'); // the veto stands: say so
+    },
+    () => notify('skip kept | no server'),
+  );
 }
 
 function armFrom(via: 'menu' | 'long-press') {
   return api.arm(via).then(
-    (r) => log('arm-result', via, r.ok, r.reason ?? ''), // refusals arrive as a result card from the server
+    (r) => {
+      log('arm-result', via, r.ok, r.reason ?? '');
+      // Server refusals (no position, stop refused, hedge) arrive as a result card; transport refusals don't.
+      if (!r.ok && !r.reason) notify(`arm refused | ${String(r.error ?? r.status).slice(0, 26)}`);
+    },
     () => notify('arm not sent | no server'),
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bar, fmt, GLYPH_OK, L1_MAX, L23_MAX, mmss, pnl, qty, view, type Lines, type ViewInput } from './screens';
-import { awayOnReconnect, doubleTapAction, guardShouldCancel, vetoLanded, vetoNotice, VETO_GUARD_MS } from './guard';
+import { awayOnReconnect, doubleTapAction, guardShouldCancel, sessionDismissedAt, shouldClearAway, vetoLanded, vetoNotice, VETO_GUARD_MS } from './guard';
 import { lastResult, STALE_MS } from './screens';
 
 const T = 1_764_400_000_000;
@@ -217,6 +217,7 @@ describe('menu-gesture guard', () => {
     expect(guardShouldCancel(null, T)).toBe(false);
     expect(guardShouldCancel({ at: T }, T + VETO_GUARD_MS)).toBe(true); // pending (WS is ordered: the cancel follows it)
     expect(guardShouldCancel({ at: T, landed: true }, T + 100)).toBe(true);
+    expect(guardShouldCancel({ at: T, landed: true }, T + VETO_GUARD_MS)).toBe(true);
     expect(guardShouldCancel({ at: T, failed: true }, T + 100)).toBe(false);
     expect(guardShouldCancel({ at: T, landed: true }, T + VETO_GUARD_MS + 1)).toBe(false);
   });
@@ -315,5 +316,24 @@ describe('labels (QA r1)', () => {
   it('POSITION carries the 1m DEMO badge; pnl never shows -0.00', () => {
     expect(view(base({ state: st() })).l3).toBe('hold to arm | line 109,500.1 (1m DEMO)');
     expect(pnl(-0.004)).toBe('0.00');
+  });
+});
+
+describe('QA r2', () => {
+  it('an audit / veto line after reconnect never ends the reconnect card; a newer result does', () => {
+    const away = { at: T };
+    expect(shouldClearAway(away, st({ log: [ev('closed', {}, T - 5), ev('audit', {}, T + 60_000)] }))).toBe(false);
+    expect(shouldClearAway(away, st({ log: [ev('held', {}, T + 1)] }))).toBe(true);
+    expect(shouldClearAway(null, st({ log: [ev('held', {}, T + 1)] }))).toBe(false);
+  });
+  it('after a relaunch, results older than the last contact stay dismissed; a newer failure still shows', () => {
+    const seen = T;
+    const dismissedAt = sessionDismissedAt(seen, T + 50_000);
+    expect(view(base({ dismissedAt, state: st({ rule: rule(), log: [ev('vetoed', {}, T - 30_000)] }) })).id).toBe('armed');
+    expect(view(base({ dismissedAt, state: st({ rule: rule(), log: [ev('not-closed', {}, T + 10_000)] }) })).id).toBe('not-closed');
+    expect(sessionDismissedAt(0, T + 50_000)).toBe(T + 50_000); // first ever session: no history replay
+  });
+  it('guard window stays inside the server cancel window (500 ms)', () => {
+    expect(VETO_GUARD_MS).toBeLessThan(500);
   });
 });

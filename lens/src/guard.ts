@@ -3,8 +3,10 @@
  */
 import { FAILURE_KINDS, lastResult, type ScreenId } from './screens';
 
-/** Menu-gesture guard window: a menu-open or long press this soon after a veto tap means the tap was the menu's lead-in. */
-export const VETO_GUARD_MS = 500;
+/** Menu-gesture guard window: a menu-open or long press this soon after a veto tap means the tap was the menu's lead-in.
+ *  350 ms, below the server's 500 ms cancel window (measured from the server's veto time), so BLE jitter can't push a
+ *  guard cancel past what the server accepts. */
+export const VETO_GUARD_MS = 350;
 
 export type LastVeto = { at: number; bar?: number; landed?: boolean; failed?: boolean };
 
@@ -56,4 +58,16 @@ export function awayOnReconnect(state: any, seen: number, localNow: number, life
   if (newer?.kind === 'closed') return { kind: 'while-away', at: state.serverNow, until: localNow + lifetimeMs };
   if (!newer && state.rule && state.serverNow - seen > 10_000) return { kind: 'still-armed', at: state.serverNow, until: localNow + lifetimeMs };
   return null;
+}
+
+/** A newer RESULT (not any log line: audits, vetoes, stop re-placements keep coming) ends the reconnect card. */
+export function shouldClearAway(away: { at: number } | null, state: any): boolean {
+  const r = lastResult(state);
+  return !!away && !!r && r.at > away.at;
+}
+
+/** First state of a lens session: results older than the last time this lens heard the server were already seen (or
+ *  belong to an earlier session) and must not resurface over the live card after a relaunch. */
+export function sessionDismissedAt(seen: number, serverNow: number): number {
+  return seen > 0 ? seen : serverNow;
 }
