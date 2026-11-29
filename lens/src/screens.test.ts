@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bar, fmt, GLYPH_OK, L1_MAX, L23_MAX, mmss, pnl, qty, view, type Lines, type ViewInput } from './screens';
-import { guardShouldCancel, VETO_GUARD_MS } from './guard';
+import { awayOnReconnect, doubleTapAction, guardShouldCancel, vetoLanded, vetoNotice, VETO_GUARD_MS } from './guard';
+import { lastResult, STALE_MS } from './screens';
 
 const T = 1_764_400_000_000;
 const base = (over: Partial<ViewInput> = {}): ViewInput => ({ paired: true, connected: true, state: null, frame: null, now: T, dismissedAt: 0, tooLateUntil: 0, away: null, ...over });
@@ -64,7 +65,7 @@ describe('screens', () => {
     expect(l.l2).toBe('entry 109,876.5 | mark 109,912.3 | uPnL -1,235'); // 46 chars: fits the measured budget
     const huge = view(base({ state: st({ position: { amt: 1.5, entry: 12_345_678.9, mark: 12_345_678.9, uPnl: -123_456.7 } }) }));
     expect(huge.l2).toBe('mark 12,345,678.9 | uPnL -123,457'); // over budget → entry dropped first (design rule)
-    expect(l.l3).toBe('hold to arm | line 109,500.1 (1m)');
+    expect(l.l3).toBe('hold to arm | line 109,500.1 (1m DEMO)');
     contract(l);
     const short = view(base({ state: st({ position: { amt: 0.002, entry: 59_000, mark: 59_100, uPnl: 0.2 }, prefs: { interval: '1h' } }) }));
     expect(short.l2).toBe('entry 59,000 | mark 59,100 | uPnL +0.20');
@@ -194,11 +195,11 @@ describe('screens', () => {
   });
 
   it('reconnect: While away (closed) or Still armed, until dismissed', () => {
-    const away = { kind: 'while-away' as const, at: T };
+    const away = { kind: 'while-away' as const, at: T, until: T + 20_000 };
     const w = view(base({ away, state: st({ lastEvent: ev('closed', { qty: 0.002, avgPrice: 91_234.5 }) }) }));
     expect(w).toMatchObject({ id: 'while-away', l1: 'While away | closed 0.002 BTC', l2: 'fill 91,234.5' });
     contract(w);
-    const sa = view(base({ away: { kind: 'still-armed', at: T }, state: st({ rule: rule({ label: '1H' }) }) }));
+    const sa = view(base({ away: { kind: 'still-armed', at: T, until: T + 20_000 }, state: st({ rule: rule({ label: '1H' }) }) }));
     expect(sa.l1).toBe('Still armed | 1H < 109,999.9');
     contract(sa);
     expect(view(base({ away, dismissedAt: T, state: st({ rule: rule() }) })).id).toBe('armed');
@@ -212,11 +213,107 @@ describe('screens', () => {
 });
 
 describe('menu-gesture guard', () => {
-  it('cancels only a landed-or-pending veto within the window', () => {
+  it('cancels a landed or still-pending veto within the window; never one that never reached the server', () => {
     expect(guardShouldCancel(null, T)).toBe(false);
-    expect(guardShouldCancel({ at: T }, T + VETO_GUARD_MS)).toBe(true);
-    expect(guardShouldCancel({ at: T, ok: true }, T + 100)).toBe(true);
-    expect(guardShouldCancel({ at: T, ok: false }, T + 100)).toBe(false);
-    expect(guardShouldCancel({ at: T }, T + VETO_GUARD_MS + 1)).toBe(false);
+    expect(guardShouldCancel({ at: T }, T + VETO_GUARD_MS)).toBe(true); // pending (WS is ordered: the cancel follows it)
+    expect(guardShouldCancel({ at: T, landed: true }, T + 100)).toBe(true);
+    expect(guardShouldCancel({ at: T, failed: true }, T + 100)).toBe(false);
+    expect(guardShouldCancel({ at: T, landed: true }, T + VETO_GUARD_MS + 1)).toBe(false);
+  });
+  it('a repeat tap answered already-vetoed still counts as landed (the first veto is on the server)', () => {
+    expect(vetoLanded({ ok: false, reason: 'already-vetoed' })).toBe(true);
+    expect(vetoLanded({ ok: true })).toBe(true);
+    expect(vetoLanded({ ok: false, reason: 'too-late' })).toBe(false);
+    expect(vetoLanded(null)).toBe(false);
+  });
+  it('a tap that did not land says so; a landed / out-of-window tap stays quiet', () => {
+    expect(vetoNotice(null)).toBe('skip not sent | no server');
+    expect(vetoNotice({ ok: false, reason: 'bad-bar' })).toBe('skip refused | bad-bar');
+    expect(vetoNotice({ ok: false, reason: 'already-decided' })).toBe('skip refused | already-decided');
+    for (const r of [{ ok: true }, { ok: false, reason: 'already-vetoed' }, { ok: false, reason: 'not-in-window' }, { ok: false, reason: 'too-late' }]) expect(vetoNotice(r)).toBeNull();
+  });
+});
+
+describe('result persistence (QA r1)', () => {
+  const closed = ev('closed', { qty: 0.002, avgPrice: 59_145.5, close: 59_157.3, line: 59_307.3, stopCancelled: true }, T);
+  const audit = ev('audit', {}, T + 65_000);
+  it('a later audit / log line never hides the Closed card', () => {
+    const s = st({ position: { amt: 0 }, log: [ev('armed', {}, T - 60_000), closed, audit], lastEvent: audit });
+    expect(lastResult(s)?.kind).toBe('closed');
+    expect(view(base({ state: s })).id).toBe('closed');
+  });
+  it('NOT closed stays on screen while the rule is still armed, through later log lines', () => {
+    const nc = ev('not-closed', { code: -2019, stopPrice: 58_400 }, T);
+    const s = st({ rule: rule(), log: [nc, ev('stop-replaced', {}, T + 5_000), ev('audit', {}, T + 65_000)], lastEvent: ev('audit', {}, T + 65_000) });
+    expect(view(base({ state: s })).id).toBe('not-closed');
+  });
+  it('a new arm supersedes the previous result', () => {
+    const s = st({ rule: rule(), log: [ev('disarmed', {}, T), ev('armed', {}, T + 1)] });
+    expect(lastResult(s)).toBeNull();
+    expect(view(base({ state: s })).id).toBe('armed');
+  });
+  it('double-tap dismisses the result (server clock), then a resting double-tap exits', () => {
+    const s = st({ position: { amt: 0 }, log: [closed, audit] });
+    const a = doubleTapAction({ state: s, away: null, dismissedAt: 0, now: T }, 'closed');
+    expect(a).toEqual({ kind: 'dismiss-result', dismissedAt: T });
+    expect(view(base({ state: s, dismissedAt: T })).id).toBe('no-position');
+    expect(doubleTapAction({ state: s, away: null, dismissedAt: T, now: T }, 'no-position').kind).toBe('exit');
+  });
+  it('double-tap during a live countdown / close is the system exit, never a hidden dismiss', () => {
+    const s = st({ rule: rule(), log: [ev('vetoed', {}, T)] });
+    for (const id of ['countdown', 'grace', 'closing', 'offline'] as const) expect(doubleTapAction({ state: s, away: null, dismissedAt: 0, now: T }, id).kind).toBe('exit');
+  });
+});
+
+describe('reconnect card (QA r1)', () => {
+  it('a failure while away gets no reconnect card — its own card shows', () => {
+    const nc = ev('not-closed', { code: -2019, stopPrice: 58_400 }, T);
+    const s = st({ rule: rule(), serverNow: T + 30_000, log: [nc] });
+    expect(awayOnReconnect(s, T - 10_000, 0)).toBeNull();
+    expect(view(base({ state: s })).id).toBe('not-closed');
+  });
+  it('a stale "Still armed" card never sits over a failure card', () => {
+    const nc = ev('missed', { stopPrice: 58_400 }, T + 1);
+    const v = view(base({ away: { kind: 'still-armed', at: T, until: T + 20_000 }, state: st({ rule: rule(), log: [nc] }) }));
+    expect(v.id).toBe('missed');
+  });
+  it('closed while away → While away; armed and away > 10 s → Still armed; expires after its lifetime', () => {
+    const closed = ev('closed', { qty: 0.002, avgPrice: 59_145.5 }, T);
+    expect(awayOnReconnect(st({ serverNow: T + 5_000, log: [closed] }), T - 1, 100)?.kind).toBe('while-away');
+    expect(awayOnReconnect(st({ rule: rule(), serverNow: T + 11_000, log: [] }), T, 100)?.kind).toBe('still-armed');
+    expect(awayOnReconnect(st({ rule: rule(), serverNow: T + 5_000, log: [] }), T, 100)).toBeNull();
+    expect(awayOnReconnect(st({ rule: rule() }), 0, 100)).toBeNull(); // first ever connect
+    const card = { kind: 'still-armed' as const, at: T, until: T + 20_000 };
+    expect(view(base({ away: card, state: st({ rule: rule() }), now: T + 20_001 })).id).toBe('armed');
+  });
+  it('dismissing the card uses the server clock, so a later failure still shows', () => {
+    const s = st({ rule: rule(), log: [] });
+    const a = doubleTapAction({ state: s, away: { at: T, until: T + 20_000 }, dismissedAt: 0, now: T }, 'still-armed');
+    expect(a).toEqual({ kind: 'dismiss-away', dismissedAt: T });
+    expect(view(base({ state: st({ rule: rule(), log: [ev('not-closed', {}, T + 10)] }), dismissedAt: T })).id).toBe('not-closed');
+  });
+});
+
+describe('offline (QA r1)', () => {
+  it('a dropped socket never leaves a frozen countdown', () => {
+    const v = view(base({ connected: false, state: st({ rule: rule() }), frame: cd(21) }));
+    expect(v).toMatchObject({ id: 'offline', l1: 'Offline | reconnecting', l2: 'disaster stop 104,499.9 on Binance' });
+    contract(v);
+  });
+  it('connected but silent past STALE_MS during a countdown → offline', () => {
+    expect(view(base({ state: st({ rule: rule() }), frame: cd(21), lastMsgAt: T - STALE_MS - 1 })).id).toBe('offline');
+    expect(view(base({ state: st({ rule: rule() }), frame: cd(21), lastMsgAt: T - 500 })).id).toBe('countdown');
+  });
+  it('a notice replaces line 3 for its lifetime only', () => {
+    const s = st({ rule: rule() });
+    expect(view(base({ state: s, frame: cd(9), notice: { text: 'skip not sent | no server', until: T + 1 } })).l3).toBe('skip not sent | no server');
+    expect(view(base({ state: s, frame: cd(9), notice: { text: 'x', until: T } })).l3).toContain('tap = skip');
+  });
+});
+
+describe('labels (QA r1)', () => {
+  it('POSITION carries the 1m DEMO badge; pnl never shows -0.00', () => {
+    expect(view(base({ state: st() })).l3).toBe('hold to arm | line 109,500.1 (1m DEMO)');
+    expect(pnl(-0.004)).toBe('0.00');
   });
 });

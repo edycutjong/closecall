@@ -60,7 +60,10 @@ function cleanup() {
   }
 }
 process.on('exit', cleanup);
-process.on('SIGINT', () => process.exit(130));
+/** Set once THIS run opened the test position: only then may the final cleanup close a position / cancel its stops. */
+let opened = false;
+let finishing: Promise<void> | null = null;
+for (const sig of ['SIGINT', 'SIGTERM'] as const) process.on(sig, () => void (finishing ??= finish()).then(() => process.exit(130)));
 
 async function waitFor<T>(what: string, fn: () => Promise<T | null | undefined | false> | T | null | undefined | false, timeoutMs: number, everyMs = 250): Promise<T> {
   const end = Date.now() + timeoutMs;
@@ -172,6 +175,7 @@ async function main() {
   const before = await bx.position(SYMBOL);
   if (before.positionAmt !== 0) throw new Error(`refusing: a ${SYMBOL} position is already open (${before.positionAmt})`);
   const open = await bx.marketOpen(SYMBOL, 'BUY', QTY, `cc-sim-open-${Date.now()}`);
+  opened = true;
   mark('position-opened', { orderId: open.orderId, avgPrice: open.avgPrice, executedQty: open.executedQty, exchangeTime: open.updateTime });
 
   // 2. Server (fresh state file), lens dev server, simulator.
@@ -255,7 +259,7 @@ async function main() {
   await waitScreen(['countdown', 'countdown-skipped'], 60_000);
   await untilSecond(44, 46);
   await shot('countdown-0-15');
-  await untilSecond(52.5, 53.5);
+  await untilSecond(53.2, 53.7); // secsLeft = ceil(6.3..6.8) = 7 → the card reads 0:07
   await shot('countdown-0-07');
   const tapSamples: any[] = [];
   const consoleMark = consoleAll.length;
@@ -332,6 +336,7 @@ async function main() {
     }
     mark(`bar${bar}-done`, { seen: [...seen], outcome });
   }
+  if (!outcome) throw new Error('no close happened in bars 2–4 (staged breach did not hold): not a full cycle');
   await webShot('after-close');
 
   // 7. Double-tap back from the result, then double-tap on the root = the system exit dialog.
@@ -340,7 +345,7 @@ async function main() {
   await shot('after-double-tap');
   await input('double_click');
   await sleep(1500);
-  await shot('exit-dialog');
+  await shot('after-root-double-tap'); // shutDownPageContainer(1); simulator 0.9.5 draws no dialog in the framebuffer
 
   // 8. Never leave a position or a stop behind.
   const after = await bx.position(SYMBOL);
@@ -366,29 +371,34 @@ async function main() {
   console.log('wrote', file);
 }
 
+async function finish(): Promise<void> {
+  try {
+    const creds = loadCredentials();
+    if (creds && opened) {
+      const bx = new BinanceClient({ creds });
+      await bx.syncTime();
+      const p = await bx.position(SYMBOL);
+      if (p.positionAmt !== 0) {
+        // This run opened it: never leave the test position behind after a failed run.
+        console.error(`cleanup: ${SYMBOL} position still open (${p.positionAmt}) → reduce-only close`);
+        await bx.reduceOnlyClose(SYMBOL, p.positionAmt > 0 ? 'SELL' : 'BUY', String(Math.abs(p.positionAmt)), `cc-sim-final-${Date.now()}`);
+      }
+      // Only Close Call's own stops (client ids start with cc-).
+      for (const a of await bx.openAlgoOrders(SYMBOL)) if (String(a.clientAlgoId ?? '').startsWith('cc-')) await bx.cancelStopEverywhere(SYMBOL, a.clientAlgoId);
+    }
+  } catch (e) {
+    console.error('cleanup error:', e);
+  }
+  cleanup();
+  rmSync(STATE_FILE, { force: true });
+}
+
 main()
   .catch((e) => {
     console.error('sim-cycle failed:', e);
     process.exitCode = 1;
   })
   .finally(async () => {
-    try {
-      const creds = loadCredentials();
-      if (creds) {
-        const bx = new BinanceClient({ creds });
-        await bx.syncTime();
-        const p = await bx.position(SYMBOL);
-        if (p.positionAmt !== 0) {
-          // This harness opened it: never leave a test position or its stop behind after a failed run.
-          console.error(`cleanup: ${SYMBOL} position still open (${p.positionAmt}) → reduce-only close`);
-          await bx.reduceOnlyClose(SYMBOL, p.positionAmt > 0 ? 'SELL' : 'BUY', String(Math.abs(p.positionAmt)), `cc-sim-final-${Date.now()}`);
-        }
-        for (const a of await bx.openAlgoOrders(SYMBOL)) await bx.cancelStopEverywhere(SYMBOL, a.clientAlgoId);
-      }
-    } catch {
-      /* best effort */
-    }
-    cleanup();
-    rmSync(STATE_FILE, { force: true });
+    await (finishing ??= finish());
     setTimeout(() => process.exit(), 500);
   });

@@ -2,7 +2,7 @@
  * Close Call lens — the glasses side. One full-screen event-capture container behind three text lines (state / number /
  * action), the contextual menu (`Arm close rule`, `Disarm`), and the gestures:
  *   click (temple or R1 ring — same CLICK_EVENT, never filtered by source) = skip this close (veto, this bar only)
- *   long press = arm · double click = back from a result card, else the system exit dialog (root page)
+ *   long press = arm; double click = back from a result card, else the system exit dialog (root page)
  * The server holds the rule and the timer; this file only renders what it sends and forwards the gestures.
  */
 import {
@@ -14,8 +14,8 @@ import {
 } from '@evenrealities/even_hub_sdk';
 import { api, connect, getToken, type Msg, type Conn } from './backend';
 import { mountPhonePage } from './phone';
-import { view, isResultEvent, type Lines, type ViewInput } from './screens';
-import { guardShouldCancel } from './guard';
+import { view, type Lines, type ViewInput } from './screens';
+import { awayOnReconnect, doubleTapAction, guardShouldCancel, vetoLanded, vetoNotice, type LastVeto } from './guard';
 
 const log = (...a: unknown[]) => console.log('[closecall]', ...a);
 const bridge = await waitForEvenAppBridge();
@@ -95,18 +95,25 @@ function onMsg(m: Msg) {
   if (m.type === 'state') {
     if (awaitingFirstState) {
       awaitingFirstState = false;
-      const seen = Number(localStorage.getItem(SEEN_KEY) ?? 0);
-      const e = m.lastEvent;
-      if (seen && e?.kind === 'closed' && e.at > seen) ui.away = { kind: 'while-away', at: Date.now() };
-      else if (seen && m.rule && m.serverNow - seen > 10_000) ui.away = { kind: 'still-armed', at: Date.now() };
+      let seen = 0;
+      try {
+        seen = Number(localStorage.getItem(SEEN_KEY) ?? 0);
+      } catch {
+        /* storage unavailable */
+      }
+      ui.away = awayOnReconnect(m, seen, Date.now());
       if (ui.away) log('away', ui.away.kind, 'seen', seen, 'serverNow', m.serverNow);
     }
+    // A newer result than the reconnect card ends the card (the result speaks for itself).
+    if (ui.away && m.lastEvent && m.lastEvent.at > ui.away.at) ui.away = null;
     ui.state = m;
     ui.frame = m.frame;
+    ui.lastMsgAt = Date.now();
     markSeen(m.serverNow);
   } else if (m.type === 'frame') {
     ui.frame = m;
     if (ui.state) ui.state.frame = m;
+    ui.lastMsgAt = Date.now();
     markSeen(m.serverNow);
   } else if (m.type === 'event') {
     log('event', m.event?.kind, m.event?.text);
@@ -119,6 +126,11 @@ const startWs = () =>
   connect(onMsg, (st) => {
     ui.connected = st === 'open';
     if (st === 'open') awaitingFirstState = true;
+    if (st === 'unpaired') {
+      // The server no longer knows our token (401): back to the pairing card instead of a frozen screen.
+      ui.paired = false;
+      ui.state = null;
+    }
     log('ws', st);
     render();
   });
@@ -161,13 +173,14 @@ const phone = mountPhonePage({
   },
 });
 
-// The "too late" overlay and the reconnect card expire on the local clock.
-setInterval(() => {
-  if (ui.tooLateUntil && Date.now() >= ui.tooLateUntil) {
-    ui.tooLateUntil = 0;
-    render();
-  }
-}, 250);
+// Overlays (too late, notices), the reconnect card and the stale-link check run on the local clock; render() only sends
+// the lines that changed, so a 250 ms tick costs nothing when the screen is steady.
+setInterval(render, 250);
+
+function notify(text: string) {
+  ui.notice = { text, until: Date.now() + 2500 };
+  render();
+}
 
 function eventTypeOf(envelope?: { eventType?: OsEventTypeList }): OsEventTypeList | null {
   if (!envelope) return null;
@@ -175,7 +188,7 @@ function eventTypeOf(envelope?: { eventType?: OsEventTypeList }): OsEventTypeLis
 }
 
 /** Veto in-band over the WS (one hop, no HTTP handshake); REST when the socket is down. Logs the measured round trip. */
-let lastVeto: { at: number; bar?: number; ok?: boolean } | null = null;
+let lastVeto: LastVeto | null = null;
 async function sendVeto(tapAt: number) {
   const bar = ui.frame?.phase?.barOpenTime;
   lastVeto = { at: tapAt, bar };
@@ -192,11 +205,16 @@ async function sendVeto(tapAt: number) {
   }
   const rtt = Date.now() - tapAt;
   log('veto-result', JSON.stringify({ via, rttMs: rtt, ok: r?.ok ?? null, reason: r?.reason ?? null, tapAt, serverAt: r?.veto?.at ?? r?.serverNow ?? null }));
-  if (lastVeto && lastVeto.at === tapAt) lastVeto.ok = !!r?.ok;
+  if (lastVeto && lastVeto.at === tapAt) {
+    lastVeto.landed = vetoLanded(r);
+    lastVeto.failed = !r; // never reached the server: nothing for the guard to take back
+  }
   if (r && !r.ok && r.reason === 'too-late') {
     ui.tooLateUntil = Date.now() + 2000;
     render();
   }
+  const n = vetoNotice(r);
+  if (n) notify(n); // a tap that did not land must not look like one still in flight
 }
 
 /** Menu-gesture guard: the OS menu gesture starts with a tap. If that tap became a veto and the menu (or a long press)
@@ -209,13 +227,24 @@ function maybeCancelVeto(trigger: string) {
   void (conn?.isOpen() ? conn.request({ type: 'veto-cancel', barOpenTime: bar }, 1500) : api.cancelVeto(bar)).then((r) => log('veto-cancel-result', JSON.stringify(r)));
 }
 
+function armFrom(via: 'menu' | 'long-press') {
+  return api.arm(via).then(
+    (r) => log('arm-result', via, r.ok, r.reason ?? ''), // refusals arrive as a result card from the server
+    () => notify('arm not sent | no server'),
+  );
+}
+
 let longPressHandled = false;
 bridge.onEvenHubEvent((event) => {
   const menuItem = event.menuItemClickEvent?.itemID;
   if (menuItem !== undefined) {
     log('menu', menuItem);
-    if (menuItem === 1) void api.arm('menu').then((r) => log('arm-result', r.ok, r.reason ?? ''));
-    else if (menuItem === 2) void api.disarm('menu').then((r) => log('disarm-result', r.ok, r.message ?? ''));
+    if (menuItem === 1) void armFrom('menu');
+    else if (menuItem === 2)
+      void api.disarm('menu').then(
+        (r) => log('disarm-result', r.ok, r.message ?? ''),
+        () => notify('disarm not sent | no server'),
+      );
     return;
   }
   const sys = eventTypeOf(event.sysEvent);
@@ -223,34 +252,35 @@ bridge.onEvenHubEvent((event) => {
   const t = sys ?? txt;
   if (t === OsEventTypeList.FOREGROUND_ENTER_EVENT) {
     log('foreground-enter');
+    longPressHandled = false; // the OS menu may have swallowed the release
     maybeCancelVeto('menu-open');
     return;
   }
   if (t === OsEventTypeList.FOREGROUND_EXIT_EVENT) {
     log('foreground-exit'); // overlay closed; the page stayed mounted — nothing to stop, nothing to restart
+    longPressHandled = false;
     render();
     return;
   }
   if (t === OsEventTypeList.DOUBLE_CLICK_EVENT) {
     log('double-click', shown.id);
-    const e = ui.state?.lastEvent;
-    if (ui.away && ui.away.at > ui.dismissedAt) {
-      ui.dismissedAt = Math.max(ui.away.at, ui.dismissedAt);
-      ui.away = null;
+    ui.now = Date.now();
+    const a = doubleTapAction(ui, shown.id);
+    if (a.kind === 'exit') bridge.shutDownPageContainer(1); // root page: system exit dialog
+    else {
+      ui.dismissedAt = a.dismissedAt; // server clock, same as the event / card `at`
+      if (a.kind === 'dismiss-away') ui.away = null;
       render();
-    } else if (isResultEvent(e) && e.at > ui.dismissedAt && !['countdown', 'countdown-skipped', 'grace', 'reading', 'closing', 'too-late'].includes(shown.id)) {
-      // Any result card: double-tap = back to the resting card. Only a resting card double-tap opens the exit dialog.
-      ui.dismissedAt = e.at;
-      render();
-    } else bridge.shutDownPageContainer(1); // root page: system exit dialog
+    }
     return;
   }
   if (t === OsEventTypeList.LONG_PRESS_EVENT) {
     maybeCancelVeto('long-press');
     if (!longPressHandled) {
       longPressHandled = true; // arm on the first long-press event per press; ignore repeats until release
+      setTimeout(() => (longPressHandled = false), 1500); // a swallowed release must not disable long press for good
       log('long-press');
-      if (!ui.state?.rule) void api.arm('long-press').then((r) => log('arm-result', r.ok, r.reason ?? ''));
+      if (!ui.state?.rule) void armFrom('long-press');
     }
     return;
   }

@@ -32,7 +32,8 @@ async function call(path: string, body?: unknown): Promise<any> {
     headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (res.status === 401 && path !== '/api/pair') setToken(null);
+  // Clear only the token this call used: a re-pair may have stored a new one while the request was in flight.
+  if (res.status === 401 && path !== '/api/pair' && token && getToken() === token) setToken(null);
   const json = await res.json().catch(() => ({}));
   return { status: res.status, ...json };
 }
@@ -59,7 +60,7 @@ export type Conn = {
 };
 
 /** WS with auto-reconnect; on every (re)connect the server sends a full state first, so a countdown resumes at once. */
-export function connect(onMsg: (m: Msg) => void, onStatus: (s: 'open' | 'closed') => void): Conn {
+export function connect(onMsg: (m: Msg) => void, onStatus: (s: 'open' | 'closed' | 'unpaired') => void): Conn {
   let ws: WebSocket | null = null;
   let stopped = false;
   let backoff = 500;
@@ -67,9 +68,12 @@ export function connect(onMsg: (m: Msg) => void, onStatus: (s: 'open' | 'closed'
   const pending = new Map<string, (v: any) => void>();
   const open = () => {
     const token = getToken();
-    if (!token || stopped) return;
+    if (stopped) return;
+    if (!token) return onStatus('unpaired');
+    let opened = false;
     ws = new WebSocket(`${BACKEND_ORIGIN.replace(/^http/, 'ws')}/ws?token=${encodeURIComponent(token)}`);
     ws.onopen = () => {
+      opened = true;
       backoff = 500;
       onStatus('open');
     };
@@ -88,10 +92,14 @@ export function connect(onMsg: (m: Msg) => void, onStatus: (s: 'open' | 'closed'
       onMsg(m);
     };
     ws.onclose = () => {
+      if (stopped) return; // a replaced connection must not report "closed" over its successor
       onStatus('closed');
+      // Refused before it opened: maybe the token is no longer known (server state reset). One REST call tells us;
+      // on 401 call() clears the token and the next open() reports 'unpaired'.
+      if (!opened) void call('/api/state').catch(() => undefined);
       for (const [, res] of pending) res(null);
       pending.clear();
-      if (!stopped) setTimeout(open, backoff);
+      setTimeout(open, backoff);
       backoff = Math.min(backoff * 2, 8000);
     };
   };

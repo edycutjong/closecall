@@ -2,7 +2,7 @@
  * Close Call glasses screens — pure: (server state + frame + a little local UI state) → three lines.
  *
  * Layout rule: line 1 = the state (the glance, ≤ 34 chars), line 2 = the number that matters, line 3 = the single action.
- * Glyphs: ASCII plus the firmware's `━` / `─` only. Separator is ASCII " | " — `·` and U+2212 are not in the firmware
+ * Glyphs: ASCII plus the firmware's `━` / `─` only. Separator is ASCII " | "; the middle dot (U+00B7) and U+2212 are not in the firmware
  * glyph table and are silently dropped. Every number shown comes from the server (which read it from Binance).
  */
 
@@ -26,11 +26,17 @@ export type ViewInput = {
   /** Local wall clock, used only for the 2 s "too late" overlay and the reconnect card's lifetime. */
   now: number;
   /** `at` of the last event the user dismissed with double-tap (results stay until dismissed or superseded). */
+  /** Server-clock `at` of the last result / reconnect card the user double-tapped away. */
   dismissedAt: number;
   /** Show `too late | closing` over CLOSING until this time. */
   tooLateUntil: number;
-  /** Set on (re)connect when something happened while the lens was away; shown once, until dismissed. */
-  away: { kind: 'while-away' | 'still-armed'; at: number } | null;
+  /** Set on (re)connect when something happened while the lens was away. `at` = server clock (same clock as event `at`
+   *  and `dismissedAt`); `until` = local clock, the card's lifetime. */
+  away: { kind: 'while-away' | 'still-armed'; at: number; until: number } | null;
+  /** Local time of the last message from the server (state or frame). */
+  lastMsgAt?: number;
+  /** A short notice that replaces line 3 until `until` (local): a tap / arm that never reached the server. */
+  notice?: { text: string; until: number } | null;
 };
 
 /** Line budgets. Line 1 = the glance rule (design). Lines 2/3 measured in the simulator framebuffer (P1b): widest text
@@ -60,7 +66,7 @@ export function qty(n: unknown): string {
 export function pnl(n: unknown): string {
   const v = Number(n);
   if (!Number.isFinite(v)) return '?';
-  const sign = v > 0 ? '+' : v < 0 ? '-' : '';
+  const sign = Math.abs(v) < 0.005 ? '' : v > 0 ? '+' : '-'; // -0.004 shows as 0.00, not -0.00
   return sign + (Math.abs(v) >= 1000 ? Math.round(Math.abs(v)).toLocaleString('en-US') : Math.abs(v).toFixed(2));
 }
 
@@ -97,12 +103,47 @@ export function isResultEvent(e: any): boolean {
   return !!e && RESULT_KINDS.has(e.kind);
 }
 
+/** Failures the wearer must see even after a reconnect (the rule may still be armed underneath). */
+export const FAILURE_KINDS = new Set(['not-closed', 'missed', 'stop-missing', 'dust', 'resume-stale', 'disarm-failed']);
+
+/** A new arm or a close in flight makes every earlier result stale. */
+const SUPERSEDES = new Set(['armed', 'closing']);
+
+/**
+ * The result card to show, from the server's recent log (newest last). Not `lastEvent`: the server keeps logging after
+ * a result (the settled-close `audit` at boundary + 65 s, veto-cancelled, stop-replaced…), and those must never hide a
+ * `Closed` or a `NOT closed` card. An `armed` or `closing` line ends the previous result.
+ */
+export function lastResult(state: any): any | null {
+  const log: any[] = Array.isArray(state?.log) && state.log.length ? state.log : state?.lastEvent ? [state.lastEvent] : [];
+  for (let i = log.length - 1; i >= 0; i--) {
+    const e = log[i];
+    if (isResultEvent(e)) return e;
+    if (e && SUPERSEDES.has(e.kind)) return null;
+  }
+  return null;
+}
+
+/** Silence longer than this while a countdown is on screen = the clock on the glasses can no longer be trusted. */
+export const STALE_MS = 3000;
+
 export function view(v: ViewInput): Lines {
   if (!v.paired) return L('pair', 'Close Call | pair on phone', 'enter the code your server printed', 'testnet | reduce-only | not advice');
   const s = v.state;
   if (!s) return L('connecting', 'Close Call | connecting', 'waiting for your server', '');
+  const out = screen(v, s);
+  return v.notice && v.now < v.notice.until ? { ...out, l3: v.notice.text } : out;
+}
+
+function screen(v: ViewInput, s: any): Lines {
   const f = v.frame ?? s.frame ?? {};
   const r = s.rule;
+  // 0. No link to the server: never leave a frozen countdown up (the real clock keeps running without us).
+  const ph0 = f.phase;
+  const counting = ph0 && (ph0.kind === 'countdown' || ph0.kind === 'grace');
+  if (!v.connected || (counting && v.lastMsgAt !== undefined && v.now - v.lastMsgAt > STALE_MS)) {
+    return L('offline', 'Offline | reconnecting', r ? `disaster stop ${fmt(r.stopPrice)} on Binance` : 'no link to your server', r ? 'the rule still runs on your server' : '');
+  }
   const label = r?.label ?? ivLabel(s.prefs?.interval);
   const act = f.activity ?? { kind: 'idle' };
 
@@ -134,9 +175,10 @@ export function view(v: ViewInput): Lines {
   }
   if (r && ph?.kind === 'reading') return L('reading', `${label} closed | reading close`, 'waiting for the exchange', '');
 
-  // 3. Reconnect card (once per reconnect, only if something happened while away).
-  if (v.away && v.away.at > v.dismissedAt) {
-    const e = s.lastEvent;
+  // 3. Reconnect card (once per reconnect, only if something happened while away; never over a failure card).
+  const res = lastResult(s);
+  if (v.away && v.away.at > v.dismissedAt && v.now < v.away.until && !(res && FAILURE_KINDS.has(res.kind) && res.at > v.dismissedAt)) {
+    const e = res;
     if (v.away.kind === 'while-away' && e?.kind === 'closed') {
       return L('while-away', `While away | closed ${qty(e.data?.qty)} ${base(s.symbol)}`, `fill ${fmt(e.data?.avgPrice)}`, 'double-tap = back');
     }
@@ -145,11 +187,10 @@ export function view(v: ViewInput): Lines {
     }
   }
 
-  // 4. The last result stays until double-tapped away.
-  const e = s.lastEvent;
-  if (isResultEvent(e) && e.at > v.dismissedAt) {
-    const res = resultLines(e, s, label);
-    if (res) return res;
+  // 4. The last result stays until double-tapped away (or a new arm / close supersedes it).
+  if (res && res.at > v.dismissedAt) {
+    const lines = resultLines(res, s, label);
+    if (lines) return lines;
   }
 
   // 5. Resting cards.
@@ -161,8 +202,8 @@ export function view(v: ViewInput): Lines {
     let l2 = `entry ${fmt(p.entry)} | mark ${fmt(p.mark)} | uPnL ${pnl(p.uPnl)}`;
     if (l2.length > L23_MAX) l2 = `mark ${fmt(p.mark)} | uPnL ${pnl(p.uPnl)}`; // design: drop entry first
     const line = s.defaultLine?.line;
-    const ivShort = (s.prefs?.interval ?? '1h') === '1m' ? '1m' : String(s.prefs?.interval ?? '1h').toUpperCase();
-    return L('position', l1, l2, line ? `hold to arm | line ${fmt(line)} (${ivShort})` : 'set a line on the phone');
+    // `1m DEMO` badge whenever the interval is 1m (design), here on the arm hint.
+    return L('position', l1, l2, line ? `hold to arm | line ${fmt(line)} (${ivLabel(s.prefs?.interval ?? '1h')})` : 'set a line on the phone');
   }
   return L('no-position', 'No position | nothing to arm', 'open one on Binance testnet', 'double-tap = exit');
 }
