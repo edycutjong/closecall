@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bar, fmt, GLYPH_OK, mmss, pnl, qty, view, type Lines, type ViewInput } from './screens';
+import { bar, fmt, GLYPH_OK, L1_MAX, L23_MAX, mmss, pnl, qty, view, type Lines, type ViewInput } from './screens';
 import { guardShouldCancel, VETO_GUARD_MS } from './guard';
 
 const T = 1_764_400_000_000;
@@ -10,11 +10,11 @@ const st = (o: any = {}) => ({ type: 'state', serverNow: T, symbol: 'BTCUSDT', p
 const cd = (secsLeft: number, o: any = {}) => ({ type: 'frame', phase: { kind: 'countdown', barOpenTime: T - 40_000, boundary: T + secsLeft * 1000, msLeft: secsLeft * 1000, secsLeft, fraction: secsLeft / 20 }, price: 109_888.8, relation: 'BELOW', activity: { kind: 'idle' }, ...o });
 const ev = (kind: string, data: any = {}, at = T) => ({ at, kind, text: kind, data });
 
-/** Design contract for every screen: line 1 ≤ 34 chars, lines 2/3 ≤ 40, ASCII + firmware bar glyphs only. */
+/** Design contract for every screen: line 1 ≤ 34 chars, lines 2/3 ≤ 48 (measured), ASCII + firmware bar glyphs only. */
 function contract(l: Lines) {
-  expect(l.l1.length, `${l.id} l1 "${l.l1}"`).toBeLessThanOrEqual(34);
-  expect(l.l2.length, `${l.id} l2 "${l.l2}"`).toBeLessThanOrEqual(40);
-  expect(l.l3.length, `${l.id} l3 "${l.l3}"`).toBeLessThanOrEqual(40);
+  expect(l.l1.length, `${l.id} l1 "${l.l1}"`).toBeLessThanOrEqual(L1_MAX);
+  expect(l.l2.length, `${l.id} l2 "${l.l2}"`).toBeLessThanOrEqual(L23_MAX);
+  expect(l.l3.length, `${l.id} l3 "${l.l3}"`).toBeLessThanOrEqual(L23_MAX);
   for (const s of [l.l1, l.l2, l.l3]) expect(GLYPH_OK.test(s), `${l.id} glyphs "${s}"`).toBe(true);
 }
 
@@ -61,7 +61,9 @@ describe('screens', () => {
     const l = view(base({ state: st() }));
     expect(l.id).toBe('position');
     expect(l.l1).toBe('BTCUSDT LONG 0.12345');
-    expect(l.l2).toBe('mark 109,912.3 | uPnL -1,235'); // entry dropped (design rule)
+    expect(l.l2).toBe('entry 109,876.5 | mark 109,912.3 | uPnL -1,235'); // 46 chars: fits the measured budget
+    const huge = view(base({ state: st({ position: { amt: 1.5, entry: 12_345_678.9, mark: 12_345_678.9, uPnl: -123_456.7 } }) }));
+    expect(huge.l2).toBe('mark 12,345,678.9 | uPnL -123,457'); // over budget → entry dropped first (design rule)
     expect(l.l3).toBe('hold to arm | line 109,500.1 (1m)');
     contract(l);
     const short = view(base({ state: st({ position: { amt: 0.002, entry: 59_000, mark: 59_100, uPnl: 0.2 }, prefs: { interval: '1h' } }) }));
@@ -86,20 +88,22 @@ describe('screens', () => {
   it('COUNTDOWN wrong side (long, BELOW) → exits at close; right side → holding', () => {
     const s = st({ rule: rule() });
     const w = view(base({ state: s, frame: cd(7) }));
-    expect(w).toMatchObject({ id: 'countdown', l1: '1m DEMO closes 0:07', l2: '109,888.8 BELOW 109,999.9 | exits' });
+    expect(w).toMatchObject({ id: 'countdown', l1: '1m DEMO closes 0:07', l2: '109,888.8 BELOW 109,999.9 | exits at close' });
+    const big = view(base({ state: st({ rule: rule({ line: 123_456_789.1 }) }), frame: cd(7, { price: 123_456_700.1 }) }));
+    expect(big.l2).toBe('123,456,700.1 BELOW 123,456,789.1 | exits'); // over budget → shorter words, numbers never rounded
     expect(view(base({ state: st({ rule: rule({ line: 59_800 }) }), frame: cd(7, { price: 59_640 }) })).l2).toBe('59,640 BELOW 59,800 | exits at close');
     expect(w.l3.endsWith('  tap = skip')).toBe(true);
     const r = view(base({ state: s, frame: cd(15, { price: 110_000.1, relation: 'ABOVE' }) }));
     expect(r.l2).toBe('110,000.1 ABOVE 109,999.9 | holding');
     const short = view(base({ state: st({ rule: rule({ side: 'SHORT' }) }), frame: cd(15, { price: 110_000.1, relation: 'ABOVE' }) }));
-    expect(short.l2).toBe('110,000.1 ABOVE 109,999.9 | exits');
+    expect(short.l2).toBe('110,000.1 ABOVE 109,999.9 | exits at close');
     const at = view(base({ state: s, frame: cd(3, { price: 109_999.9, relation: 'AT' }) }));
     expect(at.l2).toContain('| holding'); // equal is no breach
   });
 
-  it('COUNTDOWN line 2 fits the 40-char budget at the longest wrong-side content', () => {
+  it('COUNTDOWN line 2 fits the measured budget at the longest wrong-side content', () => {
     const l = view(base({ state: st({ rule: rule() }), frame: cd(7) }));
-    // "109,888.8 BELOW 109,999.9 | exits at close" is 42 chars — must be caught here, not on the glasses.
+    // "109,888.8 BELOW 109,999.9 | exits at close" is 42 chars — inside the measured 48.
     contract(l);
   });
 
@@ -114,7 +118,7 @@ describe('screens', () => {
     const l = view(base({ state: st({ rule: rule({ vetoes: [{ barOpenTime: f.phase.barOpenTime, at: T, source: 'glasses' }] }) }), frame: f }));
     expect(l.id).toBe('countdown-skipped');
     expect(l.l3.endsWith('  skipped')).toBe(true);
-    expect(l.l2).toMatch(/\| skip(ped)?$/);
+    expect(l.l2).toBe('109,888.8 BELOW 109,999.9 | skipped');
     contract(l);
     // A veto for another bar does not mark this one.
     const other = view(base({ state: st({ rule: rule({ vetoes: [{ barOpenTime: 1, at: T, source: 'glasses' }] }) }), frame: f }));

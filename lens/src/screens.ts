@@ -33,6 +33,11 @@ export type ViewInput = {
   away: { kind: 'while-away' | 'still-armed'; at: number } | null;
 };
 
+/** Line budgets. Line 1 = the glance rule (design). Lines 2/3 measured in the simulator framebuffer (P1b): widest text
+ *  10.06 px/char over a 552 px text area → 54 chars max; 48 keeps a 12 % margin (evidence/sim/p1b-fb-lines.json). */
+export const L1_MAX = 34;
+export const L23_MAX = 48;
+
 /** Thin wrapper so call sites read like the design table. */
 const L = (id: ScreenId, l1: string, l2 = '', l3 = ''): Lines => ({ id, l1, l2, l3 });
 
@@ -119,9 +124,9 @@ export function view(v: ViewInput): Lines {
       const wrong = (r.side === 'LONG' && f.relation === 'BELOW') || (r.side === 'SHORT' && f.relation === 'ABOVE');
       const tail = vetoed ? 'skipped' : wrong ? 'exits at close' : 'holding';
       l2 = `${fmt(f.price)} ${f.relation} ${fmt(r.line)} | ${tail}`;
-      // Budget 40: at 6-digit prices the wrong-side line runs 42 — shorten the words, never round the numbers
+      // Over budget (7-digit prices): shorten the words, never round the numbers
       // (a rounded price could flip which side of the line it reads).
-      if (l2.length > 40) l2 = `${fmt(f.price)} ${f.relation} ${fmt(r.line)} | ${vetoed ? 'skip' : wrong ? 'exits' : 'holds'}`;
+      if (l2.length > L23_MAX) l2 = `${fmt(f.price)} ${f.relation} ${fmt(r.line)} | ${vetoed ? 'skip' : wrong ? 'exits' : 'holds'}`;
     } else l2 = `price stale | line ${fmt(r.line)}`; // never a BELOW/ABOVE the user can't trust
     const b = bar(ph.kind === 'grace' ? 0 : ph.fraction);
     if (vetoed) return L('countdown-skipped', l1, l2, `${b}  skipped`);
@@ -154,7 +159,7 @@ export function view(v: ViewInput): Lines {
     const side = p.amt > 0 ? 'LONG' : 'SHORT';
     const l1 = `${s.symbol} ${side} ${qty(p.amt)}`;
     let l2 = `entry ${fmt(p.entry)} | mark ${fmt(p.mark)} | uPnL ${pnl(p.uPnl)}`;
-    if (l2.length > 40) l2 = `mark ${fmt(p.mark)} | uPnL ${pnl(p.uPnl)}`; // design: drop entry first
+    if (l2.length > L23_MAX) l2 = `mark ${fmt(p.mark)} | uPnL ${pnl(p.uPnl)}`; // design: drop entry first
     const line = s.defaultLine?.line;
     const ivShort = (s.prefs?.interval ?? '1h') === '1m' ? '1m' : String(s.prefs?.interval ?? '1h').toUpperCase();
     return L('position', l1, l2, line ? `hold to arm | line ${fmt(line)} (${ivShort})` : 'set a line on the phone');
@@ -170,7 +175,7 @@ function resultLines(e: any, s: any, label: string): Lines | null {
   switch (e.kind) {
     case 'closed': {
       let l1 = `Closed ${qty(d.qty)} ${base(s.symbol)} | fill ${fmt(d.avgPrice)}`;
-      if (l1.length > 34) l1 = `Closed ${qty(d.qty)} ${base(s.symbol)} | ${fmt(d.avgPrice)}`;
+      if (l1.length > L1_MAX) l1 = `Closed ${qty(d.qty)} ${base(s.symbol)} | ${fmt(d.avgPrice)}`;
       return L('closed', l1, `${label} closed ${fmt(d.close)} ${cmp} ${fmt(d.line)}`, d.stopCancelled === false ? 'disaster stop: cancel pending' : 'disaster stop cancelled');
     }
     case 'vetoed':
@@ -195,7 +200,7 @@ function resultLines(e: any, s: any, label: string): Lines | null {
       if (d.reason === 'hedge-mode') return L('hedge', 'Hedge mode | switch to one-way', 'not armed', 'one-way mode only');
       if (d.reason === 'no-position') return L('no-position', 'No position | nothing to arm', '', 'double-tap = back');
       if (d.reason === 'stop-refused') return L('not-armed', 'NOT armed | stop refused', `code ${d.code ?? '?'}`, 'no rule, no stop placed');
-      return L('not-armed', 'NOT armed', String(e.text ?? '').slice(0, 40), 'no rule, no stop placed');
+      return L('not-armed', 'NOT armed', String(e.text ?? '').slice(0, L23_MAX), 'no rule, no stop placed');
     case 'closed-elsewhere':
       return L('closed-elsewhere', 'Position closed elsewhere', d.stopCancelled === false ? 'rule disarmed | stop cancel pending' : 'rule disarmed | stop cancelled', 'double-tap = back');
     case 'flipped':

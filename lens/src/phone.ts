@@ -121,7 +121,10 @@ export function mountPhonePage(h: Handlers): { update: (v: ViewInput) => void } 
     };
     $('preset')!.onclick = () => {
       const d = last?.state?.defaultLine;
-      if (d?.line) $<HTMLInputElement>('line')!.value = String(d.line);
+      if (d?.line) {
+        $<HTMLInputElement>('line')!.value = String(d.line);
+        dirty.add('line');
+      }
       say(d?.line ? `${d.label}: ${fmt(d.line)}` : 'No preset yet (needs an open position).', !!d?.line);
     };
     $('skip')!.onclick = async () => {
@@ -133,10 +136,11 @@ export function mountPhonePage(h: Handlers): { update: (v: ViewInput) => void } 
       h.onUnpaired();
       drawPair();
     };
-    filled = false;
+    for (const id of ['line', 'iv', 'dp']) $(id)!.addEventListener('input', () => dirty.add(id));
+    dirty.clear();
   };
 
-  let filled = false;
+  const dirty = new Set<string>();
   const update = (v: ViewInput) => {
     last = v;
     if (!v.paired) {
@@ -147,13 +151,21 @@ export function mountPhonePage(h: Handlers): { update: (v: ViewInput) => void } 
     const s = v.state;
     $('conn')!.textContent = v.connected ? `paired · ${BACKEND_ORIGIN} · testnet` : `reconnecting to ${BACKEND_ORIGIN}…`;
     if (!s) return;
-    if (!filled) {
-      // Fill the form once from the server; never overwrite what the user is typing.
-      filled = true;
-      $<HTMLSelectElement>('iv')!.value = s.rule?.interval ?? s.prefs?.interval ?? '1h';
-      $<HTMLInputElement>('dp')!.value = String(s.prefs?.disasterPct ?? '');
-      const l = s.rule?.line ?? s.defaultLine?.line;
-      if (l) $<HTMLInputElement>('line')!.value = String(l);
+    // Armed: the form mirrors the live rule and is locked (disarm to change it). Not armed: follow the server until the
+    // user edits a field — never overwrite what they are typing.
+    const lineEl = $<HTMLInputElement>('line')!;
+    const ivEl = $<HTMLSelectElement>('iv')!;
+    const dpEl = $<HTMLInputElement>('dp')!;
+    const armed = !!s.rule;
+    for (const el of [lineEl, ivEl, dpEl, $<HTMLButtonElement>('preset')!]) el.disabled = armed;
+    if (armed) {
+      lineEl.value = String(s.rule.line);
+      ivEl.value = s.rule.interval;
+      dirty.clear();
+    } else {
+      if (!dirty.has('iv')) ivEl.value = s.prefs?.interval ?? '1h';
+      if (!dirty.has('dp')) dpEl.value = String(s.prefs?.disasterPct ?? '');
+      if (!dirty.has('line') && s.defaultLine?.line) lineEl.value = String(s.defaultLine.line);
     }
     const f = v.frame ?? s.frame ?? {};
     const p = s.position;
