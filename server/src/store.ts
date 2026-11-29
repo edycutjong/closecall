@@ -28,7 +28,7 @@ export interface PersistedState {
   /** sha256 hex of bearer tokens; raw tokens are never stored. */
   tokenHashes: string[];
   /** Set before a close order leaves, cleared after its outcome: a crash in between is resumed on start. */
-  pendingFire: { ruleId: string; barOpenTime: number; clientOrderId: string; close: number; source: 'ws' | 'rest' } | null;
+  pendingFire: { ruleId: string; barOpenTime: number; clientOrderId: string; close: number; source: 'ws' | 'rest'; at?: number } | null;
   /** Stops the exchange may still hold with no rule behind them; retried every poll until confirmed gone. */
   orphanStops: Array<{ symbol: string; stop: { endpoint: 'order' | 'algoOrder'; clientId: string; stopPrice: number }; reason: string; keepWhileOpen: boolean; since: number }>;
 }

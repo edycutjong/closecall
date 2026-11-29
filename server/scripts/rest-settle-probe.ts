@@ -57,7 +57,7 @@ ws.on('message', (raw) => {
 
 function finish() {
   const out = {
-    what: 'Testnet REST kline row settling time vs k.x close (1m). limit2Close = /fapi/v1/klines?limit=2 row; startTimeClose = ?startTime=<open>&limit=1; settled = re-read at boundary + 65 s',
+    what: "Testnet 1m BTCUSDT: k.x close vs REST reads at fixed offsets after the boundary. limit2Close = /fapi/v1/klines?limit=2 row; startTimeClose = /fapi/v1/klines?startTime=<open>&limit=1 row; lastAggTrade = price of the last /fapi/v1/aggTrades trade in [boundary-60s, boundary-1]; settledClose = klines row re-read at boundary + 65 s",
     symbol: SYMBOL,
     bars: bars.length,
     kxEqualsSettled: bars.filter((b) => b.kxEqualsSettled).length,

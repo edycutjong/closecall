@@ -235,7 +235,7 @@ describe('round-1 QA fixes', () => {
     vi.setSystemTime(T0 + 50_000);
     expect(svc.veto('glasses', NaN)).toMatchObject({ ok: false, reason: 'bad-bar' });
     expect(svc.veto('glasses', T0 + 1)).toMatchObject({ ok: false, reason: 'bad-bar' });
-    expect(svc.veto('glasses', T0 - M)).toMatchObject({ ok: false, reason: 'bad-bar' });
+    expect(svc.veto('glasses', T0 - M)).toMatchObject({ ok: false, reason: 'too-late' }); // an old bar: too late, never acknowledged
     expect(svc.veto('glasses', T0).ok).toBe(true);
   });
   it('crash between "decided: fire" and the outcome → the close is resumed on start with the same client id', async () => {
@@ -244,7 +244,7 @@ describe('round-1 QA fixes', () => {
     const saved = JSON.parse(JSON.stringify(svc.store.state));
     const cid = `cc-${saved.rule.id}-${T0}`;
     saved.rule.decided[String(T0)] = 'fire';
-    saved.pendingFire = { ruleId: saved.rule.id, barOpenTime: T0, clientOrderId: cid, close: 59_340, source: 'ws' };
+    saved.pendingFire = { ruleId: saved.rule.id, barOpenTime: T0, clientOrderId: cid, close: 59_340, source: 'ws', at: T0 + M + 1_000 };
     svc.stop();
     vi.setSystemTime(T0 + M + 5_000);
     const store2 = new Store(':memory:');
@@ -274,7 +274,8 @@ describe('round-1 QA fixes', () => {
   it('two simultaneous arms (long press + phone) place ONE stop', async () => {
     await boot();
     const [a, b] = await Promise.all([svc.arm({ via: 'long-press', line: 59_350 }), svc.arm({ via: 'phone', line: 59_350 })]);
-    expect(a).toBe(b);
+    expect(a.ok && b.ok && a.rule.id === b.rule.id).toBe(true);
+    expect(b).toMatchObject({ already: true });
     expect(x.count('placeDisasterStop')).toBe(1);
   });
   it('auto-disarm whose stop cancel fails keeps an orphan record and retries it on the next poll', async () => {
@@ -314,9 +315,13 @@ describe('round-1 QA fixes', () => {
     await svc.arm({ via: 'long-press', line: 59_350 });
     (x as any).stopIsLive = async () => false;
     await svc.checkStop();
+    expect(x.count('placeDisasterStop')).toBe(1); // one miss may be listing lag: no second stop yet
+    await svc.checkStop();
     expect(x.count('placeDisasterStop')).toBe(2);
+    expect(svc.store.state.orphanStops.map((o) => o.reason)).toEqual(['replaced-missing-stop']);
     expect(svc.store.state.log.at(-1)!.text).toBe('Stop was missing | re-placed on Binance');
     x.stopQ.push(new Error('refused'));
+    await svc.checkStop();
     await svc.checkStop();
     expect(svc.store.state.log.at(-1)!.text).toBe('Stop missing on Binance | re-arm');
   });
@@ -351,5 +356,65 @@ describe('round-1 QA fixes', () => {
     };
     await svc.snapshot();
     expect(hit).toBe(0);
+  });
+});
+
+describe('round-2 QA fixes', () => {
+  async function crashWith(pf: Record<string, unknown>) {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    const saved = JSON.parse(JSON.stringify(svc.store.state));
+    saved.rule.decided[String(T0)] = 'fire';
+    saved.pendingFire = { ruleId: saved.rule.id, barOpenTime: T0, clientOrderId: `cc-${saved.rule.id}-${T0}`, close: 59_340, source: 'ws', ...pf };
+    svc.stop();
+    vi.setSystemTime(T0 + M + 5_000);
+    const store2 = new Store(':memory:');
+    store2.state = saved;
+    return { saved, store2 };
+  }
+  it('resume when the order already filled before the crash → closed from the exchange record, no re-send', async () => {
+    const { saved, store2 } = await crashWith({ at: T0 + M + 1_000 });
+    const cid = `cc-${saved.rule.id}-${T0}`;
+    x.fill(cid, 0.002, 'FILLED', 59_150);
+    x.amt = 0;
+    const svc2 = new CloseCallService({ exchange: x, store: store2, watcherFactory: (s, i) => (watcher = new FakeWatcher(s, i)), pollMs: 1e9 });
+    await svc2.start();
+    expect(x.count('reduceOnlyClose')).toBe(0);
+    expect(svc2.activity).toMatchObject({ kind: 'result', outcome: 'closed' });
+    expect(store2.state.log.some((e) => e.text === 'Closed 0.002 BTC | fill 59,150')).toBe(true);
+    svc2.stop();
+  });
+  it('a pending fire older than 10 minutes is not acted on blind', async () => {
+    const { store2 } = await crashWith({ at: T0 - 20 * M });
+    const svc2 = new CloseCallService({ exchange: x, store: store2, watcherFactory: (s, i) => (watcher = new FakeWatcher(s, i)), pollMs: 1e9 });
+    await svc2.start();
+    expect(x.count('reduceOnlyClose')).toBe(0);
+    expect(store2.state.log.some((e) => e.text === 'Close not confirmed | check Binance')).toBe(true);
+    expect(svc2.rule).not.toBeNull();
+    svc2.stop();
+  });
+  it('a failing disk write still sends the close (idempotent by client id)', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    const save = svc.store.save.bind(svc.store);
+    let fail = true;
+    svc.store.save = () => {
+      if (fail) {
+        fail = false;
+        throw new Error('ENOSPC');
+      }
+      save();
+    };
+    vi.setSystemTime(T0 + M + 1_000);
+    watcher.close({ openTime: T0, close: 59_340, source: 'ws' });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(x.count('reduceOnlyClose')).toBe(1);
+  });
+  it('an orphan on another symbol is kept while its position is unknown', async () => {
+    await boot();
+    svc.store.state.orphanStops.push({ symbol: 'ETHUSDT', stop: { endpoint: 'algoOrder', clientId: 'x', stopPrice: 1 }, reason: 'dust', keepWhileOpen: true, since: 0 });
+    await svc.poll(); // polls BTCUSDT
+    expect(svc.store.state.orphanStops).toHaveLength(1);
+    expect(x.count('cancelDisasterStop')).toBe(0);
   });
 });
