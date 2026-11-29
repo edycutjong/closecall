@@ -1,0 +1,99 @@
+{
+ "source": "https://testnet.binancefuture.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&startTime=1795770000000&limit=9",
+ "fetchedAtUtc": "2026-11-29T06:28:05.846763+00:00",
+ "pick": "2026-11-27T15:00:00.000Z",
+ "pickBreachPct": 1.444,
+ "note": "low/close asserted equal to build/evidence/wedge-replay-btcusdt-1h-500bars.json rows",
+ "bars": [
+  {
+   "openTimeUtc": "2026-11-27T09:00:00.000Z",
+   "open": 61720.3,
+   "high": 61769.5,
+   "low": 61593.7,
+   "close": 61606.1,
+   "line": 61639.4,
+   "plainFires": true,
+   "closeCallFires": true
+  },
+  {
+   "openTimeUtc": "2026-11-27T10:00:00.000Z",
+   "open": 61593.7,
+   "high": 61700.0,
+   "low": 61579.4,
+   "close": 61634.1,
+   "line": 61593.7,
+   "plainFires": true,
+   "closeCallFires": false
+  },
+  {
+   "openTimeUtc": "2026-11-27T11:00:00.000Z",
+   "open": 61616.8,
+   "high": 61771.7,
+   "low": 61474.5,
+   "close": 61636.5,
+   "line": 61579.4,
+   "plainFires": true,
+   "closeCallFires": false
+  },
+  {
+   "openTimeUtc": "2026-11-27T12:00:00.000Z",
+   "open": 61667.3,
+   "high": 61725.0,
+   "low": 61435.4,
+   "close": 61522.1,
+   "line": 61474.5,
+   "plainFires": true,
+   "closeCallFires": false
+  },
+  {
+   "openTimeUtc": "2026-11-27T13:00:00.000Z",
+   "open": 61585.1,
+   "high": 61585.1,
+   "low": 61356.9,
+   "close": 61474.6,
+   "line": 61435.4,
+   "plainFires": true,
+   "closeCallFires": false
+  },
+  {
+   "openTimeUtc": "2026-11-27T14:00:00.000Z",
+   "open": 61474.6,
+   "high": 61513.9,
+   "low": 59812.0,
+   "close": 60107.0,
+   "line": 61356.9,
+   "plainFires": true,
+   "closeCallFires": true
+  },
+  {
+   "openTimeUtc": "2026-11-27T15:00:00.000Z",
+   "open": 60072.0,
+   "high": 61084.0,
+   "low": 58948.3,
+   "close": 60068.0,
+   "line": 59812,
+   "plainFires": true,
+   "closeCallFires": false
+  },
+  {
+   "openTimeUtc": "2026-11-27T16:00:00.000Z",
+   "open": 60013.8,
+   "high": 60424.9,
+   "low": 59918.4,
+   "close": 59980.1,
+   "line": 58948.3,
+   "plainFires": false,
+   "closeCallFires": false
+  },
+  {
+   "openTimeUtc": "2026-11-27T17:00:00.000Z",
+   "open": 60017.7,
+   "high": 60023.0,
+   "low": 59533.8,
+   "close": 59789.6,
+   "line": 59918.4,
+   "plainFires": true,
+   "closeCallFires": true
+  }
+ ]
+}

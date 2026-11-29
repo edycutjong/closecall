@@ -3,7 +3,9 @@
 One continuous Close Call session recorded for the demo video by [`server/scripts/demo-take.ts`](../../server/scripts/demo-take.ts):
 the Even Hub simulator 0.9.5, with every glasses gesture sent through its automation API (the touchpad gestures a wearer makes),
 against Binance USDⓈ-M Futures **testnet**, on the 1m demo interval. The script set the staged line and the 1m interval through the
-backend's `/api/prefs` (the endpoint the phone page uses) and paired its own driver token. No G2 hardware. **The breach is staged:** the line was set 150 USDT above the
+backend's `/api/prefs` (the phone page's Arm button sends the same line and interval to `/api/arm`) and paired its own driver token. The prefilled line 59,311.4 is the low of the last closed testnet 1H bar
+(05:00 UTC): [`prefill-1h-bar.json`](prefill-1h-bar.json). The replay chart's candles: [`replay-bars-2026-11-27.json`](replay-bars-2026-11-27.json)
+(open/high/low/close from testnet; low and close equal the rows of `../wedge-replay-btcusdt-1h-500bars.json`). No G2 hardware. **The breach is staged:** the line was set 150 USDT above the
 mark (59,616 vs 59,466) so the 1m close lands below it on camera.
 
 Run record: [`take-2026-11-29T06-22-56-967Z.json`](take-2026-11-29T06-22-56-967Z.json) (timeline, gestures sent, the server's

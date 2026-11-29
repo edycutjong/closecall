@@ -1,8 +1,8 @@
 /**
  * The demo-video take: one continuous Close Call session in the Even Hub SIMULATOR against Binance Futures TESTNET on
  * 1m DEMO bars, with the glasses framebuffer recorded the whole time. Every glasses gesture goes through the simulator's automation
- * API (the touchpad gestures a wearer makes); the staged line + 1m interval are set through the backend's /api/prefs (the endpoint the
- * phone page uses). Nothing is injected into the lens's state.
+ * API (the touchpad gestures a wearer makes); the staged line + 1m interval are set through the backend's /api/prefs (the phone page's
+ * Arm button sends the same line and interval to /api/arm). Nothing is injected into the lens's state.
  *
  *   CC_FRAMES_DIR=/path/to/frames npx tsx scripts/demo-take.ts      (needs ~/.config/binance/testnet.env)
  *
@@ -262,7 +262,7 @@ async function main() {
   await waitScreen(['position'], 20_000);
   await sleep(1500);
   await webShot('prefill');
-  record.prefillState = { position: s.position, prefs: s.prefs ?? null, suggest: s.suggest ?? s.prefill ?? null };
+  record.prefillState = { position: s.position, prefs: s.prefs ?? null, defaultLine: s.defaultLine ?? null };
   s = await call('/api/state');
   const line = Math.round((s.position.mark + STAGE_ABOVE) * 10) / 10;
   await call('/api/prefs', { interval: '1m', line, side: 'LONG' });

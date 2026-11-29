@@ -1,0 +1,19 @@
+{
+ "note": "last closed 1H bar before the take (06:22 UTC); the server preset-low = its low",
+ "kline": [
+  1795928400000,
+  "59311.40",
+  "59570.10",
+  "59311.40",
+  "59550.90",
+  "85645.9291",
+  1795931999999,
+  "5089944274.487160",
+  12714,
+  "72544.9752",
+  "4310870616.103520",
+  "0"
+ ],
+ "source": "https://testnet.binancefuture.com/fapi/v1/klines?symbol=BTCUSDT&interval=1h&startTime=1795928400000&limit=1",
+ "fetchedAtUtc": "2026-11-29 (after the take)"
+}
