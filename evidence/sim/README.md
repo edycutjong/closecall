@@ -48,14 +48,21 @@ origin returned an opaque response (lens console, `whitelist-probe`).
 `p1c-01 … p1c-30` are the glasses framebuffer (`/api/screenshot/glasses`) of **every** card the lens can draw, at the longest realistic
 content: 6-digit BTC prices with a decimal (`109,999.9`), a 5-decimal quantity (`0.12345`), the `1m DEMO` label, a 4-digit negative uPnL.
 Driver: `server/scripts/sim-states.ts`. It starts a **stage backend** on :8787 that speaks the lens's wire protocol and pushes scripted
-states, then drives the unmodified lens in the simulator. It places **no orders**: the numbers are fixtures to test layout, not fills.
-The real cycle with real testnet fills is `p1b-*` (above) and `evidence/fires/`. The exact text of each frame is in
-`p1c-states-<ts>.json`; the lit text bands per frame are in `p1c-fb-lines.json` (`scripts/fb-lines.py`).
+states, then drives the unmodified lens in the simulator. It places **no orders**: the numbers are fixtures to test layout, not fills,
+and the countdown fixtures use 14 s and 6 s on the 20 s DEMO window. The real cycle with real testnet fills is `p1b-*` (above) and
+`evidence/fires/`. The exact text of each frame is in `p1c-states-<ts>.json`; the lit text bands per frame are in `p1c-fb-lines.json`
+(`scripts/fb-lines.py`, measured on the pixels).
 
-Result: 30 frames, each on the screen the lens reported. 28 render as exactly 3 text lines, 2 as 2 (`connecting` and `reading` have an
-empty line 3 by design). The widest line ends at x = 500 of 564. No wrap, no firmware scroll. Glyphs are printable ASCII plus the two
-firmware bar glyphs (`━` `─`). The stale-link frame (`p1c-30`) is a countdown whose frames stopped for 4.5 s: the lens shows `Offline`
-instead of a frozen clock. The first launch used a stage backend that answered 401 to the stored token, so `p1c-01` is the pairing card
-reached through the real 401 path. `p1c-phone-long-content.png` is the phone page (WebView) with the same numbers.
+Result: 30 frames. The screen id of each comes from the lens's own console line, so it says which card the lens chose; the pixels
+were then measured separately. 28 frames render as exactly 3 text lines, 2 as 2 (`connecting` and `reading` have an empty line 3 by
+design). The widest line ends at x = 500 of 564. No wrap, no firmware scroll. Glyphs are printable ASCII plus the two firmware bar
+glyphs (`━` `─`). `p1c-30` is a countdown whose frames stopped for 4.5 s: the lens shows `Offline` instead of a frozen clock.
+`p1c-01` is the pairing card on a first launch with no pairing; the stage backend also answered 401 to a stored token, but the run does
+not assert that path (it is covered by code at `main.ts` and not shown here).
+Phone page (WebView): `p1c-phone-connecting` (server not yet heard from), `-armed` (form locked, Arm disabled, signed uPnL),
+`-countdown`, `-offline`. They were taken last, because the WebView capture stalls the lens for a moment.
 
 Not covered: the stage backend cannot prove a `Closed` card is a real close. That is what `p1b-18` and `evidence/fires/` are for.
+
+Reading the frames: the simulator's framebuffer PNGs are RGBA with a constant green RGB and the glyphs in the alpha channel. A viewer
+that ignores alpha shows a solid green rectangle; on any normal viewer (browser, GitHub) the text shows. `fb-lines.py` measures alpha.

@@ -35,6 +35,8 @@ export type ViewInput = {
   away: { kind: 'while-away' | 'still-armed'; at: number; until: number } | null;
   /** Local time of the last message from the server (state or frame). */
   lastMsgAt?: number;
+  /** Local time the lens started (drives the `connecting` card's hint after a few seconds). */
+  startedAt?: number;
   /** A short notice that replaces line 3 until `until` (local): a tap / arm that never reached the server. */
   notice?: { text: string; until: number } | null;
 };
@@ -126,11 +128,13 @@ export function lastResult(state: any): any | null {
 
 /** Silence longer than this while a countdown is on screen = the clock on the glasses can no longer be trusted. */
 export const STALE_MS = 3000;
+export const CONNECT_HINT_MS = 8000;
 
 export function view(v: ViewInput): Lines {
   if (!v.paired) return L('pair', 'Close Call | pair on phone', 'enter the code your server printed', 'testnet | reduce-only | not advice');
   const s = v.state;
-  if (!s) return L('connecting', 'Close Call | connecting', 'waiting for your server', '');
+  // After 8 s the card says what to check instead of waiting silently (a judge sees this when the backend is down).
+  if (!s) return L('connecting', 'Close Call | connecting', 'waiting for your server', v.startedAt !== undefined && v.now - v.startedAt > CONNECT_HINT_MS ? 'is the server running? | dbl-tap = exit' : '');
   const out = screen(v, s);
   return v.notice && v.now < v.notice.until ? { ...out, l3: v.notice.text } : out;
 }
@@ -142,7 +146,7 @@ function screen(v: ViewInput, s: any): Lines {
   const ph0 = f.phase;
   const counting = ph0 && (ph0.kind === 'countdown' || ph0.kind === 'grace');
   if (!v.connected || (counting && v.lastMsgAt !== undefined && v.now - v.lastMsgAt > STALE_MS)) {
-    return L('offline', 'Offline | reconnecting', r ? `disaster stop ${fmt(r.stopPrice)} on Binance` : 'no link to your server', r ? 'the rule still runs on your server' : '');
+    return L('offline', 'Offline | reconnecting', r ? `disaster stop ${fmt(r.stopPrice)} on Binance` : 'no link to your server', r ? 'stop on Binance holds | skip unavailable' : '');
   }
   const label = r?.label ?? ivLabel(s.prefs?.interval);
   const act = f.activity ?? { kind: 'idle' };
@@ -215,9 +219,10 @@ function resultLines(e: any, s: any, label: string): Lines | null {
   const cmp = (s.rule?.side ?? (d.close < d.line ? 'LONG' : 'SHORT')) === 'LONG' ? '<' : '>';
   switch (e.kind) {
     case 'closed': {
+      // `fill` when it fits; over budget, `@` (a bare number would read as a mark or entry price).
       let l1 = `Closed ${qty(d.qty)} ${base(s.symbol)} | fill ${fmt(d.avgPrice)}`;
-      if (l1.length > L1_MAX) l1 = `Closed ${qty(d.qty)} ${base(s.symbol)} | ${fmt(d.avgPrice)}`;
-      return L('closed', l1, `${label} closed ${fmt(d.close)} ${cmp} ${fmt(d.line)}`, d.stopCancelled === false ? 'disaster stop: cancel pending' : 'disaster stop cancelled');
+      if (l1.length > L1_MAX) l1 = `Closed ${qty(d.qty)} ${base(s.symbol)} @ ${fmt(d.avgPrice)}`;
+      return L('closed', l1, `${label} closed ${fmt(d.close)} ${cmp} ${fmt(d.line)}`, d.stopCancelled === false ? 'testnet | stop cancel pending' : 'testnet | stop cancelled | dbl-tap = back');
     }
     case 'vetoed':
       return L('vetoed', 'Vetoed | stop still on exchange', `still armed for next ${label} close`, 'double-tap = back');
@@ -226,22 +231,22 @@ function resultLines(e: any, s: any, label: string): Lines | null {
     case 'not-closed':
       return L('not-closed', 'NOT closed | stop on Binance', `disaster stop ${fmt(d.stopPrice)} still live`, `open the exchange | code ${d.code ?? '?'}`);
     case 'closed-by-disaster-stop':
-      return L('closed-by-stop', 'Closed by disaster stop', 'check fill on Binance', 'rule disarmed');
+      return L('closed-by-stop', 'Closed by disaster stop', 'check fill on Binance', 'rule disarmed | dbl-tap = back');
     case 'dust':
-      return L('dust', 'Dust left | stop on Binance', `${qty(d.remaining)} below min order size`, 'closePosition stop covers it');
+      return L('dust', 'Dust left | stop on Binance', `${qty(d.remaining)} below min order size`, 'stop covers it | dbl-tap = back');
     case 'missed':
       return L('missed', 'No close data | stop on Binance', `disaster stop ${fmt(d.stopPrice)} still live`, lineNow ? `still armed | line ${fmt(lineNow)}` : '');
     case 'resume-stale':
       return L('resume-stale', 'Close not confirmed', 'check Binance | rule kept', 'double-tap = back');
     case 'stop-missing':
-      return L('stop-missing', 'Stop missing on Binance', 're-arm to place it again', `code ${d.code ?? '?'}`);
+      return L('stop-missing', 'Stop missing on Binance', 'disarm, then arm again', `code ${d.code ?? '?'} | dbl-tap = back`);
     case 'hedge-mode':
-      return L('hedge', 'Hedge mode | switch to one-way', 'not armed', 'one-way mode only');
+      return L('hedge', 'Hedge mode | switch to one-way', 'not armed', 'one-way only | dbl-tap = back');
     case 'arm-refused':
-      if (d.reason === 'hedge-mode') return L('hedge', 'Hedge mode | switch to one-way', 'not armed', 'one-way mode only');
+      if (d.reason === 'hedge-mode') return L('hedge', 'Hedge mode | switch to one-way', 'not armed', 'one-way only | dbl-tap = back');
       if (d.reason === 'no-position') return L('no-position', 'No position | nothing to arm', '', 'double-tap = back');
-      if (d.reason === 'stop-refused') return L('not-armed', 'NOT armed | stop refused', `code ${d.code ?? '?'}`, 'no rule, no stop placed');
-      return L('not-armed', 'NOT armed', String(e.text ?? '').slice(0, L23_MAX), 'no rule, no stop placed');
+      if (d.reason === 'stop-refused') return L('not-armed', 'NOT armed | stop refused', `code ${d.code ?? '?'}`, 'no rule, no stop | dbl-tap = back');
+      return L('not-armed', 'NOT armed', String(e.text ?? '').slice(0, L23_MAX), 'no rule, no stop | dbl-tap = back');
     case 'closed-elsewhere':
       return L('closed-elsewhere', 'Position closed elsewhere', d.stopCancelled === false ? 'rule disarmed | stop cancel pending' : 'rule disarmed | stop cancelled', 'double-tap = back');
     case 'flipped':
@@ -249,7 +254,7 @@ function resultLines(e: any, s: any, label: string): Lines | null {
     case 'disarmed':
       return L('disarmed', 'Disarmed | no stop on exchange', 'protection removed', 'double-tap = back');
     case 'disarm-failed':
-      return L('disarm-failed', 'Disarm failed | still armed', `code ${d.code ?? '?'}`, 'stop still on Binance');
+      return L('disarm-failed', 'Disarm failed | still armed', `code ${d.code ?? '?'}`, 'stop on Binance | dbl-tap = back');
   }
   return null;
 }

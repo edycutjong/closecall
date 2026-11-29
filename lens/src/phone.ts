@@ -10,17 +10,17 @@ import { fmt, mmss, pnl, type ViewInput } from './screens';
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 const CSS = `
-:root{--bg:#0B0F0C;--lit:#3CFF8F;--dim:#1F7A4A;--amber:#FFB347;--ink:#D8F5E3;--line:#173524}
+:root{--bg:#0B0F0C;--lit:#3CFF8F;--dim:#1F7A4A;--soft:#3DBF7E;--amber:#FFB347;--ink:#D8F5E3;--line:#173524}
 html,body{background:var(--bg)!important;color:var(--ink)!important}
 #app{display:block!important;text-align:left!important;padding:20px 16px 40px!important;max-width:420px;margin:0 auto;height:auto!important}
 .cc h1{font:700 22px/1.1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;color:var(--lit);margin:0 0 2px}
-.cc .sub{color:var(--dim);font-size:12px;margin:0 0 16px}
+.cc .sub{color:var(--soft);font-size:12px;margin:0 0 16px}
 .cc section{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 12px}
-.cc h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 8px;font-weight:600}
+.cc h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);margin:0 0 8px;font-weight:600}
 .cc .num{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
 .cc .big{font-size:20px;color:var(--lit)}
 .cc .rel{color:var(--amber)}
-.cc label{display:block;font-size:12px;color:var(--dim);margin:8px 0 4px}
+.cc label{display:block;font-size:12px;color:var(--soft);margin:8px 0 4px}
 .cc input,.cc select{width:100%;box-sizing:border-box;background:#0f1712;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:16px ui-monospace,Menlo,monospace}
 .cc .row{display:flex;gap:8px}.cc .row>*{flex:1}
 .cc button{font:600 15px system-ui,sans-serif;border-radius:8px;padding:12px;border:1px solid var(--lit);background:var(--lit);color:#04140a;width:100%;margin-top:10px;cursor:pointer;transition:transform .08s ease,filter .15s ease}
@@ -28,11 +28,13 @@ html,body{background:var(--bg)!important;color:var(--ink)!important}
 .cc button:focus-visible,.cc input:focus-visible,.cc select:focus-visible{outline:2px solid var(--lit);outline-offset:2px}
 .cc button.ghost{background:transparent;color:var(--lit)}
 .cc button.secondary{background:transparent;color:var(--amber);border-color:#5a4220;font-weight:500}
-.cc button.link{background:none;border:none;color:var(--dim);padding:6px 0;width:auto;text-decoration:underline;margin:0}
+.cc button.link{background:none;border:none;color:var(--soft);padding:6px 0;width:auto;text-decoration:underline;margin:0}
+.cc input:disabled,.cc select:disabled{opacity:.6;cursor:not-allowed;border-style:dashed}
+.cc button.link:hover{color:var(--lit)}
 .cc button:disabled{opacity:1;background:transparent;color:#4fae7c;border-color:var(--line);cursor:not-allowed}
 .cc .log{list-style:none;margin:0;padding:0;font:12px/1.5 ui-monospace,Menlo,monospace;max-height:220px;overflow:auto}
 .cc .log li{border-top:1px solid var(--line);padding:4px 0;display:flex;gap:8px}.cc .log time{color:var(--dim);flex:none}
-.cc .safety{font-size:12px;color:var(--dim);line-height:1.5}
+.cc .safety{font-size:12px;color:var(--soft);line-height:1.5}
 .cc .msg{min-height:1.2em;font-size:13px;color:var(--amber);margin:6px 0 0}
 .cc .ok{color:var(--lit)}
 `;
@@ -150,7 +152,10 @@ export function mountPhonePage(h: Handlers): { update: (v: ViewInput) => void } 
     if (mode !== 'main') drawMain();
     const s = v.state;
     $('conn')!.textContent = v.connected ? `paired · ${BACKEND_ORIGIN} · testnet` : `reconnecting to ${BACKEND_ORIGIN}…`;
-    if (!s) return;
+    if (!s) {
+      $('now')!.textContent = v.connected ? 'waiting for the first state from your server…' : 'no data: is your Close Call server running?';
+      return;
+    }
     // Armed: the form mirrors the live rule and is locked (disarm to change it). Not armed: follow the server until the
     // user edits a field — never overwrite what they are typing.
     const lineEl = $<HTMLInputElement>('line')!;

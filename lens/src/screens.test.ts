@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bar, fmt, GLYPH_OK, L1_MAX, L23_MAX, mmss, pnl, qty, view, type Lines, type ViewInput } from './screens';
 import { awayOnReconnect, doubleTapAction, guardShouldCancel, sessionDismissedAt, shouldClearAway, vetoLanded, vetoNotice, VETO_GUARD_MS } from './guard';
-import { lastResult, STALE_MS } from './screens';
+import { CONNECT_HINT_MS, lastResult, STALE_MS } from './screens';
 
 const T = 1_764_400_000_000;
 const base = (over: Partial<ViewInput> = {}): ViewInput => ({ paired: true, connected: true, state: null, frame: null, now: T, dismissedAt: 0, tooLateUntil: 0, away: null, ...over });
@@ -150,7 +150,7 @@ describe('screens', () => {
 
   it('results: closed / vetoed / held / not-closed / dust / stop / missed — all inside the budget', () => {
     const cases: [any, any, string, string][] = [
-      [ev('closed', { qty: 0.12345, avgPrice: 109_876.5, close: 109_888.8, line: 109_999.9, stopCancelled: true }), null, 'closed', 'Closed 0.12345 BTC | 109,876.5'],
+      [ev('closed', { qty: 0.12345, avgPrice: 109_876.5, close: 109_888.8, line: 109_999.9, stopCancelled: true }), null, 'closed', 'Closed 0.12345 BTC @ 109,876.5'],
       [ev('vetoed', { close: 1, line: 2, breach: true }), rule(), 'vetoed', 'Vetoed | stop still on exchange'],
       [ev('held', { close: 3, line: 2 }), rule(), 'held', 'Bar closed above | holding'],
       [ev('not-closed', { code: -2019, stopPrice: 104_499.9 }), rule(), 'not-closed', 'NOT closed | stop on Binance'],
@@ -174,7 +174,7 @@ describe('screens', () => {
     }
     const closed = view(base({ state: st({ lastEvent: cases[0][0] }) }));
     expect(closed.l2).toBe('1m DEMO closed 109,888.8 < 109,999.9');
-    expect(closed.l3).toBe('disaster stop cancelled');
+    expect(closed.l3).toBe('testnet | stop cancelled | dbl-tap = back');
     expect(view(base({ state: st({ lastEvent: ev('not-closed', { code: -2019, stopPrice: 104_499.9 }), rule: rule() }) })).l3).toBe('open the exchange | code -2019');
     expect(view(base({ state: st({ lastEvent: ev('vetoed', {}), rule: rule() }) })).l2).toBe('still armed for next 1m DEMO close');
   });
@@ -292,6 +292,32 @@ describe('reconnect card (QA r1)', () => {
     const a = doubleTapAction({ state: s, away: { at: T, until: T + 20_000 }, dismissedAt: 0, now: T }, 'still-armed');
     expect(a).toEqual({ kind: 'dismiss-away', dismissedAt: T });
     expect(view(base({ state: st({ rule: rule(), log: [ev('not-closed', {}, T + 10)] }), dismissedAt: T })).id).toBe('not-closed');
+  });
+});
+
+describe('QA r1 (P1c): copy that cannot mislead', () => {
+  it('offline never claims the rule still runs; it says only what the exchange holds', () => {
+    const v = view(base({ connected: false, state: st({ rule: rule() }) }));
+    expect(v.l3).toBe('stop on Binance holds | skip unavailable');
+    expect(v.l3).not.toMatch(/rule still runs/);
+    contract(v);
+  });
+  it('connecting says what to check after CONNECT_HINT_MS, not before', () => {
+    expect(view(base({ startedAt: T - 1000 })).l3).toBe('');
+    const late = view(base({ startedAt: T - CONNECT_HINT_MS - 1 }));
+    expect(late.l3).toBe('is the server running? | dbl-tap = exit');
+    contract(late);
+  });
+  it('closed over the L1 budget uses @ (never a bare number), and every dead-end card names the way back', () => {
+    const big = view(base({ state: st({ position: { amt: 0 }, lastEvent: ev('closed', { qty: 0.12345, avgPrice: 109_876.5, close: 1, line: 2, stopCancelled: true }) }) }));
+    expect(big.l1).toBe('Closed 0.12345 BTC @ 109,876.5');
+    const back = (e: any) => view(base({ state: st({ rule: rule(), lastEvent: e }) })).l3;
+    for (const e of [ev('closed-by-disaster-stop'), ev('dust', { remaining: 0.0001 }), ev('stop-missing', { code: -2013 }), ev('arm-refused', { reason: 'hedge-mode' }), ev('arm-refused', { reason: 'stop-refused', code: -4120 }), ev('disarm-failed', { code: -2011 })]) {
+      expect(back(e), e.kind).toMatch(/dbl-tap = back/);
+    }
+    const sm = view(base({ state: st({ rule: rule(), lastEvent: ev('stop-missing', { code: -2013 }) }) }));
+    expect(sm.l2).toBe('disarm, then arm again');
+    for (const k of ['closed', 'closed-by-disaster-stop', 'dust', 'stop-missing', 'hedge-mode', 'disarm-failed']) contract(view(base({ state: st({ rule: rule(), lastEvent: ev(k, { qty: 0.12345, avgPrice: 109_876.5, close: 1, line: 2, code: -2011, remaining: 0.0001, stopCancelled: true }) }) })));
   });
 });
 

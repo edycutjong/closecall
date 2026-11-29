@@ -44,7 +44,7 @@ const lineBox = (i: number, content: string) =>
 
 const MENU = { menuItems: [{ itemName: 'Arm close rule', itemID: 1 }, { itemName: 'Disarm', itemID: 2 }] };
 
-const ui: ViewInput = { paired: !!getToken(), connected: false, state: null, frame: null, now: Date.now(), dismissedAt: 0, tooLateUntil: 0, away: null };
+const ui: ViewInput = { paired: !!getToken(), connected: false, state: null, frame: null, now: Date.now(), dismissedAt: 0, tooLateUntil: 0, away: null, startedAt: Date.now() };
 const first = view(ui);
 const created = await bridge.createStartUpPageContainer(
   new CreateStartUpPageContainer({
@@ -150,11 +150,11 @@ const startWs = () =>
   });
 conn = ui.paired ? startWs() : null;
 
-// Dev/simulator pairing: `?pair=<code>` redeems the code through the same /api/pair call as the phone form (the simulator's
+// Dev/simulator pairing (dev server only; a production build, and so the .ehpk, ignores both query hooks): `?pair=<code>` redeems the code through the same /api/pair call as the phone form (the simulator's
 // automation API cannot type into the WebView). The code is still single-use, 5-minute, printed only on the server terminal.
 const q = new URLSearchParams(location.search);
 const urlCode = q.get('pair');
-if (urlCode && /^\d{6}$/.test(urlCode)) {
+if (import.meta.env.DEV && urlCode && /^\d{6}$/.test(urlCode)) {
   void api.pair(urlCode).then((r) => {
     log('url-pair', r.token ? 'ok' : r.error ?? r.status);
     if (r.token) {
@@ -166,7 +166,7 @@ if (urlCode && /^\d{6}$/.test(urlCode)) {
   });
 }
 // Simulator probe (spec: "does the simulator enforce the app.json network whitelist?"): an origin NOT in the whitelist.
-if (q.get('probe') === 'whitelist') {
+if (import.meta.env.DEV && q.get('probe') === 'whitelist') {
   void fetch('https://example.com/', { mode: 'no-cors' })
     .then((r) => log('whitelist-probe', 'reached', r.type))
     .catch((e) => log('whitelist-probe', 'blocked', String(e)));

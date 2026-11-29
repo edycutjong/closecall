@@ -1,5 +1,5 @@
 {
-  "run": "2026-11-29T02-03-09-802Z",
+  "run": "2026-11-29T02-12-01-615Z",
   "simulator": "0.9.5",
   "note": "RENDER harness: stage backend + fixture numbers, no orders. Real fills: sim-cycle.ts / evidence/sim/p1b-*",
   "shots": [
@@ -58,9 +58,9 @@
       "expectId": "countdown",
       "screen": "countdown",
       "lines": [
-        "1m DEMO closes 0:47",
+        "1m DEMO closes 0:14",
         "109,888.8 BELOW 109,999.9 | exits at close",
-        "━━━━━━━━━━━━━━━━━━━━  tap = skip"
+        "━━━━━━━━━━━━━━──────  tap = skip"
       ]
     },
     {
@@ -68,9 +68,9 @@
       "expectId": "countdown",
       "screen": "countdown",
       "lines": [
-        "1m DEMO closes 0:21",
+        "1m DEMO closes 0:06",
         "110,012.5 ABOVE 109,999.9 | holding",
-        "━━━━━━━━━━━━━━━━━━━━  tap = skip"
+        "━━━━━━──────────────  tap = skip"
       ]
     },
     {
@@ -128,9 +128,9 @@
       "expectId": "closed",
       "screen": "closed",
       "lines": [
-        "Closed 0.12345 BTC | 109,876.5",
+        "Closed 0.12345 BTC @ 109,876.5",
         "1m DEMO closed 109,888.8 < 109,999.9",
-        "disaster stop cancelled"
+        "testnet | stop cancelled | dbl-tap = back"
       ]
     },
     {
@@ -170,7 +170,7 @@
       "lines": [
         "Closed by disaster stop",
         "check fill on Binance",
-        "rule disarmed"
+        "rule disarmed | dbl-tap = back"
       ]
     },
     {
@@ -180,7 +180,7 @@
       "lines": [
         "Dust left | stop on Binance",
         "0.00012 below min order size",
-        "closePosition stop covers it"
+        "stop covers it | dbl-tap = back"
       ]
     },
     {
@@ -209,8 +209,8 @@
       "screen": "stop-missing",
       "lines": [
         "Stop missing on Binance",
-        "re-arm to place it again",
-        "code -2013"
+        "disarm, then arm again",
+        "code -2013 | dbl-tap = back"
       ]
     },
     {
@@ -220,7 +220,7 @@
       "lines": [
         "Hedge mode | switch to one-way",
         "not armed",
-        "one-way mode only"
+        "one-way only | dbl-tap = back"
       ]
     },
     {
@@ -230,7 +230,7 @@
       "lines": [
         "NOT armed | stop refused",
         "code -4120",
-        "no rule, no stop placed"
+        "no rule, no stop | dbl-tap = back"
       ]
     },
     {
@@ -270,7 +270,7 @@
       "lines": [
         "Disarm failed | still armed",
         "code -2011",
-        "stop still on Binance"
+        "stop on Binance | dbl-tap = back"
       ]
     },
     {
@@ -280,7 +280,7 @@
       "lines": [
         "Offline | reconnecting",
         "disaster stop 104,499.9 on Binance",
-        "the rule still runs on your server"
+        "stop on Binance holds | skip unavailable"
       ]
     },
     {
@@ -300,7 +300,7 @@
       "lines": [
         "Offline | reconnecting",
         "disaster stop 104,499.9 on Binance",
-        "the rule still runs on your server"
+        "stop on Binance holds | skip unavailable"
       ]
     }
   ]

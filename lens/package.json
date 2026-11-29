@@ -10,13 +10,15 @@
     "preview": "vite preview",
     "app-json": "node scripts/write-app-json.mjs",
     "pack": "npm run app-json && npm run build && evenhub pack app.json dist --sdk-ver 0.0.16 -o ../release/closecall-0.1.0.ehpk",
-    "simulate": "evenhub-simulator http://localhost:5173",
+    "simulate": "node node_modules/@evenrealities/evenhub-simulator/bin/index.js http://localhost:5173",
     "test": "vitest run"
   },
   "dependencies": {
     "@evenrealities/even_hub_sdk": "0.0.16"
   },
   "devDependencies": {
+    "@evenrealities/evenhub-cli": "0.2.0",
+    "@evenrealities/evenhub-simulator": "0.9.5",
     "typescript": "^5.9.3",
     "vite": "^5.4.21",
     "vitest": "^3.2.7"

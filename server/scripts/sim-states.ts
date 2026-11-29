@@ -82,8 +82,8 @@ const scenarios: Scenario[] = [
   { name: 'position', want: 'position', build: () => stateOf() },
   { name: 'no-position', want: 'no-position', build: () => stateOf({ position: { amt: 0 } }) },
   { name: 'armed', want: 'armed', build: () => stateOf({ rule: rule() }) },
-  { name: 'countdown-wrong-side', want: 'countdown', build: () => stateOf({ rule: rule(), frame: cd(47) }) },
-  { name: 'countdown-right-side', want: 'countdown', build: () => stateOf({ rule: rule(), frame: cd(21, { price: 110_012.5, relation: 'ABOVE' }) }) },
+  { name: 'countdown-wrong-side', want: 'countdown', build: () => stateOf({ rule: rule(), frame: cd(14) }) },
+  { name: 'countdown-right-side', want: 'countdown', build: () => stateOf({ rule: rule(), frame: cd(6, { price: 110_012.5, relation: 'ABOVE' }) }) },
   { name: 'countdown-skipped', want: 'countdown-skipped', build: () => stateOf({ rule: rule({ vetoes: [{ barOpenTime: 1_000, at: now() }] }), frame: cd(9) }) },
   { name: 'grace', want: 'grace', build: () => stateOf({ rule: rule(), frame: { ...cd(0), phase: { kind: 'grace', barOpenTime: 1_000, boundary: now(), msLeft: 0, secsLeft: 0, fraction: 0 } } }) },
   { name: 'reading', want: 'reading', build: () => stateOf({ rule: rule(), frame: { type: 'frame', serverNow: now(), phase: { kind: 'reading', barOpenTime: 1_000 }, activity: { kind: 'idle' } } }) },
@@ -164,6 +164,12 @@ async function waitFor<T>(what: string, fn: () => Promise<T | null | false | und
   throw new Error(`timeout waiting for ${what}`);
 }
 const shots: any[] = [];
+async function webShot(name: string) {
+  const buf = Buffer.from(await (await fetch(`${SIM}/api/screenshot/webview`, { signal: AbortSignal.timeout(15_000) })).arrayBuffer());
+  writeFileSync(join(OUT, `p1c-phone-${name}.png`), buf);
+  console.log(`p1c-phone-${name}.png`);
+  await sleep(2500); // the WebView capture stalls the lens for a moment; let it drain so a countdown is not read as a silent link
+}
 async function shoot(name: string, expectId: string) {
   const buf = Buffer.from(await (await fetch(`${SIM}/api/screenshot/glasses`)).arrayBuffer());
   const file = `p1c-${String(shots.length + 1).padStart(2, '0')}-${name}.png`;
@@ -204,6 +210,7 @@ async function main() {
   await waitFor('connecting card', async () => { await pull(); return lastScreen()?.id === 'connecting'; }, 20_000);
   await sleep(600);
   await shoot('connecting', 'connecting');
+  await webShot('connecting'); // phone page before the first state: says the server may be down
 
   // 3. Every scripted screen.
   for (const sc of scenarios) {
@@ -212,13 +219,16 @@ async function main() {
       await sleep(11_000);
       push(stateOf({ rule: rule() })); // (no sockets now; keeps `current` fresh for the reconnect)
     }
-    const m = sc.build();
-    push(m);
-    if (sc.after) await sc.after();
-    try {
-      await waitFor(`screen ${sc.want}`, async () => { await pull(); return lastScreen()?.id === sc.want; }, sc.waitMs ?? 8_000);
-    } catch (e) {
-      console.log('  !!', String(e), 'last =', lastScreen()?.id);
+    // Up to 2 attempts: a state rebuilt with fresh clocks (a countdown pushed into a busy lens can read as stale).
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      push(sc.build());
+      if (sc.after) await sc.after();
+      try {
+        await waitFor(`screen ${sc.want}`, async () => { await pull(); return lastScreen()?.id === sc.want; }, attempt === 1 ? Math.min(sc.waitMs ?? 8_000, 5_000) : (sc.waitMs ?? 8_000));
+        break;
+      } catch (e) {
+        console.log('  !!', `attempt ${attempt}`, String(e), 'last =', lastScreen()?.id);
+      }
     }
     await sleep(500);
     await shoot(sc.name, sc.want);
@@ -227,15 +237,23 @@ async function main() {
   // 4. Stale link during a countdown: the frames stop; > 3 s later the glasses must not show a frozen clock.
   acceptWs = true;
   await sleep(2500);
-  push(stateOf({ rule: rule(), frame: cd(40) }));
+  push(stateOf({ rule: rule(), frame: cd(12) }));
   await waitFor('countdown', async () => { await pull(); return lastScreen()?.id === 'countdown'; }, 8_000);
   await sleep(4500); // no further frames
   await waitFor('stale → offline', async () => { await pull(); return lastScreen()?.id === 'offline'; }, 8_000).catch(() => console.log('  !! stale link did not show offline'));
   await shoot('stale-link', 'offline');
 
   // 5. The phone page (WebView) with the longest numbers, for the 375 px column + contrast review.
-  const web = Buffer.from(await (await fetch(`${SIM}/api/screenshot/webview`, { signal: AbortSignal.timeout(15_000) })).arrayBuffer());
-  writeFileSync(join(OUT, 'p1c-phone-long-content.png'), web);
+  await webShot('offline');
+  // Phone page in two more states (taken last: the WebView capture stalls the lens, so it never sits between two glasses frames).
+  for (const [name, m, want] of [['armed', () => stateOf({ rule: rule() }), 'armed'], ['countdown', () => stateOf({ rule: rule(), frame: cd(14) }), 'countdown']] as const) {
+    for (let i = 0; i < 2; i++) {
+      push(m());
+      if (await waitFor(`phone ${want}`, async () => { await pull(); return lastScreen()?.id === want; }, 6_000).then(() => true, () => false)) break;
+    }
+    await sleep(600);
+    await webShot(name);
+  }
 
   const record = { run: RUN, simulator: '0.9.5', note: 'RENDER harness: stage backend + fixture numbers, no orders. Real fills: sim-cycle.ts / evidence/sim/p1b-*', shots };
   writeFileSync(join(OUT, `p1c-states-${RUN}.json`), JSON.stringify(record, null, 2));
