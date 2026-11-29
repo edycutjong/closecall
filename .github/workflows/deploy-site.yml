@@ -1,0 +1,38 @@
+name: deploy-site
+
+# Deploys the static landing page + deck (site/) to Vercel production
+# (closecall-g2.vercel.app, closecall.edycu.dev) when site/ changes on main.
+on:
+  push:
+    branches: [ "main" ]
+    paths: [ "site/**", ".github/workflows/deploy-site.yml" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: true
+
+env:
+  VERCEL_ORG_ID: team_RJcQx4a22v5LqjetHv8HhhLY
+  VERCEL_PROJECT_ID: prj_PIM11nmm5s9xqbf7aeb61wjZlguc
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Deploy site/ to Vercel production
+        working-directory: site
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@53.2.0 deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Smoke-check the live page
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://closecall-g2.vercel.app/)
+          echo "closecall-g2.vercel.app -> $code"; [ "$code" = 200 ]
