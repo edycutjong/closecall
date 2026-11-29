@@ -575,7 +575,7 @@ export class CloseCallService extends EventEmitter {
         this.emit('event', e);
         this.emit('state');
       } catch (e) {
-        this.setResult('stop-missing', 'Stop missing on Binance | re-arm', { code: errInfo(e).code, msg: errInfo(e).msg });
+        this.setResult('stop-missing', 'Stop missing on Binance | disarm, then arm', { code: errInfo(e).code, msg: errInfo(e).msg });
       }
     } finally {
       this.checkingStop = false;

@@ -9,7 +9,7 @@
   "permissions": [
     {
       "name": "network",
-      "desc": "Talks only to your own Close Call backend (candle-close stop rule, Binance Futures testnet).",
+      "desc": "SIMULATOR BUILD (local origin). Talks only to your own Close Call backend (candle-close stop rule, Binance Futures testnet).",
       "whitelist": [
         "http://localhost:8787"
       ]

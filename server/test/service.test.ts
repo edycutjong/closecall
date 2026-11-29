@@ -310,7 +310,7 @@ describe('round-1 QA fixes', () => {
     expect(svc.store.state.orphanStops).toHaveLength(0);
     expect(x.count('cancelDisasterStop')).toBe(1);
   });
-  it('a missing exchange stop is re-placed; refused → "Stop missing on Binance | re-arm"', async () => {
+  it('a missing exchange stop is re-placed; refused → "Stop missing on Binance | disarm, then arm"', async () => {
     await boot();
     await svc.arm({ via: 'long-press', line: 59_350 });
     (x as any).stopIsLive = async () => false;
@@ -323,7 +323,7 @@ describe('round-1 QA fixes', () => {
     x.stopQ.push(new Error('refused'));
     await svc.checkStop();
     await svc.checkStop();
-    expect(svc.store.state.log.at(-1)!.text).toBe('Stop missing on Binance | re-arm');
+    expect(svc.store.state.log.at(-1)!.text).toBe('Stop missing on Binance | disarm, then arm');
   });
   it('REST-decided bars are audited too', async () => {
     await boot();

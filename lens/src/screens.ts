@@ -146,7 +146,7 @@ function screen(v: ViewInput, s: any): Lines {
   const ph0 = f.phase;
   const counting = ph0 && (ph0.kind === 'countdown' || ph0.kind === 'grace');
   if (!v.connected || (counting && v.lastMsgAt !== undefined && v.now - v.lastMsgAt > STALE_MS)) {
-    return L('offline', 'Offline | reconnecting', r ? `disaster stop ${fmt(r.stopPrice)} on Binance` : 'no link to your server', r ? 'stop on Binance holds | skip unavailable' : '');
+    return L('offline', 'Offline | reconnecting', r ? `disaster stop ${fmt(r.stopPrice)} on Binance` : 'no link to your server', r ? 'stop was on Binance | skip unavailable' : '');
   }
   const label = r?.label ?? ivLabel(s.prefs?.interval);
   const act = f.activity ?? { kind: 'idle' };

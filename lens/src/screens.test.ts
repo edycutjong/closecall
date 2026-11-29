@@ -296,9 +296,9 @@ describe('reconnect card (QA r1)', () => {
 });
 
 describe('QA r1 (P1c): copy that cannot mislead', () => {
-  it('offline never claims the rule still runs; it says only what the exchange holds', () => {
+  it('offline never claims the rule still runs or that the stop still holds; it says where the stop was', () => {
     const v = view(base({ connected: false, state: st({ rule: rule() }) }));
-    expect(v.l3).toBe('stop on Binance holds | skip unavailable');
+    expect(v.l3).toBe('stop was on Binance | skip unavailable');
     expect(v.l3).not.toMatch(/rule still runs/);
     contract(v);
   });
@@ -308,7 +308,7 @@ describe('QA r1 (P1c): copy that cannot mislead', () => {
     expect(late.l3).toBe('is the server running? | dbl-tap = exit');
     contract(late);
   });
-  it('closed over the L1 budget uses @ (never a bare number), and every dead-end card names the way back', () => {
+  it('closed over the L1 budget uses @ (never a bare number), and the quiet dead-end cards name the way back (not-closed and missed stay loud alerts, dismissed on purpose)', () => {
     const big = view(base({ state: st({ position: { amt: 0 }, lastEvent: ev('closed', { qty: 0.12345, avgPrice: 109_876.5, close: 1, line: 2, stopCancelled: true }) }) }));
     expect(big.l1).toBe('Closed 0.12345 BTC @ 109,876.5');
     const back = (e: any) => view(base({ state: st({ rule: rule(), lastEvent: e }) })).l3;

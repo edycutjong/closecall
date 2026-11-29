@@ -153,6 +153,7 @@ export function mountPhonePage(h: Handlers): { update: (v: ViewInput) => void } 
     const s = v.state;
     $('conn')!.textContent = v.connected ? `paired · ${BACKEND_ORIGIN} · testnet` : `reconnecting to ${BACKEND_ORIGIN}…`;
     if (!s) {
+      for (const id of ['arm', 'disarm', 'skip']) $<HTMLButtonElement>(id)!.disabled = true; // nothing to act on until the first state
       $('now')!.textContent = v.connected ? 'waiting for the first state from your server…' : 'no data: is your Close Call server running?';
       return;
     }

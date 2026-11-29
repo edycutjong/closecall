@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 const origin = new URL(process.env.VITE_BACKEND_ORIGIN ?? 'http://localhost:8787').origin;
+const local = /^(localhost|127\.|\[::1\])/.test(new URL(origin).hostname) || origin.startsWith('http:');
 const app = {
   package_id: 'dev.edycu.closecall',
   edition: '202601',
@@ -16,7 +17,7 @@ const app = {
   permissions: [
     {
       name: 'network',
-      desc: 'Talks only to your own Close Call backend (candle-close stop rule, Binance Futures testnet).',
+      desc: (local ? 'SIMULATOR BUILD (local origin). ' : '') + 'Talks only to your own Close Call backend (candle-close stop rule, Binance Futures testnet).',
       whitelist: [origin],
     },
   ],
@@ -24,7 +25,7 @@ const app = {
 };
 writeFileSync(new URL('../app.json', import.meta.url), JSON.stringify(app, null, 2) + '\n');
 console.log(`app.json: network whitelist = [${origin}]`);
-if (/^(localhost|127\.|\[::1\])/.test(new URL(origin).hostname) || origin.startsWith('http:')) {
+if (local) {
   console.warn(`WARNING: ${origin} is a local / cleartext origin. This pack works in the simulator only. For a phone, build with
   VITE_BACKEND_ORIGIN=https://<host that reaches your Close Call server> (the same value feeds this whitelist and the lens).`);
 }
