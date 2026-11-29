@@ -7,7 +7,7 @@
 1. **Watch the run (2:54):** https://youtu.be/wTgOq2-RvEU. One continuous live session, simulator + Binance testnet, 1m demo interval, staged breach (all labelled on screen).
 2. **Open the run record behind that video:** [`evidence/demo/take-2026-11-29T06-22-56-967Z.json`](evidence/demo/take-2026-11-29T06-22-56-967Z.json), with its framebuffers in [`evidence/demo/`](evidence/demo/README.md).
 3. **Walk an earlier full cycle frame by frame:** [`evidence/sim/README.md`](evidence/sim/README.md).
-4. **Landing page + deck:** https://closecall-g2.vercel.app (deck at [/deck/](https://closecall-g2.vercel.app/deck/)).
+4. **Landing page + deck:** https://closecall.edycu.dev (deck at [/deck/](https://closecall.edycu.dev/deck/)).
 
 ## Receipt (real testnet run, 29 Nov 2026, 06:22–06:25 UTC)
 
@@ -38,4 +38,4 @@ There is no offline or mock mode on this path: it places real **testnet** orders
 2. **Testnet only:** testnet wicks are likely more frequent than mainnet's.
 3. **The disaster stop is a normal price stop** and can fire on a deep wick; Close Call never claims "wick-proof".
 
-Repo: https://github.com/edycutjong/closecall · Video: https://youtu.be/wTgOq2-RvEU · Site: https://closecall-g2.vercel.app
+Repo: https://github.com/edycutjong/closecall · Video: https://youtu.be/wTgOq2-RvEU · Site: https://closecall.edycu.dev

@@ -1,7 +1,7 @@
 name: deploy-site
 
 # Deploys the static landing page + deck (site/) to Vercel production
-# (closecall-g2.vercel.app, closecall.edycu.dev) when site/ changes on main.
+# (closecall.edycu.dev, closecall.edycu.dev) when site/ changes on main.
 on:
   push:
     branches: [ "main" ]
@@ -34,5 +34,5 @@ jobs:
         run: npx --yes vercel@53.2.0 deploy --prod --yes --token "$VERCEL_TOKEN"
       - name: Smoke-check the live page
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' https://closecall-g2.vercel.app/)
-          echo "closecall-g2.vercel.app -> $code"; [ "$code" = 200 ]
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://closecall.edycu.dev/)
+          echo "closecall.edycu.dev -> $code"; [ "$code" = 200 ]
