@@ -166,6 +166,8 @@ npm run typecheck         # server tsc + lens tsc and build
 npm run evidence:gate     # every committed fire/order evidence file parses and agrees
 ```
 
+Workflows: `ci.yml` (typecheck, both Vitest suites, evidence gate), `security.yml` (gitleaks over full history, npm audit, CodeQL), `release.yml` (automatic semantic versioning from Angular commits: `fix:` → patch, `feat:` → minor, `feat!:` → major; tags the release and attaches the `.ehpk`), `deploy-site.yml` (landing + deck to Vercel when `site/` changes), plus grouped monthly Dependabot. Judge guide: [`DEMO.md`](DEMO.md).
+
 Live scripts (use your testnet key, place real testnet orders): `npm --prefix server run roundtrip`, `live-cycle`, `fallback-parity`, and `cd server && npx tsx scripts/sim-cycle.ts` (the full simulator cycle; needs ports 9898, 5173, 8787 free; `server/scripts/flatten.ts` is the safety net after an interrupted run).
 
 ## 📁 Project Structure
