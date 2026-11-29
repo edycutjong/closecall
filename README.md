@@ -103,7 +103,7 @@ Samples are small and `n` is stated per row in `BENCH.md`; the "boundary → acc
 
 | Control | Why it is load-bearing | Test |
 |---|---|---|
-| Unknown position never reads as flat; the disaster stop is removed only after **two** consecutive flat reads | a transient empty `positionRisk` must not cancel the only protection | `server/test/service.test.ts`, `server/test/binance.test.ts`, `server/test/actions.test.ts` |
+| Unknown position never reads as flat; the disaster stop is removed by auto-disarm only after **two** consecutive flat position reads | a transient empty `positionRisk` must not cancel the only protection | `server/test/service.test.ts`, `server/test/binance.test.ts`, `server/test/actions.test.ts` |
 | A bar decided later than 67 s after its close is `Too late to act` and never sent | nobody could veto it and the close it saw may be gone | `server/test/engine.test.ts` |
 | Bad or off-grid bar ids are rejected; a veto must target the active bar | a stale tap must not skip a different bar | `server/test/engine.test.ts`, `server/test/service.test.ts` |
 | Arm is atomic: refused unless the disaster stop was accepted; arm releases leftover stops | never "armed" with nothing underneath | `server/test/actions.test.ts`, `server/test/service.test.ts` |
