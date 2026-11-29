@@ -223,10 +223,16 @@ export class BinanceClient {
 
   async position(symbol: string): Promise<Position> {
     const rows = (await this.request('GET', '/fapi/v2/positionRisk', { symbol })) as any[];
-    const row = rows.find((r) => r.symbol === symbol && (r.positionSide === 'BOTH' || !r.positionSide)) ?? rows[0];
+    // Unknown is not flat: a missing row or a non-numeric amount must never read as 0 — a 0 here auto-disarms the rule
+    // and cancels the disaster stop. Throw instead; every caller treats a failed read as "unknown, keep the stop".
+    const row = Array.isArray(rows) ? rows.find((r) => r?.symbol === symbol && (r.positionSide === 'BOTH' || !r.positionSide)) : undefined;
+    const amt = Number(row?.positionAmt);
+    if (!row || (typeof row.positionAmt !== 'string' && typeof row.positionAmt !== 'number') || !Number.isFinite(amt)) {
+      throw new Error(`positionRisk: no one-way ${symbol} row with a numeric positionAmt`);
+    }
     return {
       symbol,
-      positionAmt: num(row?.positionAmt),
+      positionAmt: amt,
       entryPrice: num(row?.entryPrice),
       markPrice: num(row?.markPrice),
       unRealizedProfit: num(row?.unRealizedProfit),

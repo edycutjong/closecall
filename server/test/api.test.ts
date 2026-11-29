@@ -85,4 +85,16 @@ describe('API', () => {
     const r = await post('/api/pair/new', {});
     expect(r.status).toBe(200); // the test client IS localhost
   });
+  it('pair/revoke (lost phone): localhost terminal only; every lens token stops working', async () => {
+    const { token } = (await (await post('/api/pair', { code: pairing.issue() })).json()) as { token: string };
+    const state = () => fetch(`${base}/api/state`, { headers: { authorization: `Bearer ${token}` } });
+    expect((await state()).status).toBe(200);
+    const proxied = await fetch(`${base}/api/pair/revoke`, { method: 'POST', headers: { 'x-forwarded-for': '203.0.113.9' } });
+    expect(proxied.status).toBe(403);
+    expect((await state()).status).toBe(200);
+    const r = await post('/api/pair/revoke', {});
+    expect(r.status).toBe(200);
+    expect(((await r.json()) as { revoked: number }).revoked).toBeGreaterThanOrEqual(1);
+    expect((await state()).status).toBe(401);
+  });
 });

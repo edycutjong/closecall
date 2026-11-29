@@ -151,3 +151,27 @@ describe('orders', () => {
     expect(toStep(0.003, 0.001)).toBe('0.003');
   });
 });
+
+describe('positionRisk parsing', () => {
+  it('a missing one-way row or a non-numeric amount throws — unknown is never read as flat', async () => {
+    const bad = [
+      [],
+      [{ symbol: 'BTCUSDT', positionSide: 'LONG', positionAmt: '0.002' }], // hedge rows only: no one-way row
+      [{ symbol: 'ETHUSDT', positionSide: 'BOTH', positionAmt: '1' }],
+      [{ symbol: 'BTCUSDT', positionSide: 'BOTH' }],
+      [{ symbol: 'BTCUSDT', positionSide: 'BOTH', positionAmt: 'abc' }],
+      { code: 0 },
+    ];
+    for (const body of bad) {
+      const { f } = fakeFetch([{ status: 200, body }]);
+      const bx = new BinanceClient({ creds, fetchImpl: f, evidence: () => {} });
+      await expect(bx.position('BTCUSDT')).rejects.toThrow(/no one-way BTCUSDT row/);
+    }
+  });
+  it('a real "0.000" is still flat', async () => {
+    const row = { symbol: 'BTCUSDT', positionSide: 'BOTH', positionAmt: '0.000', entryPrice: '0.0', markPrice: '59000.1', unRealizedProfit: '0.0' };
+    const { f } = fakeFetch([{ status: 200, body: [row] }]);
+    const bx = new BinanceClient({ creds, fetchImpl: f, evidence: () => {} });
+    expect((await bx.position('BTCUSDT')).positionAmt).toBe(0);
+  });
+});

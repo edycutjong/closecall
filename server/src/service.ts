@@ -74,6 +74,7 @@ export class CloseCallService extends EventEmitter {
   private presetFailedAt = 0;
   private checkingStop = false;
   private stopMisses = 0;
+  private goneReads = 0;
   activity: Activity = { kind: 'idle' };
   private preset: { symbol: string; low: number; high: number; at: number } | null = null;
   private readonly opts: ServiceOptions;
@@ -131,12 +132,29 @@ export class CloseCallService extends EventEmitter {
       this.lastPriceAt = this.now();
     });
     w.on('close', (b: ClosedBar) => {
-      if (b.source === 'ws') this.kxSeenAt.set(b.openTime, this.now());
+      if (b.source === 'ws') {
+        this.kxSeenAt.set(b.openTime, this.now());
+        if (this.kxSeenAt.size > 500) this.kxSeenAt.delete(this.kxSeenAt.keys().next().value as number);
+      }
       void this.onBarClose(b);
     });
     w.on('status', () => this.emit('state'));
-    w.on('missed', (m: { openTime: number }) => this.onMissed(m.openTime));
-    w.on('late-kx', (m) => this.store.log('late-kx', 'late k.x disagrees with the fallback close', { ...m }, this.now()));
+    // These two write to disk. A throw here (disk full) would surface inside the WS message handler or the fallback
+    // chain and take the daemon down; report it instead — the exchange-held stop still protects.
+    w.on('missed', (m: { openTime: number }) => {
+      try {
+        this.onMissed(m.openTime);
+      } catch (e) {
+        this.reportError(e);
+      }
+    });
+    w.on('late-kx', (m) => {
+      try {
+        this.store.log('late-kx', 'late k.x disagrees with the fallback close', { ...m }, this.now());
+      } catch (e) {
+        this.reportError(e);
+      }
+    });
     w.on('reconnected', () => this.catchUp());
     w.start();
     this.watcher = w;
@@ -153,8 +171,11 @@ export class CloseCallService extends EventEmitter {
       const r = this.rule;
       if (r && this.activity.kind !== 'closing') {
         const chk = positionCheck(r.side, this.position.positionAmt);
-        if (chk !== 'ok') await this.autoDisarm(chk);
-        else if (++this.pollCount % 4 === 0) await this.checkStop();
+        // 'gone' cancels the disaster stop, so it needs two consecutive flat reads (15 s apart), like the stop check's
+        // two misses; one odd read must never strip protection. 'flipped' needs a non-zero opposite amount: act at once.
+        this.goneReads = chk === 'gone' ? this.goneReads + 1 : 0;
+        if (chk === 'flipped' || (chk === 'gone' && this.goneReads >= 2)) await this.autoDisarm(chk);
+        else if (chk === 'ok' && ++this.pollCount % 4 === 0) await this.checkStop();
       }
       await this.sweepOrphanStops(this.position);
       this.emit('state');
@@ -272,6 +293,8 @@ export class CloseCallService extends EventEmitter {
     if (!res.ok) return this.armFail(res.reason, res.message, res.code ?? null, res.attempts);
     this.position = res.position;
     this.store.state.rule = res.rule;
+    this.stopMisses = 0; // a miss counted against an earlier rule's stop must not count against this one
+    this.goneReads = 0;
     prefs.lines[`${prefs.symbol}:${res.rule.side}`] = line;
     this.activity = { kind: 'idle' };
     const e = this.store.log('armed', `Armed | ${intervalLabel(interval)} ${res.rule.side === 'LONG' ? '<' : '>'} ${fmt(line)}`, {
@@ -382,7 +405,7 @@ export class CloseCallService extends EventEmitter {
       }
       return;
     }
-    if (d.action === 'duplicate' || d.action === 'before-arm') return;
+    if (d.action === 'duplicate' || d.action === 'before-arm' || d.action === 'invalid') return;
     if (d.action === 'fire') {
       // Persist the intent BEFORE any order leaves: a crash between here and the outcome is resumed on start.
       this.store.state.pendingFire = { ruleId: r.id, barOpenTime: d.barOpenTime, clientOrderId: d.clientOrderId, close: d.close, source: bar.source, at: now };
@@ -557,7 +580,13 @@ export class CloseCallService extends EventEmitter {
       }
       if (++this.stopMisses < 2) return;
       if (this.rule !== r || (this.activity as Activity).kind === 'closing') return;
-      if (this.position && positionCheck(r.side, this.position.positionAmt) !== 'ok') return; // poll handles gone/flipped
+      // Fresh read before placing (the cached one can be 15 s old): if the stop just fired, the position is flat and
+      // a replacement would be refused and shown as a false "Stop missing". Unknown → try again next time.
+      const fresh = await this.x.position(r.symbol).catch(() => null);
+      if (!fresh || this.rule !== r) return;
+      this.position = fresh;
+      this.positionAt = this.now();
+      if (positionCheck(r.side, fresh.positionAmt) !== 'ok') return; // poll handles gone/flipped
       try {
         const f = r.filters ?? (await this.x.symbolFilters(r.symbol));
         const stop = await this.x.placeDisasterStop(r.symbol, closeSide(r.side), toStep(r.stop.stopPrice, f.tickSize), `cc-${r.id}-d${(this.now() % 1e6).toString(36)}`);

@@ -196,6 +196,19 @@ function notify(text: string) {
   render();
 }
 
+/** In-flight feedback: arming places a stop on Binance (several round trips), so say so at once instead of nothing. */
+const ARMING = 'Arming | placing stop on Binance';
+const DISARMING = 'Disarming | cancelling stop';
+function pending(text: string) {
+  ui.notice = { text, until: Date.now() + 15_000 }; // the server answers well inside this; a stuck call times out
+  render();
+}
+function settle(text: string) {
+  if (ui.notice?.text !== text) return;
+  ui.notice = null;
+  render();
+}
+
 function eventTypeOf(envelope?: { eventType?: OsEventTypeList }): OsEventTypeList | null {
   if (!envelope) return null;
   return envelope.eventType ?? OsEventTypeList.CLICK_EVENT; // the SDK omits eventType for a plain click (value 0)
@@ -248,13 +261,18 @@ function maybeCancelVeto(trigger: string) {
 }
 
 function armFrom(via: 'menu' | 'long-press') {
+  pending(ARMING);
   return api.arm(via).then(
     (r) => {
+      settle(ARMING);
       log('arm-result', via, r.ok, r.reason ?? '');
       // Server refusals (no position, stop refused, hedge) arrive as a result card; transport refusals don't.
       if (!r.ok && !r.reason) notify(`arm refused | ${String(r.error ?? r.status).slice(0, 26)}`);
     },
-    () => notify('arm not sent | no server'),
+    () => {
+      settle(ARMING);
+      notify('arm not sent | no server');
+    },
   );
 }
 
@@ -264,11 +282,19 @@ bridge.onEvenHubEvent((event) => {
   if (menuItem !== undefined) {
     log('menu', menuItem);
     if (menuItem === 1) void armFrom('menu');
-    else if (menuItem === 2)
+    else if (menuItem === 2) {
+      pending(DISARMING);
       void api.disarm('menu').then(
-        (r) => log('disarm-result', r.ok, r.message ?? ''),
-        () => notify('disarm not sent | no server'),
+        (r) => {
+          settle(DISARMING);
+          log('disarm-result', r.ok, r.message ?? '');
+        },
+        () => {
+          settle(DISARMING);
+          notify('disarm not sent | no server');
+        },
       );
+    }
     return;
   }
   const sys = eventTypeOf(event.sysEvent);

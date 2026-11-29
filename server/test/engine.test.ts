@@ -166,3 +166,19 @@ describe('ids, positions, stop price', () => {
     expect(disasterStopPrice('SHORT', 59_800, 1.5)).toBeCloseTo(60_697, 0);
   });
 });
+
+describe('decide guards the bar id like veto', () => {
+  it('NaN, off-grid or non-finite input is invalid — never a fire with a NaN client id', () => {
+    const now = T0 + H + GRACE_MS + 10;
+    for (const bar of [
+      { openTime: Number.NaN, close: 59_000, source: 'ws' as const },
+      { openTime: T0 + 1, close: 59_000, source: 'ws' as const },
+      { openTime: T0, close: Number.NaN, source: 'ws' as const },
+    ]) {
+      const r = rule();
+      expect(decide(r, bar, now)).toEqual({ action: 'invalid' });
+      expect(r.decided).toEqual({});
+    }
+    expect(decide(rule(), { openTime: T0, close: 59_000, source: 'ws' }, now)).toMatchObject({ action: 'fire' });
+  });
+});

@@ -132,13 +132,14 @@ export async function executeClose(x: ExchangePort, rule: ArmedRule, barOpenTime
     return null;
   };
 
-  let pos = await readPos();
-  if (!pos) return { kind: 'not-closed', code: null, message: 'positionRisk unreachable' };
+  // Hedge first: in hedge mode positionRisk has no one-way row, and the position read refuses rather than guess.
   try {
     if (await x.isHedgeMode()) return { kind: 'hedge-mode', stopCancelled: false };
   } catch (e) {
     log('hedge-check-failed', errInfo(e)); // one-way was verified at arm; carry on
   }
+  let pos = await readPos();
+  if (!pos) return { kind: 'not-closed', code: null, message: 'positionRisk unreachable' };
   const chk = positionCheck(rule.side, pos.positionAmt);
   if (chk === 'gone') return { kind: 'closed-elsewhere', stopCancelled: await cancelStop() };
   if (chk === 'flipped') return { kind: 'flipped', stopCancelled: await cancelStop() };

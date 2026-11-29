@@ -13,6 +13,11 @@ describe('kline stream parsing', () => {
       bar: { openTime: T0, close: 59328.9, source: 'ws' },
     });
   });
+  it('a NaN / non-integer bar id is dropped before it can key a decision', () => {
+    expect(parseKlineMessage(JSON.stringify({ e: 'kline', k: { t: 'x', T: T0 + M - 1, c: '59000', x: true } }))).toBeNull();
+    expect(parseKlineMessage(JSON.stringify({ e: 'kline', k: { t: T0 + 0.5, T: T0 + M - 1, c: '59000', x: true } }))).toBeNull();
+    expect(parseKlineMessage(JSON.stringify({ e: 'kline', k: { c: '59000', x: true } }))).toBeNull();
+  });
   it('open bar → tick only; junk → null', () => {
     expect(parseKlineMessage(msg(T0, '1', false))!.bar).toBeNull();
     expect(parseKlineMessage('nope')).toBeNull();
@@ -194,5 +199,81 @@ describe('pairing', () => {
     if (!r.ok) throw new Error();
     expect(hashes).toHaveLength(1);
     expect(hashes[0]).not.toContain(r.token);
+  });
+});
+
+describe('arch review: fallback chain and pairing', () => {
+  afterEach(() => vi.useRealTimers());
+  const noWs = () => ({ on: () => undefined, close: () => undefined });
+  it('a busy window still truncated after 5 pages gives up instead of re-reading from further back', async () => {
+    const urls: string[] = [];
+    const fetchImpl = (async (u: string) => {
+      urls.push(u);
+      return new Response(JSON.stringify(Array.from({ length: 1000 }, (_, i) => ({ p: String(59_000 + i), T: T0 + 3_000_000 + urls.length * 1000 + i }))));
+    }) as unknown as typeof fetch;
+    const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1h', now: () => T0 + 3_600_000 + 3000, fetchImpl, wsFactory: noWs });
+    expect(await w.lastTradeBefore(T0 + 3_600_000, T0)).toBeNull();
+    expect(urls).toHaveLength(5); // was 15: two wider spans re-read the same busy tail
+  });
+  it('a check that overruns a bar never skips the next bar in silence', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(T0 + 30_000);
+    let first = true;
+    const fetchImpl = (async () => {
+      if (first) {
+        first = false;
+        await new Promise((r) => setTimeout(r, 70_000)); // a hung REST call that ignores the abort
+      }
+      return new Response(JSON.stringify([]));
+    }) as unknown as typeof fetch;
+    const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1m', now: () => Date.now(), fetchImpl, wsFactory: noWs, disableWs: true });
+    const missed: number[] = [];
+    w.on('missed', (m) => missed.push(m.openTime));
+    w.start();
+    await vi.advanceTimersByTimeAsync(400_000);
+    w.stop();
+    // every bar from the first checked one onward is accounted for (missed: no k.x, no REST trade), none skipped
+    const firstChecked = T0;
+    const expected = Array.from({ length: 5 }, (_, i) => firstChecked + i * M);
+    expect(missed.slice(0, 5)).toEqual(expected);
+  });
+  it('a listener that throws (disk full) never becomes an unhandled rejection that ends the chain', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(T0 + 30_000);
+    const fetchImpl = (async () => new Response(JSON.stringify([]))) as unknown as typeof fetch;
+    const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1m', now: () => Date.now(), fetchImpl, wsFactory: noWs, disableWs: true });
+    let calls = 0;
+    w.on('missed', () => {
+      calls++;
+      throw new Error('ENOSPC');
+    });
+    const unhandled: unknown[] = [];
+    const onUnhandled = (e: unknown) => unhandled.push(e);
+    process.on('unhandledRejection', onUnhandled);
+    w.start();
+    await vi.advanceTimersByTimeAsync(200_000);
+    w.stop();
+    await Promise.resolve();
+    process.off('unhandledRejection', onUnhandled);
+    expect(calls).toBeGreaterThanOrEqual(2); // the chain kept checking bar after bar
+    expect(unhandled).toEqual([]);
+  });
+  it('a fresh code gets a fresh attempt window (a fumbled pairing is not locked for a minute)', () => {
+    let now = 1_000;
+    const p = new Pairing([], () => {}, () => now);
+    p.issue();
+    for (let i = 0; i < 5; i++) p.redeem('');
+    const c = p.issue();
+    expect(p.redeem(c).ok).toBe(true);
+  });
+  it('revokeAll: every paired token stops working', () => {
+    let saved = 0;
+    const p = new Pairing([], () => saved++, () => 1_000);
+    const t1 = (p.redeem(p.issue()) as { token: string }).token;
+    const t2 = (p.redeem(p.issue()) as { token: string }).token;
+    expect(p.verify(t1) && p.verify(t2)).toBe(true);
+    expect(p.revokeAll()).toBe(2);
+    expect(p.verify(t1) || p.verify(t2)).toBe(false);
+    expect(saved).toBe(3);
   });
 });

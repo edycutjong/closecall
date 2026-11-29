@@ -32,12 +32,16 @@ const { server } = createApi(svc, pairing);
 
 svc.on('event', (e) => console.log(`[${new Date(e.at).toISOString()}] ${e.kind}: ${e.text}`));
 svc.on('error', (e) => console.error('poll error:', (e as Error).message));
+// A stray rejection must not kill a stop-loss daemon (Node's default exits). Log it and keep the rule running;
+// the exchange-held disaster stop covers the gap either way.
+process.on('unhandledRejection', (e) => console.error('unhandled rejection:', e instanceof Error ? e.message : e));
 
 await svc.start();
 server.listen(PORT, () => {
   const code = pairing.issue();
   console.log(`Close Call backend on http://localhost:${PORT}  (Binance Futures TESTNET only${forceRest ? ', WS disabled: REST fallback' : ''})`);
   console.log(`Pairing code: ${code}  (single use, 5 min; new one: curl -XPOST localhost:${PORT}/api/pair/new)`);
+  console.log(`Lost phone? Revoke every paired lens: curl -XPOST localhost:${PORT}/api/pair/revoke`);
 });
 
 svc.on('pair-code', (code) => console.log(`Pairing code: ${code}  (single use, 5 min)`));

@@ -25,6 +25,9 @@ export class Pairing {
   issue(): string {
     const value = String(randomInt(0, 1_000_000)).padStart(6, '0');
     this.code = { value, expires: this.now() + CODE_TTL_MS };
+    // A fresh code gets a fresh attempt window: issue() is reachable only at start-up or from the server's own
+    // terminal (localhost), so this never lifts the remote brute-force bound — it un-sticks a fumbled pairing.
+    this.attempts = [];
     return value;
   }
 
@@ -53,6 +56,14 @@ export class Pairing {
     if (this.tokenHashes.length > 10) this.tokenHashes.splice(0, this.tokenHashes.length - 10);
     this.onChange();
     return { ok: true, token };
+  }
+
+  /** Lost phone / glasses: every lens token stops working at once (localhost terminal only, see api.ts). */
+  revokeAll(): number {
+    const n = this.tokenHashes.length;
+    this.tokenHashes.splice(0, n);
+    this.onChange();
+    return n;
   }
 
   verify(token: string | null | undefined): boolean {

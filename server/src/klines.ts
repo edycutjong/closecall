@@ -39,7 +39,8 @@ export function parseKlineMessage(raw: string): { tick: Tick; bar: ClosedBar | n
   const k = m?.k ?? m?.data?.k;
   if (!k) return null;
   const tick: Tick = { price: Number(k.c), openTime: Number(k.t), closeTime: Number(k.T), closed: k.x === true };
-  if (!Number.isFinite(tick.price)) return null;
+  // The bar id keys the decision, the veto and the client order id: a NaN / off-grid id must never reach decide().
+  if (!Number.isFinite(tick.price) || !Number.isSafeInteger(tick.openTime) || !Number.isSafeInteger(tick.closeTime)) return null;
   return { tick, bar: tick.closed ? { openTime: tick.openTime, close: tick.price, source: 'ws' } : null };
 }
 
@@ -152,6 +153,8 @@ export class KlineWatcher extends EventEmitter {
   }
 
   /** At every boundary + 3 s: if k.x for the bar that just closed has not arrived, read it over REST. */
+  private lastChecked: number | null = null;
+
   private scheduleFallback(): void {
     if (this.stopped) return;
     const now = this.opts.now();
@@ -161,11 +164,27 @@ export class KlineWatcher extends EventEmitter {
     let barToCheck = open - ms;
     let due = open + KX_FALLBACK_MS;
     if (due <= now) {
-      barToCheck = open;
-      due = open + ms + KX_FALLBACK_MS;
+      // Check time already passed. After a check that overran (slow REST), an undecided previous bar is checked now —
+      // never skipped in silence. At start-up (nothing checked yet) the service's catch-up owns that bar.
+      if (this.lastChecked !== null && barToCheck > this.lastChecked && !this.emitted.has(barToCheck)) due = now;
+      else {
+        barToCheck = open;
+        due = open + ms + KX_FALLBACK_MS;
+      }
+    }
+    // Bars that fell entirely between two checks (an overrun longer than a bar): say so, never a silent skip.
+    if (this.lastChecked !== null) {
+      for (let o = this.lastChecked + ms, n = 0; o < barToCheck && n < 3; o += ms, n++) {
+        if (!this.emitted.has(o)) this.emit('missed', { openTime: o, reads: [], overrun: true });
+      }
     }
     this.fallbackTimer = setTimeout(() => {
-      void this.fallbackFor(barToCheck).finally(() => this.scheduleFallback());
+      this.lastChecked = barToCheck;
+      this.fallbackFor(barToCheck)
+        .catch(() => {
+          /* a listener threw (e.g. disk full while logging): keep the chain alive, the next bar is still checked */
+        })
+        .finally(() => this.scheduleFallback());
     }, Math.max(0, due - now));
   }
 
@@ -175,6 +194,7 @@ export class KlineWatcher extends EventEmitter {
     const f = this.opts.fetchImpl ?? fetch;
     for (const span of [60_000, 600_000, 3_599_000]) {
       let start = Math.max(openTime, boundary - span);
+      let truncated = false;
       for (let page = 0; page < 5; page++) {
         const url = `${this.opts.restBase ?? TESTNET_REST}/fapi/v1/aggTrades?symbol=${this.symbol}&startTime=${start}&endTime=${boundary - 1}&limit=1000`;
         const ctrl = new AbortController();
@@ -191,8 +211,11 @@ export class KlineWatcher extends EventEmitter {
         const last = trades[trades.length - 1]!;
         if (trades.length < 1000) return Number(last.p);
         start = Number(last.T); // truncated page: continue from the last trade time
+        truncated = true;
       }
-      if (start <= openTime) break; // window already covers the whole bar
+      // Widening only helps a quiet window. A busy one that is still truncated after 5 pages would re-read the same
+      // trades from further back: give up (null), the next read or k.x decides.
+      if (truncated || start <= openTime) break; // or: window already covers the whole bar
     }
     return null;
   }

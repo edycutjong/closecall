@@ -167,7 +167,8 @@ export type DecideResult =
   | Decision
   | { action: 'wait'; until: number }
   | { action: 'duplicate'; previous: Decision['action'] | 'missed' }
-  | { action: 'before-arm' };
+  | { action: 'before-arm' }
+  | { action: 'invalid' };
 
 /**
  * Decide one closed bar. Never before boundary + grace (returns `wait`). Idempotent: a bar decided once returns
@@ -175,6 +176,8 @@ export type DecideResult =
  * Mutates `rule.decided` (the caller persists it before sending any order).
  */
 export function decide(rule: Rule, bar: ClosedBar, now: number): DecideResult {
+  // Same id rule as veto(): every NaN comparison below is false, so a bad id would fall through to `fire`.
+  if (!Number.isSafeInteger(bar.openTime) || bar.openTime % INTERVAL_MS[rule.interval] !== 0 || !Number.isFinite(bar.close)) return { action: 'invalid' };
   const key = String(bar.openTime);
   const prev = rule.decided[key];
   if (prev) return { action: 'duplicate', previous: prev };

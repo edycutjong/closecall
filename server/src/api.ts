@@ -57,12 +57,19 @@ export function createApi(svc: CloseCallService, pairing: Pairing): { server: Se
         }
         return send(res, r.reason === 'rate-limited' ? 429 : 401, { error: r.reason });
       }
-      if (req.method === 'POST' && p === '/api/pair/new') {
-        // A fresh code is printed on the server's terminal; only a caller on the same machine may ask for one.
-        // Behind a reverse proxy every caller looks like 127.0.0.1: refuse anything forwarded, and browsers (Origin set).
+      if (req.method === 'POST' && (p === '/api/pair/new' || p === '/api/pair/revoke')) {
+        // A fresh code is printed on the server's terminal; only a caller on the same machine may ask for one, or
+        // revoke every paired lens (lost phone). Behind a reverse proxy every caller looks like 127.0.0.1: refuse
+        // anything forwarded, and browsers (Origin set).
         const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress ?? '');
         const forwarded = req.headers['x-forwarded-for'] || req.headers.forwarded || req.headers['x-real-ip'];
         if (!local || forwarded || req.headers.origin) return send(res, 403, { error: 'localhost terminal only' });
+        if (p === '/api/pair/revoke') {
+          const revoked = pairing.revokeAll();
+          for (const c of wss.clients) c.close(4001, 'revoked'); // open sockets were authorised at upgrade only
+          svc.store.log('revoked', `All lens tokens revoked | ${revoked}`, { revoked }, svc.now());
+          return send(res, 200, { ok: true, revoked });
+        }
         svc.emit('pair-code', pairing.issue());
         return send(res, 200, { ok: true, printedOn: 'server terminal' });
       }
@@ -122,14 +129,22 @@ export function createApi(svc: CloseCallService, pairing: Pairing): { server: Se
     statePending = true;
     setTimeout(async () => {
       statePending = false;
-      broadcast(await svc.snapshot());
+      try {
+        broadcast(await svc.snapshot());
+      } catch {
+        /* never an unhandled rejection in the daemon; the next state change or frame retries */
+      }
     }, 50);
   });
   svc.on('frame', (f) => broadcast(f));
   svc.on('event', (e) => broadcast({ type: 'event', event: e }));
 
   wss.on('connection', async (ws: WebSocket) => {
-    ws.send(JSON.stringify(await svc.snapshot()));
+    try {
+      ws.send(JSON.stringify(await svc.snapshot()));
+    } catch {
+      /* socket gone or snapshot failed: the 250 ms frames and the next state push still reach it */
+    }
     ws.on('message', async (raw) => {
       // Lightweight in-band actions so a click doesn't wait on a new HTTP connection.
       try {

@@ -150,6 +150,10 @@ describe('service — the moment', () => {
     await svc.arm({ via: 'long-press', line: 59_350 });
     x.amt = 0;
     await svc.poll();
+    // one flat read never strips protection: rule and stop stay until a second consecutive flat read
+    expect(svc.rule).not.toBeNull();
+    expect(x.count('cancelDisasterStop')).toBe(0);
+    await svc.poll();
     expect(svc.rule).toBeNull();
     expect(svc.store.state.log.at(-1)!.text).toBe('Position closed elsewhere | disarmed');
     expect(x.count('cancelDisasterStop')).toBe(1);
@@ -282,6 +286,7 @@ describe('round-1 QA fixes', () => {
     await boot();
     await svc.arm({ via: 'long-press', line: 59_350 });
     x.amt = 0;
+    await svc.poll(); // first flat read: counted, nothing cancelled
     x.cancelQ.push(new Error('net'));
     await svc.poll();
     expect(svc.rule).toBeNull();
@@ -416,5 +421,63 @@ describe('round-2 QA fixes', () => {
     await svc.poll(); // polls BTCUSDT
     expect(svc.store.state.orphanStops).toHaveLength(1);
     expect(x.count('cancelDisasterStop')).toBe(0);
+  });
+});
+
+describe('arch review fixes', () => {
+  it('a single flat read between open reads never disarms (two consecutive flat reads needed)', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    const open = x.amt;
+    x.amt = 0;
+    await svc.poll();
+    x.amt = open;
+    await svc.poll();
+    x.amt = 0;
+    await svc.poll();
+    expect(svc.rule).not.toBeNull();
+    expect(x.count('cancelDisasterStop')).toBe(0);
+  });
+  it('an unreadable position never disarms', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    x.positionQ.push(new Error('positionRisk: no one-way BTCUSDT row with a numeric positionAmt'), new Error('net'));
+    await svc.poll();
+    await svc.poll();
+    expect(svc.rule).not.toBeNull();
+    expect(x.count('cancelDisasterStop')).toBe(0);
+  });
+  it('checkStop reads the position fresh before re-placing: flat → no replacement, no false "Stop missing"', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    (x as any).stopIsLive = async () => false;
+    await svc.checkStop();
+    x.amt = 0; // the disaster stop just fired; the cached position (up to 15 s old) still says open
+    await svc.checkStop();
+    expect(x.count('placeDisasterStop')).toBe(1);
+    expect(svc.store.state.log.some((e) => e.kind === 'stop-missing' || e.kind === 'stop-replaced')).toBe(false);
+  });
+  it('a stop miss counted against an earlier rule does not count against the next one', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    (x as any).stopIsLive = async () => false;
+    await svc.checkStop(); // one miss on rule 1
+    await svc.disarm('menu');
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    await svc.checkStop(); // first miss on rule 2: no replacement yet
+    expect(x.count('placeDisasterStop')).toBe(2); // the two arms only
+  });
+  it('a disk error while logging a missed bar or a late k.x never throws into the watcher', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    const errors: unknown[] = [];
+    svc.on('error', (e) => errors.push(e));
+    vi.spyOn(svc.store, 'log').mockImplementation(() => {
+      throw new Error('ENOSPC');
+    });
+    const open = Math.floor(svc.now() / 60_000) * 60_000;
+    expect(() => watcher.emit('missed', { openTime: open })).not.toThrow();
+    expect(() => watcher.emit('late-kx', { openTime: open, restClose: 1, kxClose: 2 })).not.toThrow();
+    expect(errors).toHaveLength(2);
   });
 });
