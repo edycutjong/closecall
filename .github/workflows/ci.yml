@@ -1,35 +1,213 @@
-name: CI
+name: CI/CD
+
+# Six stages:
+#   1 Quality ─┐
+#              ├─▶ 3 Build ─┬─▶ 4 E2E ─────────┐
+#   2 Security ┘            └─▶ 5 Performance ─┴─▶ 6 Deploy (main only)
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+
 jobs:
-  test:
+  # ── STAGE 1 · Quality ────────────────────────────────────────────────
+  quality:
+    name: "Stage 1 · Quality (Node ${{ matrix.node }})"
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # full matrix on main, one Node on PRs
+        node: ${{ github.event_name == 'push' && fromJSON('[22, 24]') || fromJSON('[22]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: ${{ matrix.node }}
           cache: npm
           cache-dependency-path: |
             server/package-lock.json
             lens/package-lock.json
       - name: Install
         run: npm run install:all
-      - name: Server typecheck
+      - name: Server typecheck (tsc)
         run: npm --prefix server run typecheck
-      - name: Server tests (vitest)
+      - name: Server tests (Vitest)
         run: npm --prefix server test
-      - name: Lens tests (vitest)
+      - name: Lens typecheck (tsc)
+        run: npx --prefix lens tsc --noEmit -p lens
+      - name: Lens tests (Vitest)
         run: npm --prefix lens test
-      - name: Lens typecheck + build
+
+  # ── STAGE 2 · Security ───────────────────────────────────────────────
+  secrets:
+    name: "Stage 2 · Secret scan (gitleaks, full history)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks detect --source . --redact --verbose
+
+  dependencies:
+    name: "Stage 2 · Dependency audit (npm)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: npm audit, runtime deps (blocking, high+)
+        run: |
+          npm --prefix server audit --omit=dev --audit-level=high
+          npm --prefix lens audit --omit=dev --audit-level=high
+      - name: npm audit, all deps incl. dev tooling (advisory)
+        continue-on-error: true
+        run: |
+          npm --prefix server audit --audit-level=moderate
+          npm --prefix lens audit --audit-level=moderate
+          npm --prefix e2e audit --audit-level=moderate
+
+  # ── STAGE 3 · Build ──────────────────────────────────────────────────
+  build:
+    name: "Stage 3 · Build (lens bundle, .ehpk, evidence gate, site budget)"
+    needs: [quality, secrets, dependencies]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            lens/package-lock.json
+      - name: Install
+        run: npm run install:all
+      - name: Lens production build (tsc + Vite)
         run: npm --prefix lens run build
+      - name: Pack the Even Hub app (.ehpk)
+        run: |
+          npm --prefix lens run pack
+          ls -l release/closecall-0.1.0.ehpk
       - name: Evidence gate (every committed order file carries exchange-issued proof)
         run: npm run evidence:gate
+      - name: Bundle + site budget
+        run: |
+          JS=$(du -sk lens/dist | cut -f1); SITE=$(du -sk site | cut -f1)
+          echo "lens/dist: ${JS} KB · site/: ${SITE} KB"
+          { echo "### Build budget"; echo "| target | size | budget |"; echo "|---|---|---|"; echo "| lens/dist | ${JS} KB | 1,000 KB |"; echo "| site/ | ${SITE} KB | 25,000 KB |"; } >> "$GITHUB_STEP_SUMMARY"
+          [ "$JS" -le 1000 ] || { echo "::error::lens bundle ${JS} KB > 1,000 KB"; exit 1; }
+          [ "$SITE" -le 25000 ] || { echo "::error::site ${SITE} KB > 25,000 KB"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: closecall-ehpk
+          path: release/closecall-0.1.0.ehpk
+          retention-days: 14
+
+  # ── STAGE 4 · E2E ────────────────────────────────────────────────────
+  e2e:
+    name: "Stage 4 · E2E (Playwright, desktop + mobile)"
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: e2e
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Site E2E (landing, deck, architecture, judge)
+        run: npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7
+
+  # ── STAGE 5 · Performance ────────────────────────────────────────────
+  performance:
+    name: "Stage 5 · Performance (Lighthouse CI)"
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Lighthouse CI (accessibility ≥ 0.9 is a hard gate; the rest warn)
+        run: npx --yes @lhci/cli@0.14.0 autorun
+        env:
+          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+
+  # ── STAGE 6 · Deploy (main only) ─────────────────────────────────────
+  deploy:
+    name: "Stage 6 · Deploy (Vercel production)"
+    needs: [e2e, performance]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://closecall.edycu.dev
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      VERCEL_ORG_ID: team_RJcQx4a22v5LqjetHv8HhhLY
+      VERCEL_PROJECT_ID: prj_PIM11nmm5s9xqbf7aeb61wjZlguc
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Deploy site/ to Vercel production
+        working-directory: site
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@53.2.0 deploy --prod --yes --token "$VERCEL_TOKEN"
+      - name: Post-deploy smoke check
+        run: |
+          for p in / /deck/ /architecture/ /judge/; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://closecall.edycu.dev$p")
+            echo "closecall.edycu.dev$p -> $code"; [ "$code" = 200 ]
+          done
+      - name: Pipeline summary
+        run: |
+          {
+            echo "### 🚀 All six stages passed"
+            echo "1. Quality: tsc + Vitest (server, lens) on Node 22/24"
+            echo "2. Security: gitleaks full history, npm audit"
+            echo "3. Build: lens bundle, .ehpk pack, evidence gate, size budget"
+            echo "4. E2E: Playwright on desktop + mobile"
+            echo "5. Performance: Lighthouse CI"
+            echo "6. Deploy: Vercel production, smoke-checked"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,4 +1,7 @@
 name: Security
+
+# CodeQL (SAST) on every push/PR, plus a weekly scheduled re-scan.
+# gitleaks and npm audit run as Stage 2 of ci.yml; the schedule re-runs them weekly here.
 on:
   push:
     branches: [main]
@@ -8,28 +11,8 @@ on:
 permissions:
   contents: read
 jobs:
-  gitleaks:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: gitleaks (full history)
-        run: |
-          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz gitleaks
-          ./gitleaks detect --source . --redact --verbose
-  audit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-      - name: npm audit (runtime deps, high+)
-        run: |
-          npm --prefix server audit --omit=dev --audit-level=high
-          npm --prefix lens audit --omit=dev --audit-level=high
   codeql:
+    name: CodeQL (javascript-typescript)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -40,3 +23,19 @@ jobs:
         with:
           languages: javascript-typescript
       - uses: github/codeql-action/analyze@v4
+  weekly-rescan:
+    name: Weekly gitleaks + npm audit
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | tar -xz gitleaks
+          ./gitleaks detect --source . --redact --verbose
+          npm --prefix server audit --omit=dev --audit-level=high
+          npm --prefix lens audit --omit=dev --audit-level=high
