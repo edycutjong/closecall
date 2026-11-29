@@ -192,6 +192,10 @@ scripts/  bench, kline parity, k.x timing, wedge replay generators
 
 Landing page and pitch deck: [closecall-g2.vercel.app](https://closecall-g2.vercel.app) (deck at [/deck/](https://closecall-g2.vercel.app/deck/)). Demo video: not published yet. Until then the evidence folder is the demo: [`evidence/sim/README.md`](evidence/sim/README.md) walks the full cycle frame by frame.
 
+## 🗓️ What existed before Nov 23
+
+Nothing of Close Call. The first commit in this repository is dated 29 Nov 2026 (see `git log`). Reused, not written here: the Even Hub SDK, CLI and simulator (`@evenrealities/*` npm packages), the official minimal template layout, Vite, Vitest, and the public Binance Futures testnet API. Everything under `server/`, `lens/`, `evidence/` and `docs/` was written during the hackathon.
+
 ## 📄 License
 
 MIT, see [LICENSE](LICENSE).
