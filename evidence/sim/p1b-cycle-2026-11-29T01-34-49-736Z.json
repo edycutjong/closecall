@@ -1,0 +1,2137 @@
+{
+  "what": "Close Call full cycle in the Even Hub simulator (automation API = touchpad gestures) against Binance Futures TESTNET, 1m DEMO bars. Breach STAGED: line set above the mark.",
+  "staged": {
+    "stageAboveUsdt": 150
+  },
+  "open": {
+    "orderId": 28699810813,
+    "avgPrice": 59157.3,
+    "exchangeTime": 1795916090043
+  },
+  "outcome": "closed",
+  "offsetMs": 15,
+  "shots": [
+    {
+      "file": "p1b-01-position.png",
+      "screen": "position",
+      "at": 1795916093123,
+      "label": "position"
+    },
+    {
+      "file": "p1b-02-armed-longpress.png",
+      "screen": "armed",
+      "at": 1795916102170,
+      "label": "armed-longpress"
+    },
+    {
+      "file": "p1b-03-menu-open.png",
+      "screen": "armed",
+      "at": 1795916103083,
+      "label": "menu-open"
+    },
+    {
+      "file": "p1b-04-menu-down.png",
+      "screen": "armed",
+      "at": 1795916103496,
+      "label": "menu-down"
+    },
+    {
+      "file": "p1b-05-disarmed-menu.png",
+      "screen": "disarmed",
+      "at": 1795916104214,
+      "label": "disarmed-menu"
+    },
+    {
+      "file": "p1b-06-menu-open-2.png",
+      "screen": "disarmed",
+      "at": 1795916105126,
+      "label": "menu-open-2"
+    },
+    {
+      "file": "p1b-07-armed-menu.png",
+      "screen": "armed",
+      "at": 1795916105994,
+      "label": "armed-menu"
+    },
+    {
+      "file": "p1b-08-countdown-0-15.png",
+      "screen": "countdown",
+      "at": 1795916144008,
+      "label": "countdown-0-15"
+    },
+    {
+      "file": "p1b-09-countdown-0-07.png",
+      "screen": "countdown",
+      "at": 1795916152515,
+      "label": "countdown-0-07"
+    },
+    {
+      "file": "p1b-10-countdown-skipped.png",
+      "screen": "countdown-skipped",
+      "at": 1795916153029,
+      "label": "countdown-skipped"
+    },
+    {
+      "file": "p1b-11-vetoed.png",
+      "screen": "vetoed",
+      "at": 1795916161623,
+      "label": "vetoed"
+    },
+    {
+      "file": "p1b-12-bar2-countdown-0-18.png",
+      "screen": "countdown",
+      "at": 1795916201003,
+      "label": "bar2-countdown-0-18"
+    },
+    {
+      "file": "p1b-13-menu-over-countdown.png",
+      "screen": "countdown",
+      "at": 1795916206913,
+      "label": "menu-over-countdown"
+    },
+    {
+      "file": "p1b-14-countdown-after-menu.png",
+      "screen": "countdown",
+      "at": 1795916207831,
+      "label": "countdown-after-menu"
+    },
+    {
+      "file": "p1b-15-bar2-countdown-0-03.png",
+      "screen": "countdown",
+      "at": 1795916216510,
+      "label": "bar2-countdown-0-03"
+    },
+    {
+      "file": "p1b-16-bar2-grace.png",
+      "screen": "grace",
+      "at": 1795916220218,
+      "label": "bar2-grace"
+    },
+    {
+      "file": "p1b-17-bar2-closing.png",
+      "screen": "closing",
+      "at": 1795916221089,
+      "label": "bar2-closing"
+    },
+    {
+      "file": "p1b-18-bar2-closed.png",
+      "screen": "closed",
+      "at": 1795916222331,
+      "label": "bar2-closed"
+    },
+    {
+      "file": "p1b-19-after-double-tap.png",
+      "screen": "no-position",
+      "at": 1795916223656,
+      "label": "after-double-tap"
+    },
+    {
+      "file": "p1b-20-after-root-double-tap.png",
+      "screen": "no-position",
+      "at": 1795916225169,
+      "label": "after-root-double-tap"
+    }
+  ],
+  "timeline": [
+    {
+      "t": 1795916090195,
+      "iso": "2026-11-29T01:34:50.195Z",
+      "what": "position-opened",
+      "orderId": 28699810813,
+      "avgPrice": 59157.3,
+      "executedQty": 0.002,
+      "exchangeTime": 1795916090043
+    },
+    {
+      "t": 1795916092495,
+      "iso": "2026-11-29T01:34:52.495Z",
+      "what": "lens-ready",
+      "readyLine": "[closecall] ready connecting create 0"
+    },
+    {
+      "t": 1795916092505,
+      "iso": "2026-11-29T01:34:52.505Z",
+      "what": "offset",
+      "offsetMs": 15
+    },
+    {
+      "t": 1795916092510,
+      "iso": "2026-11-29T01:34:52.510Z",
+      "what": "prefs",
+      "line": 59307.3,
+      "interval": "1m",
+      "staged": "150 USDT above mark 59157.3"
+    },
+    {
+      "t": 1795916093123,
+      "iso": "2026-11-29T01:34:53.123Z",
+      "what": "shot:position",
+      "file": "p1b-01-position.png",
+      "screen": "position"
+    },
+    {
+      "t": 1795916093235,
+      "iso": "2026-11-29T01:34:53.235Z",
+      "what": "webshot:paired",
+      "file": "p1b-phone-paired.png"
+    },
+    {
+      "t": 1795916100998,
+      "iso": "2026-11-29T01:35:00.998Z",
+      "what": "input:long_press",
+      "status": 200,
+      "sentAt": 1795916100996
+    },
+    {
+      "t": 1795916101151,
+      "iso": "2026-11-29T01:35:01.151Z",
+      "what": "input:long_press_release",
+      "status": 200,
+      "sentAt": 1795916101149
+    },
+    {
+      "t": 1795916102170,
+      "iso": "2026-11-29T01:35:02.170Z",
+      "what": "shot:armed-longpress",
+      "file": "p1b-02-armed-longpress.png",
+      "screen": "armed"
+    },
+    {
+      "t": 1795916102171,
+      "iso": "2026-11-29T01:35:02.171Z",
+      "what": "input:context_menu",
+      "status": 200,
+      "sentAt": 1795916102170
+    },
+    {
+      "t": 1795916103083,
+      "iso": "2026-11-29T01:35:03.083Z",
+      "what": "shot:menu-open",
+      "file": "p1b-03-menu-open.png",
+      "screen": "armed"
+    },
+    {
+      "t": 1795916103084,
+      "iso": "2026-11-29T01:35:03.084Z",
+      "what": "input:down",
+      "status": 200,
+      "sentAt": 1795916103083
+    },
+    {
+      "t": 1795916103496,
+      "iso": "2026-11-29T01:35:03.496Z",
+      "what": "shot:menu-down",
+      "file": "p1b-04-menu-down.png",
+      "screen": "armed"
+    },
+    {
+      "t": 1795916103497,
+      "iso": "2026-11-29T01:35:03.497Z",
+      "what": "input:click",
+      "status": 200,
+      "sentAt": 1795916103496
+    },
+    {
+      "t": 1795916104214,
+      "iso": "2026-11-29T01:35:04.214Z",
+      "what": "shot:disarmed-menu",
+      "file": "p1b-05-disarmed-menu.png",
+      "screen": "disarmed"
+    },
+    {
+      "t": 1795916104215,
+      "iso": "2026-11-29T01:35:04.215Z",
+      "what": "input:context_menu",
+      "status": 200,
+      "sentAt": 1795916104214
+    },
+    {
+      "t": 1795916105126,
+      "iso": "2026-11-29T01:35:05.126Z",
+      "what": "shot:menu-open-2",
+      "file": "p1b-06-menu-open-2.png",
+      "screen": "disarmed"
+    },
+    {
+      "t": 1795916105127,
+      "iso": "2026-11-29T01:35:05.127Z",
+      "what": "input:click",
+      "status": 200,
+      "sentAt": 1795916105126
+    },
+    {
+      "t": 1795916105994,
+      "iso": "2026-11-29T01:35:05.994Z",
+      "what": "shot:armed-menu",
+      "file": "p1b-07-armed-menu.png",
+      "screen": "armed"
+    },
+    {
+      "t": 1795916106106,
+      "iso": "2026-11-29T01:35:06.106Z",
+      "what": "webshot:armed",
+      "file": "p1b-phone-armed.png"
+    },
+    {
+      "t": 1795916106106,
+      "iso": "2026-11-29T01:35:06.106Z",
+      "what": "armed-at-second",
+      "sec": "6.12"
+    },
+    {
+      "t": 1795916144008,
+      "iso": "2026-11-29T01:35:44.008Z",
+      "what": "shot:countdown-0-15",
+      "file": "p1b-08-countdown-0-15.png",
+      "screen": "countdown"
+    },
+    {
+      "t": 1795916152515,
+      "iso": "2026-11-29T01:35:52.515Z",
+      "what": "shot:countdown-0-07",
+      "file": "p1b-09-countdown-0-07.png",
+      "screen": "countdown"
+    },
+    {
+      "t": 1795916152516,
+      "iso": "2026-11-29T01:35:52.516Z",
+      "what": "input:click",
+      "status": 200,
+      "sentAt": 1795916152515
+    },
+    {
+      "t": 1795916153029,
+      "iso": "2026-11-29T01:35:53.029Z",
+      "what": "shot:countdown-skipped",
+      "file": "p1b-10-countdown-skipped.png",
+      "screen": "countdown-skipped"
+    },
+    {
+      "t": 1795916153030,
+      "iso": "2026-11-29T01:35:53.030Z",
+      "what": "input:click",
+      "status": 200,
+      "sentAt": 1795916153029
+    },
+    {
+      "t": 1795916153381,
+      "iso": "2026-11-29T01:35:53.381Z",
+      "what": "input:click",
+      "status": 200,
+      "sentAt": 1795916153380
+    },
+    {
+      "t": 1795916153733,
+      "iso": "2026-11-29T01:35:53.733Z",
+      "what": "input:click",
+      "status": 200,
+      "sentAt": 1795916153732
+    },
+    {
+      "t": 1795916154085,
+      "iso": "2026-11-29T01:35:54.085Z",
+      "what": "input:click",
+      "status": 200,
+      "sentAt": 1795916154084
+    },
+    {
+      "t": 1795916161623,
+      "iso": "2026-11-29T01:36:01.623Z",
+      "what": "shot:vetoed",
+      "file": "p1b-11-vetoed.png",
+      "screen": "vetoed"
+    },
+    {
+      "t": 1795916161624,
+      "iso": "2026-11-29T01:36:01.624Z",
+      "what": "tap-latency",
+      "samples": [
+        {
+          "sentAt": 1795916152515,
+          "lensClickAt": 1795916152517,
+          "inputToLensMs": 2,
+          "result": {
+            "via": "ws",
+            "rttMs": 10,
+            "ok": true,
+            "reason": null,
+            "tapAt": 1795916152517,
+            "serverAt": 1795916152533
+          },
+          "lensToBackendRttMs": 10,
+          "tapToBackendAcceptMs": 3
+        },
+        {
+          "sentAt": 1795916153029,
+          "lensClickAt": 1795916153030,
+          "inputToLensMs": 1,
+          "result": {
+            "via": "ws",
+            "rttMs": 1,
+            "ok": false,
+            "reason": "already-vetoed",
+            "tapAt": 1795916153030,
+            "serverAt": 1795916152533
+          },
+          "lensToBackendRttMs": 1,
+          "tapToBackendAcceptMs": null
+        },
+        {
+          "sentAt": 1795916153380,
+          "lensClickAt": 1795916153381,
+          "inputToLensMs": 1,
+          "result": {
+            "via": "ws",
+            "rttMs": 7,
+            "ok": false,
+            "reason": "already-vetoed",
+            "tapAt": 1795916153381,
+            "serverAt": 1795916152533
+          },
+          "lensToBackendRttMs": 7,
+          "tapToBackendAcceptMs": null
+        },
+        {
+          "sentAt": 1795916153732,
+          "lensClickAt": 1795916153733,
+          "inputToLensMs": 1,
+          "result": {
+            "via": "ws",
+            "rttMs": 1,
+            "ok": false,
+            "reason": "already-vetoed",
+            "tapAt": 1795916153733,
+            "serverAt": 1795916152533
+          },
+          "lensToBackendRttMs": 1,
+          "tapToBackendAcceptMs": null
+        },
+        {
+          "sentAt": 1795916154084,
+          "lensClickAt": 1795916154086,
+          "inputToLensMs": 2,
+          "result": {
+            "via": "ws",
+            "rttMs": 2,
+            "ok": false,
+            "reason": "already-vetoed",
+            "tapAt": 1795916154086,
+            "serverAt": 1795916152533
+          },
+          "lensToBackendRttMs": 2,
+          "tapToBackendAcceptMs": null
+        }
+      ]
+    },
+    {
+      "t": 1795916161626,
+      "iso": "2026-11-29T01:36:01.626Z",
+      "what": "veto-log",
+      "vetoLog": [
+        {
+          "at": 1795916152533,
+          "kind": "veto",
+          "text": "Veto accepted | glasses",
+          "data": {
+            "barOpenTime": 1795916100000,
+            "at": 1795916152533,
+            "msBeforeCutoff": 8467,
+            "source": "glasses"
+          }
+        },
+        {
+          "at": 1795916161002,
+          "kind": "vetoed",
+          "text": "Vetoed | stop still on exchange",
+          "data": {
+            "close": 59157.3,
+            "line": 59307.3,
+            "breach": true,
+            "barOpenTime": 1795916100000,
+            "vetoSource": "glasses",
+            "vetoAt": 1795916152533,
+            "source": "ws"
+          }
+        }
+      ]
+    },
+    {
+      "t": 1795916201003,
+      "iso": "2026-11-29T01:36:41.003Z",
+      "what": "shot:bar2-countdown-0-18",
+      "file": "p1b-12-bar2-countdown-0-18.png",
+      "screen": "countdown"
+    },
+    {
+      "t": 1795916206000,
+      "iso": "2026-11-29T01:36:46.000Z",
+      "what": "input:context_menu",
+      "status": 200,
+      "sentAt": 1795916205998
+    },
+    {
+      "t": 1795916206913,
+      "iso": "2026-11-29T01:36:46.913Z",
+      "what": "shot:menu-over-countdown",
+      "file": "p1b-13-menu-over-countdown.png",
+      "screen": "countdown"
+    },
+    {
+      "t": 1795916206914,
+      "iso": "2026-11-29T01:36:46.914Z",
+      "what": "input:context_menu",
+      "status": 200,
+      "sentAt": 1795916206913
+    },
+    {
+      "t": 1795916207831,
+      "iso": "2026-11-29T01:36:47.831Z",
+      "what": "shot:countdown-after-menu",
+      "file": "p1b-14-countdown-after-menu.png",
+      "screen": "countdown"
+    },
+    {
+      "t": 1795916207832,
+      "iso": "2026-11-29T01:36:47.832Z",
+      "what": "menu-mid-countdown",
+      "wsDropped": false,
+      "screenAfter": "countdown"
+    },
+    {
+      "t": 1795916216510,
+      "iso": "2026-11-29T01:36:56.510Z",
+      "what": "shot:bar2-countdown-0-03",
+      "file": "p1b-15-bar2-countdown-0-03.png",
+      "screen": "countdown"
+    },
+    {
+      "t": 1795916220218,
+      "iso": "2026-11-29T01:37:00.218Z",
+      "what": "shot:bar2-grace",
+      "file": "p1b-16-bar2-grace.png",
+      "screen": "grace"
+    },
+    {
+      "t": 1795916221089,
+      "iso": "2026-11-29T01:37:01.089Z",
+      "what": "shot:bar2-closing",
+      "file": "p1b-17-bar2-closing.png",
+      "screen": "closing"
+    },
+    {
+      "t": 1795916222331,
+      "iso": "2026-11-29T01:37:02.331Z",
+      "what": "shot:bar2-closed",
+      "file": "p1b-18-bar2-closed.png",
+      "screen": "closed"
+    },
+    {
+      "t": 1795916222331,
+      "iso": "2026-11-29T01:37:02.331Z",
+      "what": "bar2-done",
+      "seen": [
+        "grace",
+        "closing"
+      ],
+      "outcome": "closed"
+    },
+    {
+      "t": 1795916222443,
+      "iso": "2026-11-29T01:37:02.443Z",
+      "what": "webshot:after-close",
+      "file": "p1b-phone-after-close.png"
+    },
+    {
+      "t": 1795916222444,
+      "iso": "2026-11-29T01:37:02.444Z",
+      "what": "input:double_click",
+      "status": 200,
+      "sentAt": 1795916222444
+    },
+    {
+      "t": 1795916223656,
+      "iso": "2026-11-29T01:37:03.656Z",
+      "what": "shot:after-double-tap",
+      "file": "p1b-19-after-double-tap.png",
+      "screen": "no-position"
+    },
+    {
+      "t": 1795916223657,
+      "iso": "2026-11-29T01:37:03.657Z",
+      "what": "input:double_click",
+      "status": 200,
+      "sentAt": 1795916223656
+    },
+    {
+      "t": 1795916225169,
+      "iso": "2026-11-29T01:37:05.169Z",
+      "what": "shot:exit-dialog",
+      "file": "p1b-20-after-root-double-tap.png",
+      "screen": "no-position"
+    }
+  ],
+  "serverLog": [
+    {
+      "at": 1795916092334,
+      "kind": "paired",
+      "text": "Lens paired",
+      "data": {}
+    },
+    {
+      "at": 1795916092517,
+      "kind": "paired",
+      "text": "Lens paired",
+      "data": {}
+    },
+    {
+      "at": 1795916101599,
+      "kind": "armed",
+      "text": "Armed | 1m DEMO < 59,307.3",
+      "data": {
+        "via": "long-press",
+        "ruleId": "a3443c7f8d",
+        "stopPrice": 58417.6,
+        "stopEndpoint": "algoOrder",
+        "stopId": 1000000307031936,
+        "attempts": [
+          {
+            "endpoint": "POST /fapi/v1/order",
+            "ok": false,
+            "code": -4120,
+            "msg": "Order type not supported for this endpoint. Please use the Algo Order API endpoints instead."
+          },
+          {
+            "endpoint": "POST /fapi/v1/algoOrder",
+            "ok": true,
+            "id": 1000000307031936
+          }
+        ]
+      }
+    },
+    {
+      "at": 1795916103657,
+      "kind": "disarmed",
+      "text": "Disarmed | no stop on exchange",
+      "data": {
+        "via": "menu",
+        "alreadyGone": false
+      }
+    },
+    {
+      "at": 1795916105525,
+      "kind": "armed",
+      "text": "Armed | 1m DEMO < 59,307.3",
+      "data": {
+        "via": "menu",
+        "ruleId": "fa595090a2",
+        "stopPrice": 58417.6,
+        "stopEndpoint": "algoOrder",
+        "stopId": 1000000307032010,
+        "attempts": [
+          {
+            "endpoint": "POST /fapi/v1/order",
+            "ok": false,
+            "code": -4120,
+            "msg": "Order type not supported for this endpoint. Please use the Algo Order API endpoints instead."
+          },
+          {
+            "endpoint": "POST /fapi/v1/algoOrder",
+            "ok": true,
+            "id": 1000000307032010
+          }
+        ]
+      }
+    },
+    {
+      "at": 1795916152533,
+      "kind": "veto",
+      "text": "Veto accepted | glasses",
+      "data": {
+        "barOpenTime": 1795916100000,
+        "at": 1795916152533,
+        "msBeforeCutoff": 8467,
+        "source": "glasses"
+      }
+    },
+    {
+      "at": 1795916161002,
+      "kind": "vetoed",
+      "text": "Vetoed | stop still on exchange",
+      "data": {
+        "close": 59157.3,
+        "line": 59307.3,
+        "breach": true,
+        "barOpenTime": 1795916100000,
+        "vetoSource": "glasses",
+        "vetoAt": 1795916152533,
+        "source": "ws"
+      }
+    },
+    {
+      "at": 1795916221003,
+      "kind": "closing",
+      "text": "Closing | 1m DEMO closed 59,157.3",
+      "data": {
+        "close": 59157.3,
+        "line": 59307.3,
+        "clientOrderId": "cc-fa595090a2-1795916160000",
+        "source": "ws",
+        "resumed": false
+      }
+    },
+    {
+      "at": 1795916221190,
+      "kind": "close:order-send",
+      "text": "order-send",
+      "data": {
+        "clientOrderId": "cc-fa595090a2-1795916160000",
+        "qty": "0.0020",
+        "attempt": 0
+      }
+    },
+    {
+      "at": 1795916221744,
+      "kind": "close:stop-cancelled",
+      "text": "stop-cancelled",
+      "data": {
+        "cancelled": false,
+        "alreadyGone": true,
+        "endpoint": "algoOrder"
+      }
+    },
+    {
+      "at": 1795916221745,
+      "kind": "closed",
+      "text": "Closed 0.002 BTC | fill 59,145.5",
+      "data": {
+        "kind": "closed",
+        "qty": 0.002,
+        "avgPrice": 59145.5,
+        "orderId": 28699812544,
+        "clientOrderId": "cc-fa595090a2-1795916160000",
+        "exchangeTime": 1795916221263,
+        "stopCancelled": true,
+        "close": 59157.3,
+        "line": 59307.3,
+        "boundary": 1795916220000,
+        "graceEnd": 1795916221000,
+        "kxSeenAt": 1795916220809,
+        "decisionSource": "ws",
+        "sendAt": 1795916221003,
+        "doneAt": 1795916221744,
+        "graceEndToOrderAcceptedMs": 263,
+        "boundaryToOrderAcceptedMs": 1263
+      }
+    },
+    {
+      "at": 1795916225092,
+      "kind": "audit",
+      "text": "audit | settled close agrees",
+      "data": {
+        "barOpenTime": 1795916100000,
+        "ruleId": "fa595090a2",
+        "side": "LONG",
+        "line": 59307.3,
+        "kxClose": 59157.3,
+        "settledClose": 59157.3,
+        "equal": true,
+        "sameDecision": true,
+        "action": "vetoed"
+      }
+    }
+  ],
+  "lensConsole": [
+    {
+      "id": 1,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] Bridge initialized"
+    },
+    {
+      "id": 2,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 3,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] ready connecting create 0"
+    },
+    {
+      "id": 4,
+      "t": null,
+      "level": "debug",
+      "text": "[ShadowTimers] setInterval id=1 delay=250ms queued (queue=1)"
+    },
+    {
+      "id": 5,
+      "t": null,
+      "level": "error",
+      "text": "[fetch] 0  https://example.com/"
+    },
+    {
+      "id": 6,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] whitelist-probe reached opaque"
+    },
+    {
+      "id": 7,
+      "t": null,
+      "level": "debug",
+      "text": "[vite] connected."
+    },
+    {
+      "id": 8,
+      "t": null,
+      "level": "debug",
+      "text": "[ShadowTimers] setInterval id=2 delay=30000ms queued (queue=2)"
+    },
+    {
+      "id": 9,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] url-pair ok"
+    },
+    {
+      "id": 10,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] ws closed"
+    },
+    {
+      "id": 11,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] ws open"
+    },
+    {
+      "id": 12,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 13,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 14,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 15,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen position [\"BTCUSDT LONG 0.002\",\"entry 59,157.3 | mark 59,157.3 | uPnL 0.00\",\"hold to arm | line 59,164.7 (1H)\"]"
+    },
+    {
+      "id": 16,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 17,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] long-press"
+    },
+    {
+      "id": 18,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventType\":9},\"sysEvent\":{\"eventType\":9}}"
+    },
+    {
+      "id": 19,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventType\":10},\"sysEvent\":{\"eventType\":10}}"
+    },
+    {
+      "id": 20,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] event armed Armed | 1m DEMO < 59,307.3"
+    },
+    {
+      "id": 21,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] arm-result true "
+    },
+    {
+      "id": 22,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 23,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 24,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 25,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen armed [\"Armed | 1m DEMO < 59,307.3\",\"disaster stop 58,417.6 on Binance\",\"testnet | reduce-only | not advice\"]"
+    },
+    {
+      "id": 26,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] foreground-enter"
+    },
+    {
+      "id": 27,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventType\":4},\"sysEvent\":{\"eventType\":4}}"
+    },
+    {
+      "id": 28,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] menu 2"
+    },
+    {
+      "id": 29,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"itemID\":2},\"menuItemClickEvent\":{\"itemID\":2}}"
+    },
+    {
+      "id": 30,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] event disarmed Disarmed | no stop on exchange"
+    },
+    {
+      "id": 31,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] disarm-result true "
+    },
+    {
+      "id": 32,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 33,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 34,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 35,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen disarmed [\"Disarmed | no stop on exchange\",\"protection removed\",\"double-tap = back\"]"
+    },
+    {
+      "id": 36,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] foreground-exit"
+    },
+    {
+      "id": 37,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventType\":5},\"sysEvent\":{\"eventType\":5}}"
+    },
+    {
+      "id": 38,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] foreground-enter"
+    },
+    {
+      "id": 39,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventType\":4},\"sysEvent\":{\"eventType\":4}}"
+    },
+    {
+      "id": 40,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] menu 1"
+    },
+    {
+      "id": 41,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"itemID\":1},\"menuItemClickEvent\":{\"itemID\":1}}"
+    },
+    {
+      "id": 42,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] foreground-exit"
+    },
+    {
+      "id": 43,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventType\":5},\"sysEvent\":{\"eventType\":5}}"
+    },
+    {
+      "id": 44,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] event armed Armed | 1m DEMO < 59,307.3"
+    },
+    {
+      "id": 45,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] arm-result true "
+    },
+    {
+      "id": 46,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 47,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 48,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 49,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen armed [\"Armed | 1m DEMO < 59,307.3\",\"disaster stop 58,417.6 on Binance\",\"testnet | reduce-only | not advice\"]"
+    },
+    {
+      "id": 50,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 51,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 52,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 53,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:20\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━━━━━━━━  tap = skip\"]"
+    },
+    {
+      "id": 54,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 55,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 56,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:19\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━━━━━━━─  tap = skip\"]"
+    },
+    {
+      "id": 57,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 58,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 59,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:18\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━━━━━━──  tap = skip\"]"
+    },
+    {
+      "id": 60,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 61,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 62,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:17\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━━━━━───  tap = skip\"]"
+    },
+    {
+      "id": 63,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 64,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 65,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:16\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━━━━────  tap = skip\"]"
+    },
+    {
+      "id": 66,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 67,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 68,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:15\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━━━─────  tap = skip\"]"
+    },
+    {
+      "id": 69,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 70,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 71,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:14\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━━──────  tap = skip\"]"
+    },
+    {
+      "id": 72,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 73,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 74,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:13\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━───────  tap = skip\"]"
+    },
+    {
+      "id": 75,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 76,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 77,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:12\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━────────  tap = skip\"]"
+    },
+    {
+      "id": 78,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 79,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 80,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 81,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:11\",\"59,145.5 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━─────────  tap = skip\"]"
+    },
+    {
+      "id": 82,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 83,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 84,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:10\",\"59,145.5 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━──────────  tap = skip\"]"
+    },
+    {
+      "id": 85,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 86,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 87,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 88,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:09\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━───────────  tap = skip\"]"
+    },
+    {
+      "id": 89,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 90,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 91,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:08\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━────────────  tap = skip\"]"
+    },
+    {
+      "id": 92,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] click 1795916152517 countdown"
+    },
+    {
+      "id": 93,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventSource\":1},\"sysEvent\":{\"eventSource\":1}}"
+    },
+    {
+      "id": 94,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] event veto Veto accepted | glasses"
+    },
+    {
+      "id": 95,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] veto-result {\"via\":\"ws\",\"rttMs\":10,\"ok\":true,\"reason\":null,\"tapAt\":1795916152517,\"serverAt\":1795916152533}"
+    },
+    {
+      "id": 96,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 97,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 98,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:08\",\"59,157.3 BELOW 59,307.3 | skipped\",\"━━━━━━━━────────────  skipped\"]"
+    },
+    {
+      "id": 99,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] click 1795916153030 countdown-skipped"
+    },
+    {
+      "id": 100,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventSource\":1},\"sysEvent\":{\"eventSource\":1}}"
+    },
+    {
+      "id": 101,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] veto-result {\"via\":\"ws\",\"rttMs\":1,\"ok\":false,\"reason\":\"already-vetoed\",\"tapAt\":1795916153030,\"serverAt\":1795916152533}"
+    },
+    {
+      "id": 102,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 103,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 104,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:07\",\"59,157.3 BELOW 59,307.3 | skipped\",\"━━━━━━━─────────────  skipped\"]"
+    },
+    {
+      "id": 105,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] click 1795916153381 countdown-skipped"
+    },
+    {
+      "id": 106,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventSource\":1},\"sysEvent\":{\"eventSource\":1}}"
+    },
+    {
+      "id": 107,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] veto-result {\"via\":\"ws\",\"rttMs\":7,\"ok\":false,\"reason\":\"already-vetoed\",\"tapAt\":1795916153381,\"serverAt\":1795916152533}"
+    },
+    {
+      "id": 108,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] click 1795916153733 countdown-skipped"
+    },
+    {
+      "id": 109,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventSource\":1},\"sysEvent\":{\"eventSource\":1}}"
+    },
+    {
+      "id": 110,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] veto-result {\"via\":\"ws\",\"rttMs\":1,\"ok\":false,\"reason\":\"already-vetoed\",\"tapAt\":1795916153733,\"serverAt\":1795916152533}"
+    },
+    {
+      "id": 111,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] click 1795916154086 countdown-skipped"
+    },
+    {
+      "id": 112,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventSource\":1},\"sysEvent\":{\"eventSource\":1}}"
+    },
+    {
+      "id": 113,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] veto-result {\"via\":\"ws\",\"rttMs\":2,\"ok\":false,\"reason\":\"already-vetoed\",\"tapAt\":1795916154086,\"serverAt\":1795916152533}"
+    },
+    {
+      "id": 114,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 115,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 116,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:06\",\"59,157.3 BELOW 59,307.3 | skipped\",\"━━━━━━──────────────  skipped\"]"
+    },
+    {
+      "id": 117,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 118,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 119,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:05\",\"59,157.3 BELOW 59,307.3 | skipped\",\"━━━━━───────────────  skipped\"]"
+    },
+    {
+      "id": 120,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 121,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 122,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:04\",\"59,157.3 BELOW 59,307.3 | skipped\",\"━━━━────────────────  skipped\"]"
+    },
+    {
+      "id": 123,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 124,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 125,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 126,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:03\",\"59,145.5 BELOW 59,307.3 | skipped\",\"━━━─────────────────  skipped\"]"
+    },
+    {
+      "id": 127,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 128,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 129,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 130,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:02\",\"59,157.3 BELOW 59,307.3 | skipped\",\"━━──────────────────  skipped\"]"
+    },
+    {
+      "id": 131,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 132,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 133,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:01\",\"59,157.3 BELOW 59,307.3 | skipped\",\"━───────────────────  skipped\"]"
+    },
+    {
+      "id": 134,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 135,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 136,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:00\",\"59,157.3 BELOW 59,307.3 | skipped\",\"────────────────────  skipped\"]"
+    },
+    {
+      "id": 137,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] event vetoed Vetoed | stop still on exchange"
+    },
+    {
+      "id": 138,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 139,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 140,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 141,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen vetoed [\"Vetoed | stop still on exchange\",\"still armed for next 1m DEMO close\",\"double-tap = back\"]"
+    },
+    {
+      "id": 142,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 143,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 144,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 145,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:20\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━━━━━━━━  tap = skip\"]"
+    },
+    {
+      "id": 146,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 147,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 148,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:19\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━━━━━━━─  tap = skip\"]"
+    },
+    {
+      "id": 149,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 150,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 151,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:18\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━━━━━━──  tap = skip\"]"
+    },
+    {
+      "id": 152,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 153,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 154,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:17\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━━━━━───  tap = skip\"]"
+    },
+    {
+      "id": 155,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 156,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 157,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:16\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━━━━────  tap = skip\"]"
+    },
+    {
+      "id": 158,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 159,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 160,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:15\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━━━─────  tap = skip\"]"
+    },
+    {
+      "id": 161,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] foreground-enter"
+    },
+    {
+      "id": 162,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventType\":4},\"sysEvent\":{\"eventType\":4}}"
+    },
+    {
+      "id": 163,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 164,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 165,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:14\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━━──────  tap = skip\"]"
+    },
+    {
+      "id": 166,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 167,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 168,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:13\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━━───────  tap = skip\"]"
+    },
+    {
+      "id": 169,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] foreground-exit"
+    },
+    {
+      "id": 170,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventType\":5},\"sysEvent\":{\"eventType\":5}}"
+    },
+    {
+      "id": 171,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 172,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 173,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:12\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━━────────  tap = skip\"]"
+    },
+    {
+      "id": 174,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 175,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 176,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:11\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━━─────────  tap = skip\"]"
+    },
+    {
+      "id": 177,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 178,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 179,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:10\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━━──────────  tap = skip\"]"
+    },
+    {
+      "id": 180,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 181,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 182,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 183,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:09\",\"59,157 BELOW 59,307.3 | exits at close\",\"━━━━━━━━━───────────  tap = skip\"]"
+    },
+    {
+      "id": 184,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 185,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 186,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:08\",\"59,157 BELOW 59,307.3 | exits at close\",\"━━━━━━━━────────────  tap = skip\"]"
+    },
+    {
+      "id": 187,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 188,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 189,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 190,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:07\",\"59,156.9 BELOW 59,307.3 | exits at close\",\"━━━━━━━─────────────  tap = skip\"]"
+    },
+    {
+      "id": 191,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 192,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 193,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:06\",\"59,156.9 BELOW 59,307.3 | exits at close\",\"━━━━━━──────────────  tap = skip\"]"
+    },
+    {
+      "id": 194,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 195,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 196,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 197,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:05\",\"59,157 BELOW 59,307.3 | exits at close\",\"━━━━━───────────────  tap = skip\"]"
+    },
+    {
+      "id": 198,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 199,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 200,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:04\",\"59,157 BELOW 59,307.3 | exits at close\",\"━━━━────────────────  tap = skip\"]"
+    },
+    {
+      "id": 201,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 202,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 203,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 204,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:03\",\"59,145.5 BELOW 59,307.3 | exits at close\",\"━━━─────────────────  tap = skip\"]"
+    },
+    {
+      "id": 205,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 206,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 207,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 208,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:02\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━━──────────────────  tap = skip\"]"
+    },
+    {
+      "id": 209,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 210,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 211,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:01\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"━───────────────────  tap = skip\"]"
+    },
+    {
+      "id": 212,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 213,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 214,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen grace [\"1m DEMO closes 0:00\",\"59,157.3 BELOW 59,307.3 | exits at close\",\"────────────────────  tap = skip\"]"
+    },
+    {
+      "id": 215,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 216,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 217,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 218,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen closing [\"Closing | 1m DEMO closed 59,157.3\",\"below 59,307.3 | sending reduce-only\",\"testnet\"]"
+    },
+    {
+      "id": 219,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] event closed Closed 0.002 BTC | fill 59,145.5"
+    },
+    {
+      "id": 220,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 221,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 222,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 223,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen closed [\"Closed 0.002 BTC | fill 59,145.5\",\"1m DEMO closed 59,157.3 < 59,307.3\",\"disaster stop cancelled\"]"
+    },
+    {
+      "id": 224,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] double-click closed"
+    },
+    {
+      "id": 225,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 226,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 227,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 228,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] screen no-position [\"No position | nothing to arm\",\"open one on Binance testnet\",\"double-tap = exit\"]"
+    },
+    {
+      "id": 229,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventType\":3,\"eventSource\":1},\"sysEvent\":{\"eventType\":3,\"eventSource\":1}}"
+    },
+    {
+      "id": 230,
+      "t": null,
+      "level": "log",
+      "text": "[closecall] double-click no-position"
+    },
+    {
+      "id": 231,
+      "t": null,
+      "level": "log",
+      "text": "[Simulator] Flutter Bridge intercepted: evenAppMessage"
+    },
+    {
+      "id": 232,
+      "t": null,
+      "level": "log",
+      "text": "[EvenAppBridge] EvenHub event: {\"jsonData\":{\"eventType\":3,\"eventSource\":1},\"sysEvent\":{\"eventType\":3,\"eventSource\":1}}"
+    }
+  ]
+}

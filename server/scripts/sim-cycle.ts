@@ -42,7 +42,8 @@ const mark = (what: string, extra: Record<string, unknown> = {}) => {
 
 const procs: ChildProcess[] = [];
 function launch(cmd: string, args: string[], cwd: string, env: Record<string, string> = {}, onLine?: (l: string) => void) {
-  const p = spawn(cmd, args, { cwd, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+  // Own process group: npx / the simulator wrapper spawn the real binaries as children, so cleanup kills the group.
+  const p = spawn(cmd, args, { cwd, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'], detached: true });
   procs.push(p);
   const feed = (b: Buffer) => String(b).split('\n').filter(Boolean).forEach((l) => onLine?.(l));
   p.stdout!.on('data', feed);
@@ -52,7 +53,7 @@ function launch(cmd: string, args: string[], cwd: string, env: Record<string, st
 function cleanup() {
   for (const p of procs) {
     try {
-      p.kill('SIGTERM');
+      if (p.pid) process.kill(-p.pid, 'SIGTERM');
     } catch {
       /* gone */
     }
@@ -160,6 +161,12 @@ async function main() {
   if (!creds) throw new Error('no testnet key in ~/.config/binance/testnet.env');
   const bx = new BinanceClient({ creds });
   await bx.syncTime();
+
+  // 0. A stale simulator / server from an earlier run would answer on these ports and silently hijack the run.
+  for (const url of [`${SIM}/api/ping`, `${API}/api/state`, 'http://localhost:5173/']) {
+    const busy = await fetch(url, { signal: AbortSignal.timeout(800) }).then(() => true, () => false);
+    if (busy) throw new Error(`port already in use (${url}) — stop the earlier run first`);
+  }
 
   // 1. Position first, so the server's first poll already shows it.
   const before = await bx.position(SYMBOL);
