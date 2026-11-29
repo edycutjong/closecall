@@ -1,0 +1,70 @@
+{
+  "test": "kx-timing",
+  "symbol": "BTCUSDT",
+  "interval": "1m",
+  "bars": 3,
+  "limitMs": 2000,
+  "ranAtUtc": "2026-11-28T23:53:43.070Z",
+  "clocks": {
+    "testnet": {
+      "offsetMs": 21,
+      "rttMs": 142
+    },
+    "mainnet": {
+      "offsetMs": 12.5,
+      "rttMs": 113
+    }
+  },
+  "results": [
+    {
+      "name": "testnet",
+      "url": "wss://stream.binancefuture.com/ws/btcusdt@kline_1m",
+      "msgs": 194,
+      "closes": [
+        {
+          "barOpenUtc": "2026-11-28T23:49:00.000Z",
+          "close": 59345.1,
+          "boundaryMs": 1795909800000,
+          "eventTimeMs": 1795909800028,
+          "recvMs": 1795909800079,
+          "latenessMs": 79,
+          "exchangeLagMs": 28,
+          "latenessCorrectedMs": 100
+        },
+        {
+          "barOpenUtc": "2026-11-28T23:50:00.000Z",
+          "close": 59345.1,
+          "boundaryMs": 1795909860000,
+          "eventTimeMs": 1795909860502,
+          "recvMs": 1795909860553,
+          "latenessMs": 553,
+          "exchangeLagMs": 502,
+          "latenessCorrectedMs": 574
+        },
+        {
+          "barOpenUtc": "2026-11-28T23:51:00.000Z",
+          "close": 59345.1,
+          "boundaryMs": 1795909920000,
+          "eventTimeMs": 1795909921316,
+          "recvMs": 1795909921366,
+          "latenessMs": 1366,
+          "exchangeLagMs": 1316,
+          "latenessCorrectedMs": 1387
+        }
+      ],
+      "timedOut": false,
+      "maxLatenessCorrectedMs": 1387,
+      "pass": true
+    },
+    {
+      "name": "mainnet",
+      "url": "wss://fstream.binance.com/ws/btcusdt@kline_1m",
+      "msgs": 0,
+      "closes": [],
+      "timedOut": true,
+      "maxLatenessCorrectedMs": null,
+      "pass": false
+    }
+  ],
+  "pass": true
+}

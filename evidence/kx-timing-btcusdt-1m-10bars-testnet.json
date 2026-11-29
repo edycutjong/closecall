@@ -1,0 +1,127 @@
+{
+  "test": "kx-timing",
+  "symbol": "BTCUSDT",
+  "interval": "1m",
+  "bars": 10,
+  "limitMs": 2000,
+  "ranAtUtc": "2026-11-29T00:04:00.479Z",
+  "clocks": {
+    "testnet": {
+      "offsetMs": 28.5,
+      "rttMs": 149
+    }
+  },
+  "results": [
+    {
+      "name": "testnet",
+      "url": "wss://stream.binancefuture.com/ws/btcusdt@kline_1m",
+      "msgs": 715,
+      "closes": [
+        {
+          "barOpenUtc": "2026-11-28T23:54:00.000Z",
+          "close": 59345.1,
+          "boundaryMs": 1795910100000,
+          "eventTimeMs": 1795910100611,
+          "recvMs": 1795910100664,
+          "latenessMs": 664,
+          "exchangeLagMs": 611,
+          "latenessCorrectedMs": 693
+        },
+        {
+          "barOpenUtc": "2026-11-28T23:55:00.000Z",
+          "close": 59345.1,
+          "boundaryMs": 1795910160000,
+          "eventTimeMs": 1795910162005,
+          "recvMs": 1795910162051,
+          "latenessMs": 2051,
+          "exchangeLagMs": 2005,
+          "latenessCorrectedMs": 2080
+        },
+        {
+          "barOpenUtc": "2026-11-28T23:56:00.000Z",
+          "close": 59345.1,
+          "boundaryMs": 1795910220000,
+          "eventTimeMs": 1795910220203,
+          "recvMs": 1795910220253,
+          "latenessMs": 253,
+          "exchangeLagMs": 203,
+          "latenessCorrectedMs": 282
+        },
+        {
+          "barOpenUtc": "2026-11-28T23:57:00.000Z",
+          "close": 59345.1,
+          "boundaryMs": 1795910280000,
+          "eventTimeMs": 1795910280920,
+          "recvMs": 1795910280971,
+          "latenessMs": 971,
+          "exchangeLagMs": 920,
+          "latenessCorrectedMs": 1000
+        },
+        {
+          "barOpenUtc": "2026-11-28T23:58:00.000Z",
+          "close": 59345.1,
+          "boundaryMs": 1795910340000,
+          "eventTimeMs": 1795910340127,
+          "recvMs": 1795910340178,
+          "latenessMs": 178,
+          "exchangeLagMs": 127,
+          "latenessCorrectedMs": 207
+        },
+        {
+          "barOpenUtc": "2026-11-28T23:59:00.000Z",
+          "close": 59345.1,
+          "boundaryMs": 1795910400000,
+          "eventTimeMs": 1795910400328,
+          "recvMs": 1795910400379,
+          "latenessMs": 379,
+          "exchangeLagMs": 328,
+          "latenessCorrectedMs": 408
+        },
+        {
+          "barOpenUtc": "2026-11-29T00:00:00.000Z",
+          "close": 59328.9,
+          "boundaryMs": 1795910460000,
+          "eventTimeMs": 1795910460068,
+          "recvMs": 1795910460125,
+          "latenessMs": 125,
+          "exchangeLagMs": 68,
+          "latenessCorrectedMs": 154
+        },
+        {
+          "barOpenUtc": "2026-11-29T00:01:00.000Z",
+          "close": 59328.9,
+          "boundaryMs": 1795910520000,
+          "eventTimeMs": 1795910520358,
+          "recvMs": 1795910520408,
+          "latenessMs": 408,
+          "exchangeLagMs": 358,
+          "latenessCorrectedMs": 437
+        },
+        {
+          "barOpenUtc": "2026-11-29T00:02:00.000Z",
+          "close": 59328.9,
+          "boundaryMs": 1795910580000,
+          "eventTimeMs": 1795910580161,
+          "recvMs": 1795910580215,
+          "latenessMs": 215,
+          "exchangeLagMs": 161,
+          "latenessCorrectedMs": 244
+        },
+        {
+          "barOpenUtc": "2026-11-29T00:03:00.000Z",
+          "close": 59349.9,
+          "boundaryMs": 1795910640000,
+          "eventTimeMs": 1795910640428,
+          "recvMs": 1795910640478,
+          "latenessMs": 478,
+          "exchangeLagMs": 428,
+          "latenessCorrectedMs": 507
+        }
+      ],
+      "timedOut": false,
+      "maxLatenessCorrectedMs": 2080,
+      "pass": false
+    }
+  ],
+  "pass": false
+}
