@@ -1,0 +1,15 @@
+{
+  "endpoint": "DELETE /fapi/v1/algoOrder",
+  "host": "https://testnet.binancefuture.com",
+  "request": {
+    "clientAlgoId": "cc-59c2f97a8e-ds"
+  },
+  "error": {
+    "code": -2011,
+    "msg": "Unknown order sent.",
+    "kind": "exchange",
+    "httpStatus": 400,
+    "exchangeDate": "Sun, 29 Nov 2026 03:01:01 GMT"
+  },
+  "confirmedAbsent": true
+}

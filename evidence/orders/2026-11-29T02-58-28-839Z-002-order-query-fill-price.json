@@ -1,0 +1,35 @@
+{
+  "endpoint": "GET /fapi/v1/order",
+  "host": "https://testnet.binancefuture.com",
+  "request": {
+    "symbol": "BTCUSDT",
+    "origClientOrderId": "cc-lc-open-mx19243y"
+  },
+  "response": {
+    "orderId": 28699885295,
+    "symbol": "BTCUSDT",
+    "status": "FILLED",
+    "clientOrderId": "cc-lc-open-mx19243y",
+    "price": "0.00",
+    "avgPrice": "59307.700000",
+    "origQty": "0.0020",
+    "executedQty": "0.0020",
+    "cumQuote": "118.615400",
+    "timeInForce": "GTC",
+    "type": "MARKET",
+    "reduceOnly": false,
+    "closePosition": false,
+    "side": "BUY",
+    "positionSide": "BOTH",
+    "stopPrice": "0.00",
+    "workingType": "CONTRACT_PRICE",
+    "priceProtect": false,
+    "origType": "MARKET",
+    "priceMatch": "NONE",
+    "selfTradePreventionMode": "EXPIRE_MAKER",
+    "goodTillDate": 0,
+    "time": 1795921108636,
+    "updateTime": 1795921108651
+  },
+  "exchangeDate": "Sun, 29 Nov 2026 02:58:28 GMT"
+}
