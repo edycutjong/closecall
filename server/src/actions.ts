@@ -39,7 +39,7 @@ export interface ArmRequest {
 
 export type ArmResult =
   | { ok: true; rule: ArmedRule; position: Position }
-  | { ok: false; reason: 'hedge-mode' | 'no-position' | 'side-mismatch' | 'invalid' | 'stop-refused' | 'exchange-error'; message: string; code?: number | null; attempts?: DisasterStop['attempts'] };
+  | { ok: false; reason: 'hedge-mode' | 'no-position' | 'side-mismatch' | 'invalid' | 'stop-refused' | 'stop-unknown' | 'exchange-error'; message: string; code?: number | null; attempts?: DisasterStop['attempts']; stopClientId?: string; stopPrice?: number };
 
 /**
  * Atomic arm: one-way mode → live position → disaster stop on the exchange (classic, then algo) → rule.
@@ -61,9 +61,15 @@ export async function armRule(x: ExchangePort, req: ArmRequest): Promise<ArmResu
       stop = await x.placeDisasterStop(req.symbol, closeSide(side), stopPrice, `cc-${req.ruleId}-ds`);
     } catch (e) {
       const code = e instanceof DisasterStopError ? e.code : errInfo(e).code;
+      const attempts = e instanceof DisasterStopError ? e.attempts : undefined;
+      const stopClientId = `cc-${req.ruleId}-ds`;
       // The POST may have reached the exchange (timeout / network): remove any stop with this id before saying NOT armed.
-      if (!(e instanceof DisasterStopError) || e.outcomeUnknown) await x.cancelStopEverywhere?.(req.symbol, `cc-${req.ruleId}-ds`).catch(() => false);
-      return { ok: false, reason: 'stop-refused', message: `NOT armed | stop refused`, code, attempts: e instanceof DisasterStopError ? e.attempts : undefined };
+      if (!(e instanceof DisasterStopError) || e.outcomeUnknown) {
+        const cleaned = x.cancelStopEverywhere ? await x.cancelStopEverywhere(req.symbol, stopClientId).catch(() => false) : false;
+        // Cleanup not confirmed: never claim "no stop". The caller hands the id to the orphan janitor.
+        if (!cleaned) return { ok: false, reason: 'stop-unknown', message: 'NOT armed | stop may be on Binance', code, attempts, stopClientId, stopPrice: Number(stopPrice) };
+      }
+      return { ok: false, reason: 'stop-refused', message: `NOT armed | stop refused`, code, attempts };
     }
     const now = x.serverNow();
     const rule: ArmedRule = {

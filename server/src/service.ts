@@ -276,7 +276,9 @@ export class CloseCallService extends EventEmitter {
     const prefs = this.store.state.prefs;
     const interval = req.interval ?? prefs.interval;
     if (!isInterval(interval)) return { ok: false as const, reason: 'invalid', message: 'bad interval' };
-    if (!this.position) await this.poll();
+    // An explicit arm gesture reads the position fresh (the cached one can be 15 s old: a position opened a moment ago
+    // must not answer "No position").
+    if (!this.position || this.now() - this.positionAt > 2_000) await this.poll();
     let line = req.line;
     if (line === undefined) line = (await this.defaultLine())?.line;
     if (line === undefined) {
@@ -290,7 +292,16 @@ export class CloseCallService extends EventEmitter {
       disasterPct: req.disasterPct ?? prefs.disasterPct,
       ruleId: randomBytes(5).toString('hex'),
     });
-    if (!res.ok) return this.armFail(res.reason, res.message, res.code ?? null, res.attempts);
+    if (!res.ok) {
+      if (res.reason === 'stop-unknown' && res.stopClientId) {
+        // A stop may sit on the exchange with no rule behind it: hand it to the orphan janitor on both endpoints. Kept
+        // while the position is open (a closePosition stop can only protect it), removed once flat.
+        for (const endpoint of ['order', 'algoOrder'] as const) {
+          this.store.state.orphanStops.push({ symbol: prefs.symbol, stop: { endpoint, clientId: res.stopClientId, stopPrice: res.stopPrice ?? 0 }, reason: 'arm-outcome-unknown', keepWhileOpen: true, since: this.now() });
+        }
+      }
+      return this.armFail(res.reason, res.message, res.code ?? null, res.attempts);
+    }
     this.position = res.position;
     this.store.state.rule = res.rule;
     this.stopMisses = 0; // a miss counted against an earlier rule's stop must not count against this one
@@ -446,12 +457,18 @@ export class CloseCallService extends EventEmitter {
       }
       const prior = resumed ? await this.x.queryOrder(r.symbol, cid).catch(() => undefined) : null;
       if (prior && prior.executedQty > 0) {
-        // The order went out before the crash. Finish from the exchange's record; never re-send into a new position.
+        // The order went out before the crash. Finish from the exchange's record; never re-send blind. "Closed" only
+        // when the position reads flat; a remainder or an unreadable position keeps the rule and the stop.
         const pos = await this.x.position(r.symbol).catch(() => null);
-        const flat = pos?.positionAmt === 0;
-        let stopCancelled = false;
-        if (flat) stopCancelled = (await disarmRule(this.x, r)).ok;
-        outcome = { kind: 'closed', qty: prior.executedQty, avgPrice: prior.avgPrice, orderId: prior.orderId, clientOrderId: cid, exchangeTime: prior.updateTime, stopCancelled };
+        if (pos?.positionAmt === 0) {
+          const stopCancelled = (await disarmRule(this.x, r)).ok;
+          outcome = { kind: 'closed', qty: prior.executedQty, avgPrice: prior.avgPrice, orderId: prior.orderId, clientOrderId: cid, exchangeTime: prior.updateTime, stopCancelled };
+        } else {
+          const message = pos
+            ? `resume: order filled ${prior.executedQty}, ${Math.abs(pos.positionAmt)} still open; stop still on Binance`
+            : `resume: order filled ${prior.executedQty}, position unknown; stop still on Binance`;
+          outcome = { kind: 'not-closed', code: null, message };
+        }
       } else if (resumed && prior === undefined) {
         outcome = { kind: 'not-closed', code: null, message: 'resume: order status unknown (query failed); stop still on Binance' };
       } else {

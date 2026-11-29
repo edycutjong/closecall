@@ -231,3 +231,23 @@ describe('disarm', () => {
     expect((x.calls[0]!.args[1] as any).endpoint).toBe('algoOrder');
   });
 });
+
+describe('arm with an unknown stop outcome (arch review)', () => {
+  const unknownErr = async () => new (await import('../src/binance.js')).DisasterStopError('net', [], null, true);
+  it('cleanup not confirmed → stop-unknown with the deterministic id, never "stop refused / no stop"', async () => {
+    for (const cleanup of [async () => false, async () => { throw new Error('net'); }, undefined]) {
+      const x = new FakeExchange();
+      (x as any).cancelStopEverywhere = cleanup;
+      x.stopQ.push(await unknownErr());
+      const r = await armRule(x, { symbol: 'BTCUSDT', line: 59_800, interval: '1h', disasterPct: 1.5, ruleId: 'r9' });
+      expect(r).toMatchObject({ ok: false, reason: 'stop-unknown', message: 'NOT armed | stop may be on Binance', stopClientId: 'cc-r9-ds' });
+    }
+  });
+  it('cleanup confirmed → still the plain refusal', async () => {
+    const x = new FakeExchange();
+    (x as any).cancelStopEverywhere = async () => true;
+    x.stopQ.push(await unknownErr());
+    const r = await armRule(x, { symbol: 'BTCUSDT', line: 59_800, interval: '1h', disasterPct: 1.5, ruleId: 'r9' });
+    expect(r).toMatchObject({ ok: false, reason: 'stop-refused' });
+  });
+});

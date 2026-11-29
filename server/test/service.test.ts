@@ -389,6 +389,28 @@ describe('round-2 QA fixes', () => {
     expect(store2.state.log.some((e) => e.text === 'Closed 0.002 BTC | fill 59,150')).toBe(true);
     svc2.stop();
   });
+  it('resume: order filled but a remainder is still open → NOT closed, rule and stop kept, no re-send', async () => {
+    const { saved, store2 } = await crashWith({ at: T0 + M + 1_000 });
+    x.fill(`cc-${saved.rule.id}-${T0}`, 0.001, 'PARTIALLY_FILLED', 59_150);
+    x.amt = 0.001;
+    const svc2 = new CloseCallService({ exchange: x, store: store2, watcherFactory: (s, i) => (watcher = new FakeWatcher(s, i)), pollMs: 1e9 });
+    await svc2.start();
+    expect(x.count('reduceOnlyClose')).toBe(0);
+    expect(x.count('cancelDisasterStop')).toBe(0);
+    expect(svc2.activity).toMatchObject({ kind: 'result', outcome: 'not-closed' });
+    expect(svc2.rule).not.toBeNull();
+    svc2.stop();
+  });
+  it('resume: order filled but the position is unreadable → NOT closed, rule kept', async () => {
+    const { saved, store2 } = await crashWith({ at: T0 + M + 1_000 });
+    x.fill(`cc-${saved.rule.id}-${T0}`, 0.002, 'FILLED', 59_150);
+    x.positionQ.push(new Error('net'), new Error('net'));
+    const svc2 = new CloseCallService({ exchange: x, store: store2, watcherFactory: (s, i) => (watcher = new FakeWatcher(s, i)), pollMs: 1e9 });
+    await svc2.start();
+    expect(svc2.activity).toMatchObject({ kind: 'result', outcome: 'not-closed' });
+    expect(svc2.rule).not.toBeNull();
+    svc2.stop();
+  });
   it('a pending fire older than 10 minutes is not acted on blind', async () => {
     const { store2 } = await crashWith({ at: T0 - 20 * M });
     const svc2 = new CloseCallService({ exchange: x, store: store2, watcherFactory: (s, i) => (watcher = new FakeWatcher(s, i)), pollMs: 1e9 });
@@ -480,6 +502,34 @@ describe('arch review fixes', () => {
     expect(x.count('reduceOnlyClose')).toBe(0);
     watcher.emit('reconnected'); // idempotent: nothing reported twice
     expect(svc.store.state.log.filter((e) => e.kind === 'missed')).toHaveLength(3);
+  });
+  it('arm whose stop outcome is unknown: NOT armed, and the id goes to the orphan janitor (kept while open, cleared once flat)', async () => {
+    await boot();
+    (x as any).cancelStopEverywhere = async () => false;
+    x.stopQ.push(new (await import('../src/binance.js')).DisasterStopError('net', [], null, true));
+    const r = await svc.arm({ via: 'long-press', line: 59_350 });
+    expect(r).toMatchObject({ ok: false, reason: 'stop-unknown' });
+    expect(svc.rule).toBeNull();
+    expect(svc.store.state.orphanStops.map((o) => [o.stop.endpoint, o.reason, o.keepWhileOpen])).toEqual([
+      ['order', 'arm-outcome-unknown', true],
+      ['algoOrder', 'arm-outcome-unknown', true],
+    ]);
+    await svc.poll(); // still open: kept
+    expect(svc.store.state.orphanStops).toHaveLength(2);
+    x.amt = 0;
+    await svc.poll(); // flat: removed
+    expect(svc.store.state.orphanStops).toHaveLength(0);
+  });
+  it('a long press reads the position fresh: a position opened a moment ago is armed, not "No position"', async () => {
+    await boot();
+    svc.store.state.prefs.lines['BTCUSDT:LONG'] = 59_350;
+    const open = x.amt;
+    x.amt = 0;
+    await svc.poll(); // cached: flat
+    x.amt = open; // the trader opens a position
+    vi.setSystemTime(Date.now() + 3_000);
+    const r = await svc.arm({ via: 'long-press' });
+    expect(r).toMatchObject({ ok: true });
   });
   it('a disk error while logging a missed bar or a late k.x never throws into the watcher', async () => {
     await boot();

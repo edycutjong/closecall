@@ -162,6 +162,7 @@ describe('screens', () => {
       [ev('dust', { remaining: 0.00049 }), null, 'dust', 'Dust left | stop on Binance'],
       [ev('missed', { stopPrice: 104_499.9 }), rule(), 'missed', 'No close data | stop on Binance'],
       [ev('arm-refused', { reason: 'stop-refused', code: -4120 }), null, 'not-armed', 'NOT armed | stop refused'],
+      [ev('arm-refused', { reason: 'stop-unknown', code: null }), null, 'not-armed', 'NOT armed | stop status unknown'],
       [ev('arm-refused', { reason: 'hedge-mode' }), null, 'hedge', 'Hedge mode | switch to one-way'],
       [ev('hedge-mode', {}), null, 'hedge', 'Hedge mode | switch to one-way'],
       [ev('closed-elsewhere', { stopCancelled: true }), null, 'closed-elsewhere', 'Position closed elsewhere'],

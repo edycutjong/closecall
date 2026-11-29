@@ -250,6 +250,8 @@ function resultLines(e: any, s: any, label: string): Lines | null {
       if (d.reason === 'hedge-mode') return L('hedge', 'Hedge mode | switch to one-way', 'not armed', 'one-way only | dbl-tap = back');
       if (d.reason === 'no-position') return L('no-position', 'No position | nothing to arm', '', 'double-tap = back');
       if (d.reason === 'stop-refused') return L('not-armed', 'NOT armed | stop refused', `code ${d.code ?? '?'}`, 'no rule, no stop | dbl-tap = back');
+      // The stop POST timed out and its cleanup was not confirmed: never claim "no stop".
+      if (d.reason === 'stop-unknown') return L('not-armed', 'NOT armed | stop status unknown', 'may be on Binance | removed once flat', 'check open orders | dbl-tap = back');
       return L('not-armed', 'NOT armed', String(e.text ?? '').slice(0, L23_MAX), 'no rule, no stop | dbl-tap = back');
     case 'closed-elsewhere':
       return L('closed-elsewhere', 'Position closed elsewhere', d.stopCancelled === false ? 'rule disarmed | stop cancel pending' : 'rule disarmed | stop cancelled', 'double-tap = back');
