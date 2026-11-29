@@ -192,7 +192,9 @@ export class KlineWatcher extends EventEmitter {
   async lastTradeBefore(boundary: number, openTime: number): Promise<number | null> {
     if (this.opts.now() < boundary) return null;
     const f = this.opts.fetchImpl ?? fetch;
-    for (const span of [60_000, 600_000, 3_599_000]) {
+    // Widest span = a full hour: start..end(boundary − 1) stays under the endpoint's 1 h limit and, for a 1h bar, now
+    // includes its first second (3,599,000 started the window at open + 1 s).
+    for (const span of [60_000, 600_000, 3_600_000]) {
       let start = Math.max(openTime, boundary - span);
       let truncated = false;
       for (let page = 0; page < 5; page++) {

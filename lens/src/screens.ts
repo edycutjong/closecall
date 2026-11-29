@@ -177,7 +177,11 @@ function screen(v: ViewInput, s: any): Lines {
     if (vetoed) return L('countdown-skipped', l1, l2, `${b}  skipped`);
     return L(ph.kind === 'grace' ? 'grace' : 'countdown', l1, l2, `${b}  tap = skip`);
   }
-  if (r && ph?.kind === 'reading') return L('reading', `${label} closed | reading close`, 'waiting for the exchange', '');
+  if (r && ph?.kind === 'reading') {
+    // A tap after the grace lands here too: say "too late" (the overlay used to show only over Closing).
+    if (v.now < v.tooLateUntil) return L('too-late', 'too late | reading close', `${label} closed | skip window over`, 'testnet');
+    return L('reading', `${label} closed | reading close`, 'waiting for the exchange', '');
+  }
 
   // 3. Reconnect card (once per reconnect, only if something happened while away; never over a failure card).
   const res = lastResult(s);

@@ -467,6 +467,20 @@ describe('arch review fixes', () => {
     await svc.checkStop(); // first miss on rule 2: no replacement yet
     expect(x.count('placeDisasterStop')).toBe(2); // the two arms only
   });
+  it('back after a multi-bar outage: older undecided bars are reported missed (never fired late), the last one is read', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 }); // armed at T0 + 10 s, 1m bars
+    const fallbackFor = vi.fn(async () => null);
+    (watcher as any).fallbackFor = fallbackFor;
+    vi.setSystemTime(T0 + 4 * 60_000 + 10_000); // three full bars and one more closed while we were away
+    watcher.emit('reconnected');
+    const missed = svc.store.state.log.filter((e) => e.kind === 'missed').map((e) => (e.data as any).barOpenTime);
+    expect(missed).toEqual([T0, T0 + 60_000, T0 + 120_000]);
+    expect(fallbackFor).toHaveBeenCalledWith(T0 + 180_000);
+    expect(x.count('reduceOnlyClose')).toBe(0);
+    watcher.emit('reconnected'); // idempotent: nothing reported twice
+    expect(svc.store.state.log.filter((e) => e.kind === 'missed')).toHaveLength(3);
+  });
   it('a disk error while logging a missed bar or a late k.x never throws into the watcher', async () => {
     await boot();
     await svc.arm({ via: 'long-press', line: 59_350 });

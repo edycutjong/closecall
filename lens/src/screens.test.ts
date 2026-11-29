@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { bar, fmt, GLYPH_OK, L1_MAX, L23_MAX, mmss, pnl, qty, view, type Lines, type ViewInput } from './screens';
-import { awayOnReconnect, doubleTapAction, guardShouldCancel, sessionDismissedAt, shouldClearAway, vetoLanded, vetoNotice, VETO_GUARD_MS } from './guard';
+import { awayOnReconnect, doubleTapAction, fmtWait, guardShouldCancel, sessionDismissedAt, shouldClearAway, vetoLanded, vetoNotice, VETO_GUARD_MS } from './guard';
 import { CONNECT_HINT_MS, lastResult, STALE_MS } from './screens';
 
 const T = 1_764_400_000_000;
@@ -142,6 +142,10 @@ describe('screens', () => {
     const late = view(base({ state: s, frame: closing, tooLateUntil: T + 2000 }));
     expect(late.l1).toBe('too late | closing');
     expect(view(base({ state: s, frame: closing, tooLateUntil: T, now: T + 1 })).id).toBe('closing');
+    // a tap after the grace, while the close is still being read, says too late too (not silence)
+    const readingLate = view(base({ state: s, frame: { phase: { kind: 'reading', barOpenTime: 0, boundary: 0 }, activity: { kind: 'idle' } }, tooLateUntil: T + 2000 }));
+    expect(readingLate).toMatchObject({ id: 'too-late', l1: 'too late | reading close', l2: '1m DEMO closed | skip window over' });
+    contract(readingLate);
   });
 
   it('CLOSING takes priority over a countdown phase', () => {
@@ -227,11 +231,20 @@ describe('menu-gesture guard', () => {
     expect(vetoLanded({ ok: false, reason: 'too-late' })).toBe(false);
     expect(vetoLanded(null)).toBe(false);
   });
-  it('a tap that did not land says so; a landed / out-of-window tap stays quiet', () => {
+  it('a tap that did not land says so; a landed / already-skipped / too-late tap stays quiet (the screen says it)', () => {
     expect(vetoNotice(null)).toBe('skip not sent | no server');
     expect(vetoNotice({ ok: false, reason: 'bad-bar' })).toBe('skip refused | bad-bar');
     expect(vetoNotice({ ok: false, reason: 'already-decided' })).toBe('skip refused | already-decided');
-    for (const r of [{ ok: true }, { ok: false, reason: 'already-vetoed' }, { ok: false, reason: 'not-in-window' }, { ok: false, reason: 'too-late' }]) expect(vetoNotice(r)).toBeNull();
+    for (const r of [{ ok: true }, { ok: false, reason: 'already-vetoed' }, { ok: false, reason: 'too-late' }]) expect(vetoNotice(r)).toBeNull();
+  });
+  it('a tap on the Armed card is never silent: it says when the skip window opens', () => {
+    expect(vetoNotice({ ok: false, reason: 'not-in-window' }, { kind: 'armed', msToWindow: 754_000 })).toBe('skip opens in 12m 34s');
+    expect(vetoNotice({ ok: false, reason: 'not-in-window' }, { kind: 'armed', msToWindow: 8_200 })).toBe('skip opens in 9s');
+    expect(vetoNotice({ ok: false, reason: 'not-in-window' }, null)).toBe('skip opens in the countdown');
+    // worst case fits the line-3 budget: 1h rule armed right after a close
+    expect(vetoNotice({ ok: false, reason: 'not-in-window' }, { kind: 'armed', msToWindow: 3_539_999 })!.length).toBeLessThanOrEqual(L23_MAX);
+    expect(fmtWait(60_000)).toBe('1m 00s');
+    expect(fmtWait(1)).toBe('1s');
   });
 });
 

@@ -617,8 +617,20 @@ export class CloseCallService extends EventEmitter {
     const w = this.watcher;
     if (!r || !w?.fallbackFor) return;
     const now = this.now();
-    const prevOpen = barOpenAt(now, r.interval) - INTERVAL_MS[r.interval];
-    const boundary = prevOpen + INTERVAL_MS[r.interval];
+    const ms = INTERVAL_MS[r.interval];
+    const prevOpen = barOpenAt(now, r.interval) - ms;
+    // Down for more than one bar: every older undecided bar since the arm is reported (missed), oldest first, and never
+    // fired late — its veto window is long gone. The exchange-held stop covered those bars.
+    const older: number[] = [];
+    for (let o = prevOpen - ms; older.length < 48 && o + ms > r.armedAt; o -= ms) if (!(String(o) in r.decided)) older.unshift(o);
+    for (const o of older) {
+      try {
+        this.onMissed(o);
+      } catch (e) {
+        this.reportError(e);
+      }
+    }
+    const boundary = prevOpen + ms;
     if (boundary <= r.armedAt || String(prevOpen) in r.decided || now - boundary <= KX_FALLBACK_MS) return;
     void w.fallbackFor(prevOpen);
   }

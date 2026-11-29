@@ -22,10 +22,22 @@ export function guardShouldCancel(lastVeto: LastVeto | null, now: number): boole
   return now - lastVeto.at <= VETO_GUARD_MS;
 }
 
-/** What a veto reply should tell the wearer (null = the screen already says it: `skipped`, or nothing to skip). */
-export function vetoNotice(r: any): string | null {
+/** 754000 → '12m 34s'; 9000 → '9s'. */
+export function fmtWait(ms: number): string {
+  const s = Math.max(1, Math.ceil(ms / 1000));
+  return s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s` : `${s}s`;
+}
+
+/**
+ * What a veto reply should tell the wearer (null = the screen already says it: `skipped`, `too late`, or nothing to
+ * skip). A tap on the Armed card is the most common one and must never be silent: say when the skip window opens.
+ */
+export function vetoNotice(r: any, phase?: { kind?: string; msToWindow?: number } | null): string | null {
   if (!r) return 'skip not sent | no server';
-  if (r.ok || r.reason === 'already-vetoed' || r.reason === 'not-in-window' || r.reason === 'not-armed' || r.reason === 'too-late') return null;
+  if (r.reason === 'not-in-window') {
+    return phase?.kind === 'armed' && typeof phase.msToWindow === 'number' ? `skip opens in ${fmtWait(phase.msToWindow)}` : 'skip opens in the countdown';
+  }
+  if (r.ok || r.reason === 'already-vetoed' || r.reason === 'not-armed' || r.reason === 'too-late') return null;
   return `skip refused | ${String(r.reason ?? 'error').slice(0, 24)}`;
 }
 

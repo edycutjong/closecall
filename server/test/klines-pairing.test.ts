@@ -205,6 +205,18 @@ describe('pairing', () => {
 describe('arch review: fallback chain and pairing', () => {
   afterEach(() => vi.useRealTimers());
   const noWs = () => ({ on: () => undefined, close: () => undefined });
+  it('the widest window starts at the bar open (its first second included) and stays under the 1 h endpoint limit', async () => {
+    const urls: string[] = [];
+    const fetchImpl = (async (u: string) => {
+      urls.push(u);
+      return new Response(JSON.stringify(urls.length === 3 ? [{ p: '59001.5', T: T0 + 500 }] : []));
+    }) as unknown as typeof fetch;
+    const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1h', now: () => T0 + 3_600_000 + 3000, fetchImpl, wsFactory: noWs });
+    expect(await w.lastTradeBefore(T0 + 3_600_000, T0)).toBe(59001.5); // the only trade sat in the first second
+    const u = new URL(urls[2]!);
+    expect(Number(u.searchParams.get('startTime'))).toBe(T0);
+    expect(Number(u.searchParams.get('endTime')) - Number(u.searchParams.get('startTime'))).toBeLessThan(3_600_000);
+  });
   it('a busy window still truncated after 5 pages gives up instead of re-reading from further back', async () => {
     const urls: string[] = [];
     const fetchImpl = (async (u: string) => {

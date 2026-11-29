@@ -139,7 +139,13 @@ export function createApi(svc: CloseCallService, pairing: Pairing): { server: Se
   svc.on('frame', (f) => broadcast(f));
   svc.on('event', (e) => broadcast({ type: 'event', event: e }));
 
+  wss.on('error', () => {
+    /* never fatal: a listener-less 'error' event throws */
+  });
   wss.on('connection', async (ws: WebSocket) => {
+    // An abrupt client drop / bad frame emits 'error' on the socket; with no listener the EventEmitter throws and the
+    // daemon dies. The lens reconnects on its own.
+    ws.on('error', () => {});
     try {
       ws.send(JSON.stringify(await svc.snapshot()));
     } catch {

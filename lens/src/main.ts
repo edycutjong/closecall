@@ -240,7 +240,7 @@ async function sendVeto(tapAt: number) {
     ui.tooLateUntil = Date.now() + 2000;
     render();
   }
-  const n = vetoNotice(r);
+  const n = vetoNotice(r, ui.frame?.phase);
   if (n) notify(n); // a tap that did not land must not look like one still in flight
 }
 
