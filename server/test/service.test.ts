@@ -1,0 +1,196 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CloseCallService } from '../src/service.js';
+import { Store } from '../src/store.js';
+import { FakeExchange, FakeWatcher } from './fakes.js';
+import type { Interval } from '../src/engine.js';
+
+const M = 60_000;
+const T0 = Date.UTC(2026, 10, 29, 10, 0, 0);
+
+let x: FakeExchange;
+let svc: CloseCallService;
+let watcher: FakeWatcher;
+
+async function boot(interval: Interval = '1m') {
+  x = new FakeExchange();
+  const store = new Store(':memory:');
+  store.state.prefs.interval = interval;
+  svc = new CloseCallService({
+    exchange: x,
+    store,
+    watcherFactory: (s, i) => (watcher = new FakeWatcher(s, i)),
+    pollMs: 10_000_000,
+    frameMs: 250,
+  });
+  await svc.start();
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(T0 + 10_000);
+});
+afterEach(() => {
+  svc?.stop();
+  vi.useRealTimers();
+});
+
+describe('service — the moment', () => {
+  it('one gesture arms with the smart default (Last 1H low preset for a long)', async () => {
+    await boot();
+    const r = await svc.arm({ via: 'long-press' });
+    expect(r.ok).toBe(true);
+    expect(svc.rule!.line).toBe(58_800); // FakeExchange.klines closed row low
+    expect(svc.store.state.log.at(-1)!.text).toBe('Armed | 1m DEMO < 58,800');
+  });
+  it('the last line the user set wins over the preset', async () => {
+    await boot();
+    await svc.poll();
+    svc.setPrefs({ line: 59_350 });
+    await svc.arm({ via: 'menu' });
+    expect(svc.rule!.line).toBe(59_350);
+  });
+  it('all arm paths are idempotent: a second arm returns the same rule, one stop placed', async () => {
+    await boot();
+    const a = await svc.arm({ via: 'long-press', line: 59_350 });
+    const b = await svc.arm({ via: 'menu', line: 1 });
+    expect(b).toMatchObject({ ok: true, already: true });
+    expect(a.ok && b.ok && a.rule.id === b.rule.id).toBe(true);
+    expect(x.count('placeDisasterStop')).toBe(1);
+  });
+  it('breach, no veto → waits for boundary + grace, then one reduce-only close', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    vi.setSystemTime(T0 + M + 437); // k.x arrives 437 ms after the boundary
+    watcher.close({ openTime: T0, close: 59_340, source: 'ws' });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(x.count('reduceOnlyClose')).toBe(0); // not before the grace ends
+    await vi.advanceTimersByTimeAsync(600);
+    expect(x.count('reduceOnlyClose')).toBe(1);
+    watcher.close({ openTime: T0, close: 59_340, source: 'rest' }); // REST row for the same bar
+    await vi.advanceTimersByTimeAsync(10);
+    expect(x.count('reduceOnlyClose')).toBe(1);
+    expect(svc.activity).toMatchObject({ kind: 'result', outcome: 'closed' });
+    expect(svc.store.state.log.at(-1)!.text).toBe('Closed 0.002 BTC | fill 59,150');
+    expect(svc.rule).toBeNull();
+  });
+  it('glasses veto inside the window → Vetoed, no order, rule stays armed', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    vi.setSystemTime(T0 + 50_000);
+    expect(svc.veto('glasses').ok).toBe(true);
+    vi.setSystemTime(T0 + M + 1_000);
+    watcher.close({ openTime: T0, close: 59_340, source: 'ws' });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(x.count('reduceOnlyClose')).toBe(0);
+    expect(svc.store.state.log.at(-1)!.text).toBe('Vetoed | stop still on exchange');
+    expect(svc.rule).not.toBeNull();
+  });
+  it('a tap at 0:00 (inside the grace) still lands; one after the grace is too late', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    vi.setSystemTime(T0 + M + 999);
+    expect(svc.veto('glasses').ok).toBe(true);
+    vi.setSystemTime(T0 + 2 * M + 1_000);
+    expect(svc.veto('glasses', T0 + M)).toMatchObject({ ok: false, reason: 'too-late', text: 'too late | closing' });
+  });
+  it('phone fallback veto = the glasses path (same grace)', async () => {
+    await boot();
+    await svc.arm({ via: 'phone', line: 59_350 });
+    vi.setSystemTime(T0 + M + 999);
+    expect(svc.veto('phone').ok).toBe(true);
+    expect(svc.veto('glasses')).toMatchObject({ ok: false, reason: 'already-vetoed' });
+  });
+  it('a click while the close is in flight → too late | closing', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    let release!: () => void;
+    x.closeQ.push(() => new Promise((res) => (release = () => res(x.fill(`cc-${svc.rule!.id}-${T0}`, 0.002)))));
+    vi.setSystemTime(T0 + M + 1_000);
+    watcher.close({ openTime: T0, close: 59_340, source: 'ws' });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(svc.activity.kind).toBe('closing');
+    expect(svc.veto('glasses')).toMatchObject({ ok: false, reason: 'too-late', text: 'too late | closing' });
+    x.amt = 0;
+    release();
+    await vi.advanceTimersByTimeAsync(0);
+  });
+  it('right side at the close → Bar closed above | holding', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    vi.setSystemTime(T0 + M + 1_500);
+    watcher.close({ openTime: T0, close: 59_360, source: 'ws' });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(svc.store.state.log.at(-1)!.text).toBe('Bar closed above | holding');
+  });
+  it('reconnect mid-window: GET /api/state carries the countdown (boundary, serverNow, grace)', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    watcher.tick(59_340);
+    vi.setSystemTime(T0 + 47_000);
+    const s = await svc.snapshot();
+    expect(s.frame.phase).toMatchObject({ kind: 'countdown', secsLeft: 13, boundary: T0 + M, barOpenTime: T0 });
+    expect(s.serverNow).toBe(T0 + 47_000);
+    expect(s.graceMs).toBe(1000);
+    expect(s.frame).toMatchObject({ price: 59_340, line: 59_350, relation: 'BELOW' });
+  });
+  it('pushes a frame every countdown second', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    const frames: any[] = [];
+    svc.on('frame', (f) => frames.push(f));
+    vi.setSystemTime(T0 + 40_000);
+    await vi.advanceTimersByTimeAsync(5_000);
+    const secs = frames.filter((f) => f.phase?.kind === 'countdown').map((f) => f.phase.secsLeft);
+    expect(secs.slice(0, 5)).toEqual([20, 19, 18, 17, 16]);
+  });
+  it('position gone (15 s poll) → auto-disarm: closed elsewhere, stop cancelled', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    x.amt = 0;
+    await svc.poll();
+    expect(svc.rule).toBeNull();
+    expect(svc.store.state.log.at(-1)!.text).toBe('Position closed elsewhere | disarmed');
+    expect(x.count('cancelDisasterStop')).toBe(1);
+  });
+  it('position flipped (poll) → disarm', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    x.amt = -0.002;
+    await svc.poll();
+    expect(svc.store.state.log.at(-1)!.text).toBe('Position flipped | disarmed');
+  });
+  it('disarm removes the exchange stop and says so', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    await svc.disarm('menu');
+    expect(svc.store.state.log.at(-1)!.text).toBe('Disarmed | no stop on exchange');
+    expect(x.count('cancelDisasterStop')).toBe(1);
+  });
+  it('restart neither double-fires nor forgets (decided bars persist)', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    const saved = JSON.parse(JSON.stringify(svc.store.state));
+    vi.setSystemTime(T0 + M + 1_000);
+    svc.rule!.decided[String(T0)] = 'fire';
+    saved.rule.decided[String(T0)] = 'fire';
+    svc.stop();
+    const store2 = new Store(':memory:');
+    store2.state = saved;
+    const svc2 = new CloseCallService({ exchange: x, store: store2, watcherFactory: (s, i) => (watcher = new FakeWatcher(s, i)), pollMs: 1e9 });
+    await svc2.start();
+    expect(svc2.rule).not.toBeNull();
+    watcher.close({ openTime: T0, close: 59_000, source: 'ws' });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(x.count('reduceOnlyClose')).toBe(0);
+    svc2.stop();
+  });
+  it('arm refused with no position and when the stop is refused', async () => {
+    await boot();
+    x.amt = 0;
+    expect(await svc.arm({ via: 'long-press' })).toMatchObject({ ok: false, message: 'No position | nothing to arm' });
+    x.amt = 0.002;
+    x.stopQ.push(new (await import('../src/binance.js')).DisasterStopError('x', [], -2021));
+    expect(await svc.arm({ via: 'long-press', line: 59_350 })).toMatchObject({ ok: false, message: 'NOT armed | stop refused', code: -2021 });
+    expect(svc.rule).toBeNull();
+  });
+});
