@@ -72,7 +72,8 @@ function render() {
       bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID: 2 + i, containerName: `l${i + 1}`, content: next[k] || ' ' }));
     }
   });
-  if (next.id !== shown.id || next.l1 !== shown.l1) log('screen', next.id, JSON.stringify([next.l1, next.l2, next.l3]));
+  // Logged on any line change, so the run record always holds the exact text of every frame.
+  if (next.id !== shown.id || next.l1 !== shown.l1 || next.l2 !== shown.l2 || next.l3 !== shown.l3) log('screen', next.id, JSON.stringify([next.l1, next.l2, next.l3]));
   shown = next;
   phone?.update(ui);
 }
