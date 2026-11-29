@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "app-json": "node scripts/write-app-json.mjs",
-    "pack": "npm run app-json && npm run build && evenhub pack app.json dist",
+    "pack": "npm run app-json && npm run build && evenhub pack app.json dist --sdk-ver 0.0.16 -o ../release/closecall-0.1.0.ehpk",
     "simulate": "evenhub-simulator http://localhost:5173",
     "test": "vitest run"
   },

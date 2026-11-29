@@ -5,7 +5,7 @@
  * No exchange key ever reaches this page; it only talks to your own server.
  */
 import { api, BACKEND_ORIGIN, getToken, setToken } from './backend';
-import { fmt, mmss, type ViewInput } from './screens';
+import { fmt, mmss, pnl, type ViewInput } from './screens';
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
@@ -29,7 +29,7 @@ html,body{background:var(--bg)!important;color:var(--ink)!important}
 .cc button.ghost{background:transparent;color:var(--lit)}
 .cc button.secondary{background:transparent;color:var(--amber);border-color:#5a4220;font-weight:500}
 .cc button.link{background:none;border:none;color:var(--dim);padding:6px 0;width:auto;text-decoration:underline;margin:0}
-.cc button:disabled{opacity:.45;cursor:not-allowed}
+.cc button:disabled{opacity:1;background:transparent;color:#4fae7c;border-color:var(--line);cursor:not-allowed}
 .cc .log{list-style:none;margin:0;padding:0;font:12px/1.5 ui-monospace,Menlo,monospace;max-height:220px;overflow:auto}
 .cc .log li{border-top:1px solid var(--line);padding:4px 0;display:flex;gap:8px}.cc .log time{color:var(--dim);flex:none}
 .cc .safety{font-size:12px;color:var(--dim);line-height:1.5}
@@ -172,7 +172,7 @@ export function mountPhonePage(h: Handlers): { update: (v: ViewInput) => void } 
     const r = s.rule;
     const ph = f.phase;
     const rows: string[] = [];
-    rows.push(p?.amt ? `<div class="big">${esc(s.symbol)} ${p.amt > 0 ? 'LONG' : 'SHORT'} ${esc(Math.abs(p.amt))}</div><div>entry ${fmt(p.entry)} · mark ${fmt(p.mark)} · uPnL ${fmt(p.uPnl)}</div>` : `<div class="big">No position</div><div>open one on Binance Futures testnet</div>`);
+    rows.push(p?.amt ? `<div class="big">${esc(s.symbol)} ${p.amt > 0 ? 'LONG' : 'SHORT'} ${esc(Math.abs(p.amt))}</div><div>entry ${fmt(p.entry)} · mark ${fmt(p.mark)} · uPnL ${pnl(p.uPnl)}</div>` : `<div class="big">No position</div><div>open one on Binance Futures testnet</div>`);
     if (r) rows.push(`<div>Armed · ${esc(r.label)} ${r.side === 'LONG' ? '&lt;' : '&gt;'} ${fmt(r.line)} · disaster stop ${fmt(r.stopPrice)} on Binance</div>`);
     if (r && ph && (ph.kind === 'countdown' || ph.kind === 'grace')) rows.push(`<div>closes in ${mmss(ph.kind === 'grace' ? 0 : ph.secsLeft)} · ${f.relation ? `<span class="rel">${fmt(f.price)} ${esc(f.relation)} ${fmt(r.line)}</span>` : 'price stale'}</div>`);
     $('now')!.innerHTML = rows.join('');

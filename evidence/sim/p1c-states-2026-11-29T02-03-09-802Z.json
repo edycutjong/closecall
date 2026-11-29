@@ -1,0 +1,307 @@
+{
+  "run": "2026-11-29T02-03-09-802Z",
+  "simulator": "0.9.5",
+  "note": "RENDER harness: stage backend + fixture numbers, no orders. Real fills: sim-cycle.ts / evidence/sim/p1b-*",
+  "shots": [
+    {
+      "file": "p1c-01-pair.png",
+      "expectId": "pair",
+      "screen": "pair",
+      "lines": [
+        "Close Call | pair on phone",
+        "enter the code your server printed",
+        "testnet | reduce-only | not advice"
+      ]
+    },
+    {
+      "file": "p1c-02-connecting.png",
+      "expectId": "connecting",
+      "screen": "connecting",
+      "lines": [
+        "Close Call | connecting",
+        "waiting for your server",
+        ""
+      ]
+    },
+    {
+      "file": "p1c-03-position.png",
+      "expectId": "position",
+      "screen": "position",
+      "lines": [
+        "BTCUSDT LONG 0.12345",
+        "entry 109,876.5 | mark 109,912.3 | uPnL -1,235",
+        "hold to arm | line 109,500.1 (1m DEMO)"
+      ]
+    },
+    {
+      "file": "p1c-04-no-position.png",
+      "expectId": "no-position",
+      "screen": "no-position",
+      "lines": [
+        "No position | nothing to arm",
+        "open one on Binance testnet",
+        "double-tap = exit"
+      ]
+    },
+    {
+      "file": "p1c-05-armed.png",
+      "expectId": "armed",
+      "screen": "armed",
+      "lines": [
+        "Armed | 1m DEMO < 109,999.9",
+        "disaster stop 104,499.9 on Binance",
+        "testnet | reduce-only | not advice"
+      ]
+    },
+    {
+      "file": "p1c-06-countdown-wrong-side.png",
+      "expectId": "countdown",
+      "screen": "countdown",
+      "lines": [
+        "1m DEMO closes 0:47",
+        "109,888.8 BELOW 109,999.9 | exits at close",
+        "━━━━━━━━━━━━━━━━━━━━  tap = skip"
+      ]
+    },
+    {
+      "file": "p1c-07-countdown-right-side.png",
+      "expectId": "countdown",
+      "screen": "countdown",
+      "lines": [
+        "1m DEMO closes 0:21",
+        "110,012.5 ABOVE 109,999.9 | holding",
+        "━━━━━━━━━━━━━━━━━━━━  tap = skip"
+      ]
+    },
+    {
+      "file": "p1c-08-countdown-skipped.png",
+      "expectId": "countdown-skipped",
+      "screen": "countdown-skipped",
+      "lines": [
+        "1m DEMO closes 0:09",
+        "109,888.8 BELOW 109,999.9 | skipped",
+        "━━━━━━━━━───────────  skipped"
+      ]
+    },
+    {
+      "file": "p1c-09-grace.png",
+      "expectId": "grace",
+      "screen": "grace",
+      "lines": [
+        "1m DEMO closes 0:00",
+        "109,888.8 BELOW 109,999.9 | exits at close",
+        "────────────────────  tap = skip"
+      ]
+    },
+    {
+      "file": "p1c-10-reading.png",
+      "expectId": "reading",
+      "screen": "reading",
+      "lines": [
+        "1m DEMO closed | reading close",
+        "waiting for the exchange",
+        ""
+      ]
+    },
+    {
+      "file": "p1c-11-closing.png",
+      "expectId": "closing",
+      "screen": "closing",
+      "lines": [
+        "Closing | 1m DEMO closed 109,888.8",
+        "below 109,999.9 | sending reduce-only",
+        "testnet"
+      ]
+    },
+    {
+      "file": "p1c-12-too-late.png",
+      "expectId": "too-late",
+      "screen": "too-late",
+      "lines": [
+        "too late | closing",
+        "1m DEMO closed 109,888.8",
+        "testnet"
+      ]
+    },
+    {
+      "file": "p1c-13-closed.png",
+      "expectId": "closed",
+      "screen": "closed",
+      "lines": [
+        "Closed 0.12345 BTC | 109,876.5",
+        "1m DEMO closed 109,888.8 < 109,999.9",
+        "disaster stop cancelled"
+      ]
+    },
+    {
+      "file": "p1c-14-vetoed.png",
+      "expectId": "vetoed",
+      "screen": "vetoed",
+      "lines": [
+        "Vetoed | stop still on exchange",
+        "still armed for next 1m DEMO close",
+        "double-tap = back"
+      ]
+    },
+    {
+      "file": "p1c-15-held.png",
+      "expectId": "held",
+      "screen": "held",
+      "lines": [
+        "Bar closed above | holding",
+        "still armed for next 1m DEMO close",
+        "double-tap = back"
+      ]
+    },
+    {
+      "file": "p1c-16-not-closed.png",
+      "expectId": "not-closed",
+      "screen": "not-closed",
+      "lines": [
+        "NOT closed | stop on Binance",
+        "disaster stop 104,499.9 still live",
+        "open the exchange | code -2019"
+      ]
+    },
+    {
+      "file": "p1c-17-closed-by-stop.png",
+      "expectId": "closed-by-stop",
+      "screen": "closed-by-stop",
+      "lines": [
+        "Closed by disaster stop",
+        "check fill on Binance",
+        "rule disarmed"
+      ]
+    },
+    {
+      "file": "p1c-18-dust.png",
+      "expectId": "dust",
+      "screen": "dust",
+      "lines": [
+        "Dust left | stop on Binance",
+        "0.00012 below min order size",
+        "closePosition stop covers it"
+      ]
+    },
+    {
+      "file": "p1c-19-missed.png",
+      "expectId": "missed",
+      "screen": "missed",
+      "lines": [
+        "No close data | stop on Binance",
+        "disaster stop 104,499.9 still live",
+        "still armed | line 109,999.9"
+      ]
+    },
+    {
+      "file": "p1c-20-resume-stale.png",
+      "expectId": "resume-stale",
+      "screen": "resume-stale",
+      "lines": [
+        "Close not confirmed",
+        "check Binance | rule kept",
+        "double-tap = back"
+      ]
+    },
+    {
+      "file": "p1c-21-stop-missing.png",
+      "expectId": "stop-missing",
+      "screen": "stop-missing",
+      "lines": [
+        "Stop missing on Binance",
+        "re-arm to place it again",
+        "code -2013"
+      ]
+    },
+    {
+      "file": "p1c-22-hedge.png",
+      "expectId": "hedge",
+      "screen": "hedge",
+      "lines": [
+        "Hedge mode | switch to one-way",
+        "not armed",
+        "one-way mode only"
+      ]
+    },
+    {
+      "file": "p1c-23-not-armed.png",
+      "expectId": "not-armed",
+      "screen": "not-armed",
+      "lines": [
+        "NOT armed | stop refused",
+        "code -4120",
+        "no rule, no stop placed"
+      ]
+    },
+    {
+      "file": "p1c-24-closed-elsewhere.png",
+      "expectId": "closed-elsewhere",
+      "screen": "closed-elsewhere",
+      "lines": [
+        "Position closed elsewhere",
+        "rule disarmed | stop cancelled",
+        "double-tap = back"
+      ]
+    },
+    {
+      "file": "p1c-25-flipped.png",
+      "expectId": "flipped",
+      "screen": "flipped",
+      "lines": [
+        "Position flipped | disarmed",
+        "stop cancelled",
+        "double-tap = back"
+      ]
+    },
+    {
+      "file": "p1c-26-disarmed.png",
+      "expectId": "disarmed",
+      "screen": "disarmed",
+      "lines": [
+        "Disarmed | no stop on exchange",
+        "protection removed",
+        "double-tap = back"
+      ]
+    },
+    {
+      "file": "p1c-27-disarm-failed.png",
+      "expectId": "disarm-failed",
+      "screen": "disarm-failed",
+      "lines": [
+        "Disarm failed | still armed",
+        "code -2011",
+        "stop still on Binance"
+      ]
+    },
+    {
+      "file": "p1c-28-offline.png",
+      "expectId": "offline",
+      "screen": "offline",
+      "lines": [
+        "Offline | reconnecting",
+        "disaster stop 104,499.9 on Binance",
+        "the rule still runs on your server"
+      ]
+    },
+    {
+      "file": "p1c-29-still-armed.png",
+      "expectId": "still-armed",
+      "screen": "still-armed",
+      "lines": [
+        "Still armed | 1m DEMO < 109,999.9",
+        "disaster stop 104,499.9 on Binance",
+        "double-tap = back"
+      ]
+    },
+    {
+      "file": "p1c-30-stale-link.png",
+      "expectId": "offline",
+      "screen": "offline",
+      "lines": [
+        "Offline | reconnecting",
+        "disaster stop 104,499.9 on Binance",
+        "the rule still runs on your server"
+      ]
+    }
+  ]
+}

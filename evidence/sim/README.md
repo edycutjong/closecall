@@ -42,3 +42,20 @@ Not shown here: the menu-gesture guard (a veto tap followed within 500 ms by the
 the menu without a leading click, so this run cannot reproduce that case. The guard is unit-tested (`lens/src/screens.test.ts`) and
 untested on hardware. The simulator also does not enforce the `app.json` network whitelist: a no-cors fetch to a non-whitelisted
 origin returned an opaque response (lens console, `whitelist-probe`).
+
+## P1c: every screen at its longest content (render harness, fixtures — not results)
+
+`p1c-01 … p1c-30` are the glasses framebuffer (`/api/screenshot/glasses`) of **every** card the lens can draw, at the longest realistic
+content: 6-digit BTC prices with a decimal (`109,999.9`), a 5-decimal quantity (`0.12345`), the `1m DEMO` label, a 4-digit negative uPnL.
+Driver: `server/scripts/sim-states.ts`. It starts a **stage backend** on :8787 that speaks the lens's wire protocol and pushes scripted
+states, then drives the unmodified lens in the simulator. It places **no orders**: the numbers are fixtures to test layout, not fills.
+The real cycle with real testnet fills is `p1b-*` (above) and `evidence/fires/`. The exact text of each frame is in
+`p1c-states-<ts>.json`; the lit text bands per frame are in `p1c-fb-lines.json` (`scripts/fb-lines.py`).
+
+Result: 30 frames, each on the screen the lens reported. 28 render as exactly 3 text lines, 2 as 2 (`connecting` and `reading` have an
+empty line 3 by design). The widest line ends at x = 500 of 564. No wrap, no firmware scroll. Glyphs are printable ASCII plus the two
+firmware bar glyphs (`━` `─`). The stale-link frame (`p1c-30`) is a countdown whose frames stopped for 4.5 s: the lens shows `Offline`
+instead of a frozen clock. The first launch used a stage backend that answered 401 to the stored token, so `p1c-01` is the pairing card
+reached through the real 401 path. `p1c-phone-long-content.png` is the phone page (WebView) with the same numbers.
+
+Not covered: the stage backend cannot prove a `Closed` card is a real close. That is what `p1b-18` and `evidence/fires/` are for.
