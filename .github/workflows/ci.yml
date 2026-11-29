@@ -31,5 +31,5 @@ jobs:
         run: npm --prefix lens test
       - name: Lens typecheck + build
         run: npm --prefix lens run build
-      - name: Evidence gate (every number in the docs greps to a recorded file)
+      - name: Evidence gate (every committed order file carries exchange-issued proof)
         run: npm run evidence:gate

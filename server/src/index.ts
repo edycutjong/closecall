@@ -39,7 +39,7 @@ process.on('unhandledRejection', (e) => console.error('unhandled rejection:', e 
 await svc.start();
 server.listen(PORT, () => {
   const code = pairing.issue();
-  console.log(`Close Call backend on http://localhost:${PORT}  (Binance Futures TESTNET only${forceRest ? ', WS disabled: REST fallback' : ''})`);
+  console.log(`Close Call backend on port ${PORT}, all interfaces (http://localhost:${PORT}; pairing + bearer token required, do not expose it)  (Binance Futures TESTNET only${forceRest ? ', WS disabled: REST fallback' : ''})`);
   console.log(`Pairing code: ${code}  (single use, 5 min; new one: curl -XPOST localhost:${PORT}/api/pair/new)`);
   console.log(`Lost phone? Revoke every paired lens: curl -XPOST localhost:${PORT}/api/pair/revoke`);
 });

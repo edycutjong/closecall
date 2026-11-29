@@ -28,7 +28,7 @@
 
 ## 📸 See it in Action
 
-The animated hero above is six real framebuffers from the Even Hub simulator (glasses pixels unchanged; the amber frame, ruler and labels are the asset's own chrome, the display content is single-colour; 1m **DEMO** bar, line staged 150 USDT above the mark so the close lands past it): the countdown runs `0:20 → 0:13 → 0:04 → 0:00`, nobody taps, the server sends a reduce-only close and the glasses show `Closed 0.002 BTC | fill 59,200.1`. That fill is a real Binance testnet order (id `28699824914`, evidence below).
+The animated hero above is six real framebuffers from the Even Hub simulator (the simulator's real framebuffers, tinted from #00FF00 to #3CFF8F, cropped to the text band and drawn with a soft glow and scanline overlay, nothing redrawn; the amber rim, price ladder and labels are the asset's own chrome; the display content is single-colour; 1m **DEMO** bar, line staged 150 USDT above the mark so the close lands past it): the countdown runs `0:20 → 0:13 → 0:04 → 0:00`, nobody taps, the server sends a reduce-only close and the glasses show `Closed 0.002 BTC | fill 59,200.1`. That fill is a real Binance testnet order (id `28699824914`, evidence below).
 
 Every glasses card, rendered in the simulator at its longest content, is in [`evidence/sim/`](evidence/sim/README.md) (20 frames of the full cycle from real testnet fills, plus 30 per-state layout frames from a stage backend with scripted fixtures that place no orders, and the run record).
 
@@ -60,7 +60,7 @@ How much the close rule changes things on real candles (descriptive replay of 50
 | You tap by mistake | that bar's close is skipped (`VETOED`); the next bar decides again | the exchange-held disaster stop stays live under the whole rule: it bounds the loss to roughly the stop distance plus slippage (untested here: no stop fired in the evidence) |
 | Backend dies while armed | the exchange-held stop still protects the position | arm is refused unless that stop was accepted (atomic arm) |
 | `k.x` never arrives | REST fallback (last aggTrade before the boundary, two equal reads), else a `No close data` card with the stop left on Binance; never a guess | watcher tests (hung REST, never-agree); [`evidence/BENCH.md`](evidence/BENCH.md) |
-| A wick breaches the line but the bar closes back over | nothing fires: this is the product | wedge replay above |
+| A wick breaches the line but the bar closes back over | the close rule does not fire: this is the product (the wider disaster stop fires only if the wick reaches it) | wedge replay above |
 
 ## 🏗️ Architecture & Tech Stack
 
@@ -116,11 +116,11 @@ Samples are small and `n` is stated per row in `BENCH.md`; the "boundary → acc
 2. **Testnet only.** Candles and fills are testnet. Wick frequency there is likely higher than on mainnet (see the replay caveat).
 3. **The demo uses a 1m interval mode** (same engine, 20 s countdown) so a full cycle fits on camera. It is labelled `1m DEMO` on the glasses and in the evidence. The staged breach (line set 150 USDT above the mark) is staged, and says so.
 4. **No hosted backend.** The server runs where your own testnet key lives. The `.ehpk` in `release/` is a simulator build whitelisting `http://localhost:8787`; for a phone you self-host over HTTPS, set `VITE_BACKEND_ORIGIN`, repack. The simulator does not enforce the `app.json` network whitelist (probed); the Even Realities App does per its docs, untested here. App ≥ 2.2.10.
-5. **The server listens on all interfaces** (its banner says localhost). Pairing codes and bearer tokens guard it; do not expose it. Lost phone: `curl -XPOST localhost:8787/api/pair/revoke` (localhost only) revokes every paired lens.
+5. **The server listens on all interfaces** (its startup banner says so). Pairing codes and bearer tokens guard it; do not expose it. Lost phone: `curl -XPOST localhost:8787/api/pair/revoke` (localhost only) revokes every paired lens.
 6. **The disaster stop is a normal price stop** and can fire on a deep wick. It is what bounds the loss from a mistaken veto or a dead backend, to roughly the stop distance plus slippage (untested here: no stop fired in the evidence).
-7. **The close rule needs our server, and the countdown needs the lens awake.** It decides on testnet candles, so a production version would run the rule on the same venue as the account. The lens is a WebView inside the Even Realities App: per the Even Hub docs, iOS keeps it running when the phone locks and Android may suspend it under memory pressure. A suspended lens shows no countdown and cannot veto; the server still closes at the close and the disaster stop stays on Binance. Untested on a phone.
+7. **The close rule needs our server, and the countdown needs the lens awake.** It decides on testnet candles, so a production version would run the rule on the same venue as the account. The lens is a WebView inside the Even Realities App, and the Even Hub docs disagree on backgrounding (Background & Lifecycle: iOS keeps it running, Android may suspend it under memory pressure; the FAQ: suspended on background). Treat any backgrounding as a suspended lens: it shows no countdown and cannot veto; the server still closes at the close and the disaster stop stays on Binance. Untested on a phone.
 8. **One symbol (BTCUSDT), one rule.** Prices on the glasses use the BTC tick (0.1); formatting precision is BTC-only.
-9. **No voice.** Microphone input is unproven in the simulator, so the only action at the close is one tap (or none) and nothing that moves money depends on speech recognition; the line is set once on the phone with a smart default (`Last 1H low/high`).
+9. **No voice.** Microphone input is unproven in the simulator, so the only action at the close is one tap (or none) and nothing that moves money depends on speech recognition; the line is set once on the phone with a smart default (your last line for that symbol and side, else the last closed 1H low/high).
 10. **Menu-gesture guard is untested end to end.** The simulator's `context_menu` sends no lead-in click; the guard window (350 ms, under the 500 ms server cancel window) is unit-tested only. The simulator pairs through a dev-only `?pair=<code>` URL because its automation API cannot type into the WebView; the phone pairing form itself is not shown in the cycle frames.
 
 Credit: four outside AI reviewers read the money path before submission; fixes such as the two-read rule and the 67 s late cap above came from that review and have tests (see the `Arch review` commits in the git log).
@@ -194,7 +194,7 @@ Landing page and pitch deck: [closecall-g2.vercel.app](https://closecall-g2.verc
 
 ## 🗓️ What existed before Nov 23
 
-Nothing of Close Call. The first commit in this repository is dated 29 Nov 2026 (see `git log`: every step is its own commit, nothing was imported). Independent timestamps: Binance's own order times in `evidence/orders/` run from 29 Nov 2026 00:30 to 03:01 UTC. Reused, not written here: the Even Hub SDK, CLI and simulator (`@evenrealities/*` npm packages), the official minimal template layout, Vite, Vitest, and the public Binance Futures testnet API. Everything under `server/`, `lens/`, `evidence/` and `docs/` was written during the hackathon.
+Nothing of Close Call. The first commit in this repository is dated 29 Nov 2026 06:54 UTC+7 (28 Nov 23:54 UTC); `git log` starts from a four-file kill-test script, and the lens starts from the official minimal template in `4fd7d65`. Independent timestamps: Binance's own order times in `evidence/orders/` run from 29 Nov 2026 00:30 to 03:01 UTC. Reused, not written here: the Even Hub SDK, CLI and simulator (`@evenrealities/*` npm packages), the official minimal template layout, Vite, Vitest, and the public Binance Futures testnet API. Everything under `server/`, `lens/`, `evidence/` and `docs/` was written during the hackathon.
 
 ## 📄 License
 
