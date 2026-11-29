@@ -137,7 +137,7 @@ Credit: four outside AI reviewers read the money path before submission; fixes s
 
 ```bash
 git clone https://github.com/edycutjong/closecall.git && cd closecall
-npm run install:all
+npm run install:all            # runs npm ci in server/ and in lens/
 
 # 1. Your key stays outside the repo (or export the two variables instead)
 mkdir -p ~/.config/binance

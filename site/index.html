@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Close Call: your stop-loss finally waits for the candle to close</title>
-<meta name="description" content="A stop that fires only on the candle close, counted down on Even G2 with a one-tap veto. Reduce-only close on Binance USDⓈ-M Futures testnet, with a disaster stop held by Binance underneath.">
+<meta name="description" content="A stop that fires only on the candle close, counted down on Even G2 with a one-tap veto. Reduce-only close on Binance Futures testnet.">
+<meta name="author" content="edycutjong">
 <meta name="theme-color" content="#0B0F0C">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icon-512.png">
@@ -12,14 +13,14 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Close Call">
 <meta property="og:title" content="Close Call: your stop-loss finally waits for the candle to close">
-<meta property="og:description" content="Counted down on Even G2, one tap to skip, a reduce-only close on Binance Futures testnet only if the candle closes past your line.">
+<meta property="og:description" content="Counted down on Even G2, one tap to skip, a reduce-only close on Binance testnet only if the candle closes past your line.">
 <meta property="og:url" content="https://closecall-g2.vercel.app/">
-<meta property="og:image" content="https://closecall-g2.vercel.app/assets/og-image.png?v=ee42eec">
-<meta property="og:image:width" content="2400">
-<meta property="og:image:height" content="1260">
+<meta property="og:image" content="https://closecall-g2.vercel.app/assets/og-image-1200.png?v=ee42eec">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Close Call: a stop that waits for the candle to close, shown as a real Even G2 simulator frame counting down to the close.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://closecall-g2.vercel.app/assets/og-image.png?v=ee42eec">
+<meta name="twitter:image" content="https://closecall-g2.vercel.app/assets/og-image-1200.png?v=ee42eec">
 <link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-400-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -211,7 +212,7 @@ h3{font-weight:400;font-size:27px;line-height:1.1;margin:0 0 10px;letter-spacing
 .term li.close .t-kind{color:var(--accent)}
 .term li.now{background:rgba(255,255,255,.035)}
 .term li.pending{opacity:.42}
-.term ol[hidden]{display:none}
+.term [role="tabpanel"][hidden]{display:none}
 pre.order{margin:0;padding:14px 16px 16px;border-top:1px solid var(--border-subtle);font-size:12px;line-height:1.6;color:var(--text-mid);white-space:pre-wrap;overflow-wrap:anywhere}
 pre.order b{font-weight:500;color:var(--accent)}
 pre.order .c{color:var(--text-low)}
@@ -501,13 +502,13 @@ footer{border-top:1px solid var(--border-subtle);padding:28px 0 40px;font-family
         </div>
         <div class="term">
           <div class="term-head"><span><b>closecall server</b> + simulator driver · testnet.binancefuture.com</span><span>2026-11-29 UTC</span></div>
-          <ol id="term-bar1" role="tabpanel" aria-labelledby="tab-bar1" hidden>
+          <div id="term-bar1" role="tabpanel" aria-labelledby="tab-bar1" hidden><ol>
 <li data-t="-18.0" class=""><span class="t-at">01:49:11.116Z</span><span class="t-rel">T−48.88s</span><span class="t-kind">armed</span><span class="t-text">Armed | 1m DEMO &lt; 59,359.6 (disaster stop accepted)</span></li>
 <li data-t="-6.786" class="tap"><span class="t-at">01:49:53.214Z</span><span class="t-rel">T−06.79s</span><span class="t-kind">tap</span><span class="t-text">touchpad click (simulator driver; the accepted tap of 5 sent)</span></li>
 <li data-t="-6.77" class="veto"><span class="t-at">01:49:53.230Z</span><span class="t-rel">T−06.77s</span><span class="t-kind">veto</span><span class="t-text">Veto accepted | glasses (7,770 ms before the cutoff, the end of the 1,000 ms grace)</span></li>
 <li data-t="1.002" class="veto"><span class="t-at">01:50:01.002Z</span><span class="t-rel">T+01.00s</span><span class="t-kind">vetoed</span><span class="t-text">Vetoed | stop still on exchange</span></li>
-          </ol>
-          <ol id="term-bar2" role="tabpanel" aria-labelledby="tab-bar2">
+          </ol></div>
+          <div id="term-bar2" role="tabpanel" aria-labelledby="tab-bar2"><ol>
 <li data-t="-14.001" class=""><span class="t-at">01:50:45.999Z</span><span class="t-rel">T−14.00s</span><span class="t-kind">menu</span><span class="t-text">menu opened (simulator driver input); clock and WebSocket kept</span></li>
 <li data-t="1.017" class="close"><span class="t-at">01:51:01.017Z</span><span class="t-rel">T+01.02s</span><span class="t-kind">closing</span><span class="t-text">Closing | 1m DEMO closed 59,202</span></li>
 <li data-t="1.218" class="close"><span class="t-at">01:51:01.218Z</span><span class="t-rel">T+01.22s</span><span class="t-kind">order-send</span><span class="t-text">POST /fapi/v1/order  SELL 0.0020 MARKET reduceOnly</span></li>
@@ -515,7 +516,7 @@ footer{border-top:1px solid var(--border-subtle);padding:28px 0 40px;font-family
 <li data-t="1.766" class=""><span class="t-at">01:51:01.766Z</span><span class="t-rel">T+01.77s</span><span class="t-kind">stop-cancelled</span><span class="t-text">disaster stop already gone: Binance removed it once flat (cancel answered -2011)</span></li>
 <li data-t="1.767" class="close"><span class="t-at">01:51:01.767Z</span><span class="t-rel">T+01.77s</span><span class="t-kind">closed</span><span class="t-text">Closed 0.002 BTC | fill 59,200.1</span></li>
 <li data-t="5.092" class=""><span class="t-at">01:51:05.092Z</span><span class="t-rel">T+05.09s</span><span class="t-kind">audit</span><span class="t-text">audit | settled close agrees</span></li>
-          </ol>
+          </ol></div>
           <pre class="order" id="order"><span class="c">excerpt · <a href="https://github.com/edycutjong/closecall/blob/main/evidence/orders/2026-11-29T01-51-01-356Z-006-close-reduce-only.json">2026-11-29T01-51-01-356Z-006-close-reduce-only.json</a></span>
 POST /fapi/v1/order  → testnet.binancefuture.com
 { "orderId": <b>28699824914</b>, "status": "<b>FILLED</b>", "type": "MARKET",
