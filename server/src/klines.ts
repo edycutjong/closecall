@@ -174,7 +174,7 @@ export class KlineWatcher extends EventEmitter {
     }
     // Bars that fell entirely between two checks (an overrun longer than a bar): say so, never a silent skip.
     if (this.lastChecked !== null) {
-      for (let o = this.lastChecked + ms, n = 0; o < barToCheck && n < 3; o += ms, n++) {
+      for (let o = Math.max(this.lastChecked + ms, barToCheck - 48 * ms); o < barToCheck; o += ms) {
         if (!this.emitted.has(o)) this.emit('missed', { openTime: o, reads: [], overrun: true });
       }
     }

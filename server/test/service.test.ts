@@ -531,6 +531,49 @@ describe('arch review fixes', () => {
     const r = await svc.arm({ via: 'long-press' });
     expect(r).toMatchObject({ ok: true });
   });
+  it('a close that arrives after boundary + LATE_MS is reported "Too late to act", never sent', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    vi.setSystemTime(T0 + M + 70_000); // e.g. the laptop slept through the close
+    watcher.close({ openTime: T0, close: 59_340, source: 'rest' });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(x.count('reduceOnlyClose')).toBe(0);
+    expect(svc.store.state.log.at(-1)!.text).toBe('Too late to act | stop on Binance');
+    expect(svc.rule).not.toBeNull();
+  });
+  it('flat at fire time: the stop is not cancelled on that one read — the janitor removes it once the next read is flat', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    vi.setSystemTime(T0 + M + 437);
+    x.amt = 0;
+    watcher.close({ openTime: T0, close: 59_340, source: 'ws' });
+    await vi.advanceTimersByTimeAsync(600);
+    expect(x.count('reduceOnlyClose')).toBe(0);
+    expect(svc.store.state.log.some((e) => e.kind === 'closed-elsewhere')).toBe(true);
+    await vi.advanceTimersByTimeAsync(0);
+    await svc.poll();
+    expect(svc.store.state.orphanStops).toHaveLength(0);
+    expect(x.count('cancelDisasterStop')).toBe(1);
+  });
+  it('a successful arm releases leftover stops for the symbol (no old-price stop beside the new one)', async () => {
+    await boot();
+    (x as any).cancelStopEverywhere = async () => false;
+    x.stopQ.push(new (await import('../src/binance.js')).DisasterStopError('net', [], null, true));
+    await svc.arm({ via: 'long-press', line: 59_350 }); // stop-unknown → 2 orphans kept while open
+    expect(svc.store.state.orphanStops).toHaveLength(2);
+    const r = await svc.arm({ via: 'long-press', line: 59_350 });
+    expect(r).toMatchObject({ ok: true });
+    expect(svc.store.state.orphanStops.every((o) => !o.keepWhileOpen)).toBe(true);
+    await svc.poll(); // position still open: released orphans are removed anyway
+    expect(svc.store.state.orphanStops).toHaveLength(0);
+  });
+  it('concurrent polls share one position read', async () => {
+    await boot();
+    await vi.advanceTimersByTimeAsync(0);
+    const before = x.count('position');
+    await Promise.all([svc.poll(), svc.poll(), svc.poll()]);
+    expect(x.count('position') - before).toBe(1);
+  });
   it('a disk error while logging a missed bar or a late k.x never throws into the watcher', async () => {
     await boot();
     await svc.arm({ via: 'long-press', line: 59_350 });

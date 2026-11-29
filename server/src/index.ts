@@ -32,8 +32,8 @@ const { server } = createApi(svc, pairing);
 
 svc.on('event', (e) => console.log(`[${new Date(e.at).toISOString()}] ${e.kind}: ${e.text}`));
 svc.on('error', (e) => console.error('poll error:', (e as Error).message));
-// A stray rejection must not kill a stop-loss daemon (Node's default exits). Log it and keep the rule running;
-// the exchange-held disaster stop covers the gap either way.
+// A stray rejection must not kill a stop-loss daemon (Node's default exits): log it and keep the rule running. While a
+// rule is armed its disaster stop sits on the exchange regardless of this process.
 process.on('unhandledRejection', (e) => console.error('unhandled rejection:', e instanceof Error ? e.message : e));
 
 await svc.start();

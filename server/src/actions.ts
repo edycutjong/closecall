@@ -147,7 +147,9 @@ export async function executeClose(x: ExchangePort, rule: ArmedRule, barOpenTime
   let pos = await readPos();
   if (!pos) return { kind: 'not-closed', code: null, message: 'positionRisk unreachable' };
   const chk = positionCheck(rule.side, pos.positionAmt);
-  if (chk === 'gone') return { kind: 'closed-elsewhere', stopCancelled: await cancelStop() };
+  // One flat read at fire time does not strip the stop: the caller hands it to the orphan janitor, which cancels it once
+  // the next position read confirms flat (same two-read rule as the poll's auto-disarm).
+  if (chk === 'gone') return { kind: 'closed-elsewhere', stopCancelled: false };
   if (chk === 'flipped') return { kind: 'flipped', stopCancelled: await cancelStop() };
 
   // Filters: live read, else the ones stored at arm time; never guessed step sizes (a wrong step floors the size).

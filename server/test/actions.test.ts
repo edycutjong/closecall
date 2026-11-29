@@ -172,8 +172,10 @@ describe('close — failure path (spec §6)', () => {
     const x = new FakeExchange();
     const rule = await armed(x);
     x.amt = 0;
-    expect(await executeClose(x, rule, BAR)).toEqual({ kind: 'closed-elsewhere', stopCancelled: true });
+    // one flat read does not strip the stop here: the service hands it to the orphan janitor (cancelled once flat again)
+    expect(await executeClose(x, rule, BAR)).toEqual({ kind: 'closed-elsewhere', stopCancelled: false });
     expect(x.count('reduceOnlyClose')).toBe(0);
+    expect(x.count('cancelDisasterStop')).toBe(0);
   });
   it('position flipped since arm → disarm, no order', async () => {
     const x = new FakeExchange();

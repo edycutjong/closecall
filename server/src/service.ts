@@ -75,6 +75,7 @@ export class CloseCallService extends EventEmitter {
   private checkingStop = false;
   private stopMisses = 0;
   private goneReads = 0;
+  private pollInFlight: Promise<void> | null = null;
   activity: Activity = { kind: 'idle' };
   private preset: { symbol: string; low: number; high: number; at: number } | null = null;
   private readonly opts: ServiceOptions;
@@ -141,9 +142,9 @@ export class CloseCallService extends EventEmitter {
     w.on('status', () => this.emit('state'));
     // These two write to disk. A throw here (disk full) would surface inside the WS message handler or the fallback
     // chain and take the daemon down; report it instead — the exchange-held stop still protects.
-    w.on('missed', (m: { openTime: number }) => {
+    w.on('missed', (m: { openTime: number; overrun?: boolean }) => {
       try {
-        this.onMissed(m.openTime);
+        this.onMissed(m.openTime, m.overrun === true);
       } catch (e) {
         this.reportError(e);
       }
@@ -162,7 +163,17 @@ export class CloseCallService extends EventEmitter {
   }
 
   /** 15 s positionRisk poll: drives the POSITION card and auto-disarm (gone / flipped). */
-  async poll(): Promise<void> {
+  /** One read at a time: a caller arriving mid-read (arm gesture, start) shares it instead of racing it. */
+  poll(): Promise<void> {
+    if (this.pollInFlight) return this.pollInFlight;
+    const p = this.pollInner().finally(() => {
+      this.pollInFlight = null;
+    });
+    this.pollInFlight = p;
+    return p;
+  }
+
+  private async pollInner(): Promise<void> {
     try {
       const symbol = this.rule?.symbol ?? this.store.state.prefs.symbol;
       this.position = await this.x.position(symbol);
@@ -171,8 +182,9 @@ export class CloseCallService extends EventEmitter {
       const r = this.rule;
       if (r && this.activity.kind !== 'closing') {
         const chk = positionCheck(r.side, this.position.positionAmt);
-        // 'gone' cancels the disaster stop, so it needs two consecutive flat reads (15 s apart), like the stop check's
-        // two misses; one odd read must never strip protection. 'flipped' needs a non-zero opposite amount: act at once.
+        // 'gone' cancels the disaster stop, so it needs two consecutive flat reads (normally one poll, 15 s, apart), like
+        // the stop check's two misses; one odd read must never strip protection. 'flipped' needs a non-zero opposite
+        // amount: act at once. A failed read neither counts nor resets.
         this.goneReads = chk === 'gone' ? this.goneReads + 1 : 0;
         if (chk === 'flipped' || (chk === 'gone' && this.goneReads >= 2)) await this.autoDisarm(chk);
         else if (chk === 'ok' && ++this.pollCount % 4 === 0) await this.checkStop();
@@ -306,6 +318,9 @@ export class CloseCallService extends EventEmitter {
     this.store.state.rule = res.rule;
     this.stopMisses = 0; // a miss counted against an earlier rule's stop must not count against this one
     this.goneReads = 0;
+    // The new rule's stop now protects this position: leftover stops for the symbol (an unconfirmed earlier arm, an
+    // earlier rule's replaced stop) must not sit beside it at an old price — the janitor removes them on the next poll.
+    for (const o of this.store.state.orphanStops) if (o.symbol === res.rule.symbol) o.keepWhileOpen = false;
     prefs.lines[`${prefs.symbol}:${res.rule.side}`] = line;
     this.activity = { kind: 'idle' };
     const e = this.store.log('armed', `Armed | ${intervalLabel(interval)} ${res.rule.side === 'LONG' ? '<' : '>'} ${fmt(line)}`, {
@@ -381,11 +396,12 @@ export class CloseCallService extends EventEmitter {
   }
 
   /** No k.x and no settled REST row: say so (never a silent skip). The exchange-held disaster stop still protects. */
-  private onMissed(openTime: number): void {
+  private onMissed(openTime: number, late = false): void {
     const r = this.rule;
     if (!r || String(openTime) in r.decided || boundaryOf(openTime, r.interval) <= r.armedAt) return;
     r.decided[String(openTime)] = 'missed';
-    this.setResult('missed', 'No close data | stop on Binance', { barOpenTime: openTime, stopPrice: r.stop.stopPrice });
+    // late = we were offline / overran past this bar (its data may exist, it was not read in time); else no data at all.
+    this.setResult('missed', late ? 'Too late to act | stop on Binance' : 'No close data | stop on Binance', { barOpenTime: openTime, stopPrice: r.stop.stopPrice, ...(late ? { late: true } : {}) });
   }
 
   /** k.x (or REST fallback) → decide → persist → close. Never before boundary + grace. Never throws. */
@@ -417,6 +433,10 @@ export class CloseCallService extends EventEmitter {
       return;
     }
     if (d.action === 'duplicate' || d.action === 'before-arm' || d.action === 'invalid') return;
+    if (d.action === 'late') {
+      this.setResult('missed', 'Too late to act | stop on Binance', { barOpenTime: d.barOpenTime, close: d.close, late: true, stopPrice: r.stop.stopPrice, source: bar.source });
+      return;
+    }
     if (d.action === 'fire') {
       // Persist the intent BEFORE any order leaves: a crash between here and the outcome is resumed on start.
       this.store.state.pendingFire = { ruleId: r.id, barOpenTime: d.barOpenTime, clientOrderId: d.clientOrderId, close: d.close, source: bar.source, at: now };
@@ -636,13 +656,14 @@ export class CloseCallService extends EventEmitter {
     const now = this.now();
     const ms = INTERVAL_MS[r.interval];
     const prevOpen = barOpenAt(now, r.interval) - ms;
-    // Down for more than one bar: every older undecided bar since the arm is reported (missed), oldest first, and never
-    // fired late — its veto window is long gone. The exchange-held stop covered those bars.
+    // Down for more than one bar: every older undecided bar since the arm is reported (too late to act), oldest first,
+    // never fired — its veto window is long gone. The previous bar is still read; decide() refuses to act on it too if
+    // it is past LATE_MS. A disaster stop placed at arm time stays on the exchange either way.
     const older: number[] = [];
     for (let o = prevOpen - ms; older.length < 48 && o + ms > r.armedAt; o -= ms) if (!(String(o) in r.decided)) older.unshift(o);
     for (const o of older) {
       try {
-        this.onMissed(o);
+        this.onMissed(o, true);
       } catch (e) {
         this.reportError(e);
       }

@@ -19,6 +19,9 @@ export const FALLBACK_READ_GAPS_MS = [0, 2000, 3000, 5000, 8000, 13000];
 export const READING_WINDOW_MS = KX_FALLBACK_MS + FALLBACK_READ_GAPS_MS.reduce((a, b) => a + b, 0) + 3000;
 /** A veto cancel (menu-gesture guard) is honoured only within this long of its veto. */
 export const VETO_CANCEL_MS = 500;
+/** A bar decided later than boundary + this (asleep, offline, a fallback that overran) is reported, never acted on:
+ *  nobody could veto it, and the close it saw may be long gone. Covers the whole REST reading window plus 30 s. */
+export const LATE_MS = READING_WINDOW_MS + 30_000;
 
 const MIN = 60_000;
 export const INTERVAL_MS: Record<Interval, number> = { '1m': MIN, '1h': 60 * MIN, '4h': 240 * MIN, '1d': 1440 * MIN };
@@ -168,7 +171,8 @@ export type DecideResult =
   | { action: 'wait'; until: number }
   | { action: 'duplicate'; previous: Decision['action'] | 'missed' }
   | { action: 'before-arm' }
-  | { action: 'invalid' };
+  | { action: 'invalid' }
+  | { action: 'late'; barOpenTime: number; close: number };
 
 /**
  * Decide one closed bar. Never before boundary + grace (returns `wait`). Idempotent: a bar decided once returns
@@ -184,6 +188,10 @@ export function decide(rule: Rule, bar: ClosedBar, now: number): DecideResult {
   if (boundaryOf(bar.openTime, rule.interval) <= rule.armedAt) return { action: 'before-arm' };
   const notBefore = boundaryOf(bar.openTime, rule.interval) + GRACE_MS;
   if (now < notBefore) return { action: 'wait', until: notBefore };
+  if (now > boundaryOf(bar.openTime, rule.interval) + LATE_MS) {
+    rule.decided[key] = 'missed';
+    return { action: 'late', barOpenTime: bar.openTime, close: bar.close };
+  }
   const breach = isBreach(rule.side, bar.close, rule.line);
   let d: Decision;
   if (rule.vetoes[key]) d = { action: 'vetoed', close: bar.close, barOpenTime: bar.openTime, breach };

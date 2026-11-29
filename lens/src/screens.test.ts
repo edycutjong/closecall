@@ -161,6 +161,7 @@ describe('screens', () => {
       [ev('closed-by-disaster-stop'), null, 'closed-by-stop', 'Closed by disaster stop'],
       [ev('dust', { remaining: 0.00049 }), null, 'dust', 'Dust left | stop on Binance'],
       [ev('missed', { stopPrice: 104_499.9 }), rule(), 'missed', 'No close data | stop on Binance'],
+      [ev('missed', { stopPrice: 104_499.9, late: true }), rule(), 'missed', 'Too late to act | stop on Binance'],
       [ev('arm-refused', { reason: 'stop-refused', code: -4120 }), null, 'not-armed', 'NOT armed | stop refused'],
       [ev('arm-refused', { reason: 'stop-unknown', code: null }), null, 'not-armed', 'NOT armed | stop status unknown'],
       [ev('arm-refused', { reason: 'hedge-mode' }), null, 'hedge', 'Hedge mode | switch to one-way'],

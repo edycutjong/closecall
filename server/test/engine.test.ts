@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   barOpenAt, boundaryOf, cancelVeto, clientOrderId, decide, disasterStopPrice, finalWindowMs, GRACE_MS, isBreach,
-  phaseAt, positionCheck, relation, veto, VETO_CANCEL_MS, type Rule,
+  LATE_MS, phaseAt, positionCheck, relation, veto, VETO_CANCEL_MS, type Rule,
 } from '../src/engine.js';
 
 const H = 3_600_000;
@@ -180,5 +180,15 @@ describe('decide guards the bar id like veto', () => {
       expect(r.decided).toEqual({});
     }
     expect(decide(rule(), { openTime: T0, close: 59_000, source: 'ws' }, now)).toMatchObject({ action: 'fire' });
+  });
+});
+
+describe('a bar decided too late is reported, never acted on', () => {
+  it('past boundary + LATE_MS → late (decided missed); just inside → fire', () => {
+    const r = rule();
+    expect(decide(r, { openTime: T0, close: 59_000, source: 'rest' }, T0 + H + LATE_MS + 1)).toEqual({ action: 'late', barOpenTime: T0, close: 59_000 });
+    expect(r.decided[String(T0)]).toBe('missed');
+    expect(decide(rule(), { openTime: T0, close: 59_000, source: 'rest' }, T0 + H + LATE_MS)).toMatchObject({ action: 'fire' });
+    expect(LATE_MS).toBeGreaterThan(37_000); // the whole REST reading window still decides in time
   });
 });

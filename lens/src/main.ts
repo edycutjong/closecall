@@ -44,6 +44,7 @@ const lineBox = (i: number, content: string) =>
 
 const MENU = { menuItems: [{ itemName: 'Arm close rule', itemID: 1 }, { itemName: 'Disarm', itemID: 2 }] };
 
+let frameAt = Date.now(); // local receive time of ui.frame
 const ui: ViewInput = { paired: !!getToken(), connected: false, state: null, frame: null, now: Date.now(), dismissedAt: 0, tooLateUntil: 0, away: null, startedAt: Date.now() };
 const first = view(ui);
 const created = await bridge.createStartUpPageContainer(
@@ -115,10 +116,12 @@ function onMsg(m: Msg) {
     if (shouldClearAway(ui.away, m)) ui.away = null;
     ui.state = m;
     ui.frame = m.frame;
+    frameAt = Date.now();
     ui.lastMsgAt = Date.now();
     markSeen(m.serverNow);
   } else if (m.type === 'frame') {
     ui.frame = m;
+    frameAt = Date.now();
     if (ui.state) ui.state.frame = m;
     ui.lastMsgAt = Date.now();
     markSeen(m.serverNow);
@@ -240,7 +243,9 @@ async function sendVeto(tapAt: number) {
     ui.tooLateUntil = Date.now() + 2000;
     render();
   }
-  const n = vetoNotice(r, ui.frame?.phase);
+  // The Armed frame is pushed once per bar: age its msToWindow by the local time since it arrived.
+  const ph = ui.frame?.phase;
+  const n = vetoNotice(r, ph && typeof ph.msToWindow === 'number' ? { ...ph, msToWindow: ph.msToWindow - (Date.now() - frameAt) } : ph);
   if (n) notify(n); // a tap that did not land must not look like one still in flight
 }
 
@@ -283,7 +288,9 @@ bridge.onEvenHubEvent((event) => {
     log('menu', menuItem);
     if (menuItem === 1) void armFrom('menu');
     else if (menuItem === 2) {
-      pending(DISARMING);
+      // Never cover "tap = skip" while a countdown / grace is on screen: the tap still counts until the disarm lands.
+      const live = ui.frame?.phase?.kind === 'countdown' || ui.frame?.phase?.kind === 'grace';
+      if (!live) pending(DISARMING);
       void api.disarm('menu').then(
         (r) => {
           settle(DISARMING);

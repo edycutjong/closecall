@@ -239,7 +239,8 @@ function resultLines(e: any, s: any, label: string): Lines | null {
     case 'dust':
       return L('dust', 'Dust left | stop on Binance', `${qty(d.remaining)} below min order size`, 'stop covers it | dbl-tap = back');
     case 'missed':
-      return L('missed', 'No close data | stop on Binance', `disaster stop ${fmt(d.stopPrice)} still live`, lineNow ? `still armed | line ${fmt(lineNow)}` : '');
+      // late: offline / overran past the bar — its veto window had closed, so nothing was sent.
+      return L('missed', d.late ? 'Too late to act | stop on Binance' : 'No close data | stop on Binance', `disaster stop ${fmt(d.stopPrice)} still live`, lineNow ? `still armed | line ${fmt(lineNow)}` : '');
     case 'resume-stale':
       return L('resume-stale', 'Close not confirmed', 'check Binance | rule kept', 'double-tap = back');
     case 'stop-missing':

@@ -249,6 +249,27 @@ describe('arch review: fallback chain and pairing', () => {
     const expected = Array.from({ length: 5 }, (_, i) => firstChecked + i * M);
     expect(missed.slice(0, 5)).toEqual(expected);
   });
+  it('an overrun longer than several bars reports every skipped bar, the most recent included', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(T0 + 30_000);
+    let first = true;
+    const fetchImpl = (async () => {
+      if (first) {
+        first = false;
+        await new Promise((r) => setTimeout(r, 300_000)); // five bars of a hung call
+      }
+      return new Response(JSON.stringify([]));
+    }) as unknown as typeof fetch;
+    const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1m', now: () => Date.now(), fetchImpl, wsFactory: noWs, disableWs: true });
+    const missed: number[] = [];
+    w.on('missed', (m) => missed.push(m.openTime));
+    w.start();
+    await vi.advanceTimersByTimeAsync(600_000);
+    w.stop();
+    const uniq = [...new Set(missed)].sort((a, b) => a - b);
+    expect(uniq.length).toBeGreaterThanOrEqual(8);
+    for (let i = 1; i < uniq.length; i++) expect(uniq[i]! - uniq[i - 1]!).toBe(M); // contiguous: no bar skipped
+  });
   it('a listener that throws (disk full) never becomes an unhandled rejection that ends the chain', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(T0 + 30_000);

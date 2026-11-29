@@ -160,6 +160,9 @@ describe('positionRisk parsing', () => {
       [{ symbol: 'ETHUSDT', positionSide: 'BOTH', positionAmt: '1' }],
       [{ symbol: 'BTCUSDT', positionSide: 'BOTH' }],
       [{ symbol: 'BTCUSDT', positionSide: 'BOTH', positionAmt: 'abc' }],
+      [{ symbol: 'BTCUSDT', positionSide: 'BOTH', positionAmt: '' }], // Number('') === 0: must not read as flat
+      [{ symbol: 'BTCUSDT', positionSide: 'BOTH', positionAmt: '  ' }],
+      [{ symbol: 'BTCUSDT', positionSide: 'BOTH', positionAmt: null }],
       { code: 0 },
     ];
     for (const body of bad) {

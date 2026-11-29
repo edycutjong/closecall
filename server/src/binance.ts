@@ -226,8 +226,10 @@ export class BinanceClient {
     // Unknown is not flat: a missing row or a non-numeric amount must never read as 0 — a 0 here auto-disarms the rule
     // and cancels the disaster stop. Throw instead; every caller treats a failed read as "unknown, keep the stop".
     const row = Array.isArray(rows) ? rows.find((r) => r?.symbol === symbol && (r.positionSide === 'BOTH' || !r.positionSide)) : undefined;
-    const amt = Number(row?.positionAmt);
-    if (!row || (typeof row.positionAmt !== 'string' && typeof row.positionAmt !== 'number') || !Number.isFinite(amt)) {
+    const raw = row?.positionAmt;
+    const amt = Number(raw);
+    const numeric = (typeof raw === 'number' && Number.isFinite(raw)) || (typeof raw === 'string' && /^-?\d+(\.\d+)?$/.test(raw.trim()));
+    if (!row || !numeric || !Number.isFinite(amt)) {
       throw new Error(`positionRisk: no one-way ${symbol} row with a numeric positionAmt`);
     }
     return {
