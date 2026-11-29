@@ -1,0 +1,52 @@
+{
+  "endpoint": "POST /fapi/v1/algoOrder",
+  "host": "https://testnet.binancefuture.com",
+  "request": {
+    "algoType": "CONDITIONAL",
+    "symbol": "BTCUSDT",
+    "side": "SELL",
+    "type": "STOP_MARKET",
+    "triggerPrice": "58323.2",
+    "closePosition": "true",
+    "workingType": "MARK_PRICE",
+    "clientAlgoId": "cc-rt-ds-mx13rved"
+  },
+  "response": {
+    "algoId": 1000000306968348,
+    "clientAlgoId": "cc-rt-ds-mx13rved",
+    "algoType": "CONDITIONAL",
+    "orderType": "STOP_MARKET",
+    "symbol": "BTCUSDT",
+    "side": "SELL",
+    "positionSide": "BOTH",
+    "timeInForce": "GTE_GTC",
+    "quantity": "0.0000",
+    "algoStatus": "NEW",
+    "triggerPrice": "58323.20",
+    "price": "0.00",
+    "icebergQuantity": null,
+    "selfTradePreventionMode": "EXPIRE_MAKER",
+    "workingType": "MARK_PRICE",
+    "priceMatch": "NONE",
+    "closePosition": true,
+    "priceProtect": false,
+    "reduceOnly": true,
+    "createTime": 1795912233096,
+    "updateTime": 1795912233096,
+    "triggerTime": 0,
+    "goodTillDate": 0
+  },
+  "attempts": [
+    {
+      "endpoint": "POST /fapi/v1/order",
+      "ok": false,
+      "code": -4120,
+      "msg": "Order type not supported for this endpoint. Please use the Algo Order API endpoints instead."
+    },
+    {
+      "endpoint": "POST /fapi/v1/algoOrder",
+      "ok": true,
+      "id": 1000000306968348
+    }
+  ]
+}

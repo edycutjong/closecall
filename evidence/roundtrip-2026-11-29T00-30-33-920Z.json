@@ -1,0 +1,151 @@
+{
+  "what": "Close Call keyed testnet round trip: open -> disaster stop -> reduce-only close -> cancel stop",
+  "host": "https://testnet.binancefuture.com",
+  "symbol": "BTCUSDT",
+  "qty": "0.002",
+  "disasterStopAcceptedOn": "POST /fapi/v1/algoOrder",
+  "disasterStopAttempts": [
+    {
+      "endpoint": "POST /fapi/v1/order",
+      "ok": false,
+      "code": -4120,
+      "msg": "Order type not supported for this endpoint. Please use the Algo Order API endpoints instead."
+    },
+    {
+      "endpoint": "POST /fapi/v1/algoOrder",
+      "ok": true,
+      "id": 1000000306968348
+    }
+  ],
+  "openOrderId": 28699757245,
+  "openAvgPrice": 59212.8,
+  "closeOrderId": 28699757268,
+  "closeClientOrderId": "cc-rt-mx13rved",
+  "closeStatus": "FILLED",
+  "closeExecutedQty": 0.002,
+  "closeAvgPrice": 59206.6,
+  "closeExchangeTime": 1795912233487,
+  "closeSendToAcceptMs": 376,
+  "positionAfter": 0,
+  "steps": [
+    {
+      "step": "time",
+      "localTime": "2026-11-29T00:30:32.318Z",
+      "host": "https://testnet.binancefuture.com",
+      "offsetMs": 24
+    },
+    {
+      "step": "filters",
+      "localTime": "2026-11-29T00:30:32.438Z",
+      "tickSize": 0.1,
+      "stepSize": 0.0001,
+      "minQty": 0.0001,
+      "pricePrecision": 2,
+      "quantityPrecision": 4
+    },
+    {
+      "step": "positionMode",
+      "localTime": "2026-11-29T00:30:32.532Z",
+      "dualSidePosition": false
+    },
+    {
+      "step": "position-before",
+      "localTime": "2026-11-29T00:30:32.629Z",
+      "symbol": "BTCUSDT",
+      "positionAmt": 0,
+      "entryPrice": 0,
+      "markPrice": 59211.39962271,
+      "unRealizedProfit": 0,
+      "positionSide": "BOTH"
+    },
+    {
+      "step": "open",
+      "localTime": "2026-11-29T00:30:32.862Z",
+      "orderId": 28699757245,
+      "status": "FILLED",
+      "executedQty": 0.002,
+      "avgPrice": 59212.8,
+      "updateTime": 1795912232696,
+      "sendToAcceptMs": 232
+    },
+    {
+      "step": "position-open",
+      "localTime": "2026-11-29T00:30:32.953Z",
+      "symbol": "BTCUSDT",
+      "positionAmt": 0.002,
+      "entryPrice": 59212.8,
+      "markPrice": 59211.39962271,
+      "unRealizedProfit": -0.00280075,
+      "positionSide": "BOTH"
+    },
+    {
+      "step": "disaster-stop",
+      "localTime": "2026-11-29T00:30:33.157Z",
+      "endpoint": "algoOrder",
+      "id": 1000000306968348,
+      "clientId": "cc-rt-ds-mx13rved",
+      "stopPrice": 58323.2,
+      "attempts": [
+        {
+          "endpoint": "POST /fapi/v1/order",
+          "ok": false,
+          "code": -4120,
+          "msg": "Order type not supported for this endpoint. Please use the Algo Order API endpoints instead."
+        },
+        {
+          "endpoint": "POST /fapi/v1/algoOrder",
+          "ok": true,
+          "id": 1000000306968348
+        }
+      ],
+      "totalMs": 204
+    },
+    {
+      "step": "stop-on-exchange",
+      "localTime": "2026-11-29T00:30:33.250Z",
+      "endpoint": "GET /fapi/v1/openAlgoOrders",
+      "found": true,
+      "algoId": 1000000306968348,
+      "algoStatus": "NEW",
+      "triggerPrice": "58323.2",
+      "closePosition": true
+    },
+    {
+      "step": "close",
+      "localTime": "2026-11-29T00:30:33.627Z",
+      "orderId": 28699757268,
+      "clientOrderId": "cc-rt-mx13rved",
+      "status": "FILLED",
+      "executedQty": 0.002,
+      "avgPrice": 59206.6,
+      "updateTime": 1795912233487,
+      "reduceOnly": true,
+      "sendToAcceptMs": 376
+    },
+    {
+      "step": "position-after",
+      "localTime": "2026-11-29T00:30:33.721Z",
+      "symbol": "BTCUSDT",
+      "positionAmt": 0,
+      "entryPrice": 0,
+      "markPrice": 59211.39941714,
+      "unRealizedProfit": 0,
+      "positionSide": "BOTH"
+    },
+    {
+      "step": "stop-after-flat",
+      "localTime": "2026-11-29T00:30:33.817Z",
+      "endpoint": "GET /fapi/v1/openAlgoOrders",
+      "stillOpen": false,
+      "algoStatus": null
+    },
+    {
+      "step": "disaster-stop-cancel",
+      "localTime": "2026-11-29T00:30:33.920Z",
+      "endpoint": "algoOrder",
+      "cancelled": false,
+      "alreadyGone": true,
+      "onlyAfterPositionZero": true
+    }
+  ]
+}

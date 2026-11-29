@@ -1,0 +1,13 @@
+{
+  "endpoint": "DELETE /fapi/v1/algoOrder",
+  "host": "https://testnet.binancefuture.com",
+  "request": {
+    "clientAlgoId": "cc-rt-ds-mx13rved"
+  },
+  "error": {
+    "code": -2011,
+    "msg": "Unknown order sent.",
+    "kind": "exchange",
+    "httpStatus": 400
+  }
+}

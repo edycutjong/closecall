@@ -1,0 +1,28 @@
+{
+  "name": "closecall-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Close Call backend: candle-close stop rule engine + Binance USD-M Futures TESTNET order client",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev": "tsx watch src/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "roundtrip": "tsx scripts/roundtrip.ts",
+    "fallback-parity": "tsx scripts/fallback-parity.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
