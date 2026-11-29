@@ -2,6 +2,8 @@
 
 **Claim:** a stop that waits for the candle close, not the wick. Even G2 shows a countdown and a one-tap veto; at the close a server sends a reduce-only close on Binance USDⓈ-M Futures **testnet**, with an exchange-held disaster stop underneath.
 
+The same guide as a page, with the receipt on a real time axis: https://closecall.edycu.dev/judge/
+
 ## The 30-second path (no setup, no keys)
 
 1. **Watch the run (2:54):** https://youtu.be/wTgOq2-RvEU. One continuous live session, simulator + Binance testnet, 1m demo interval, staged breach (all labelled on screen).
