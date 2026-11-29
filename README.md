@@ -8,9 +8,11 @@
 
   <br/>
 
+  [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://closecall.edycu.dev)
+  [![Pitch Deck](https://img.shields.io/badge/📊_Pitch-Deck-f59e0b?style=for-the-badge)](https://closecall.edycu.dev/deck/)
+  [![Demo Video](https://img.shields.io/badge/🎬_Demo-Video-ef4444?style=for-the-badge)](https://youtu.be/wTgOq2-RvEU)
   [![Built for Even Realities Heads Up](https://img.shields.io/badge/DoraHacks-Even_Realities_Heads_Up-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/even-realities/detail)
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-diagram-06b6d4?style=for-the-badge)](docs/architecture.html)
-  [![CI](https://github.com/edycutjong/closecall/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/closecall/actions/workflows/ci.yml)
 
   <br/>
 
@@ -21,6 +23,8 @@
   ![Even Hub SDK](https://img.shields.io/badge/Even_Hub_SDK_0.0.16-000000?style=flat)
   ![Binance Futures Testnet](https://img.shields.io/badge/Binance_Futures-testnet-F0B90B?style=flat&logo=binance&logoColor=black)
   [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+  [![CI](https://github.com/edycutjong/closecall/actions/workflows/ci.yml/badge.svg)](https://github.com/edycutjong/closecall/actions/workflows/ci.yml)
+  [![Release](https://img.shields.io/github/v/release/edycutjong/closecall?sort=semver)](https://github.com/edycutjong/closecall/releases/latest)
 
 </div>
 
