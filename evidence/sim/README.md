@@ -13,7 +13,7 @@ single-use code through the same `/api/pair` call via the dev `?pair=<code>` URL
 | p1b-03 / 04 | contextual menu: `Arm close rule`, `Disarm` |
 | p1b-05 | menu Disarm → DISARMED (server result `disarmed`; the cancel responses are in `evidence/orders/`) |
 | p1b-06 / 07 | menu Arm close rule → ARMED again |
-| p1b-08 / 09 | bar 1 countdown at 0:15 and 0:07, price BELOW the line, draining bar |
+| p1b-08 / 09 | bar 1 countdown, framebuffers read 0:17 and 0:08 (the file names carry the driver's target seconds, 0-15 / 0-07), price BELOW the line, draining bar |
 | p1b-10 | one tap → `skipped` (veto accepted by the backend) |
 | p1b-11 | bar closed → VETOED, still armed |
 | p1b-12 – 15 | bar 2 countdown. The menu was opened and closed mid-countdown (13 → 14): the clock kept running and the WebSocket did not drop |

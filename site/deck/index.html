@@ -90,9 +90,9 @@ h2 em{color:var(--primary)}
 .lens::after,.crop::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;opacity:.5}
 .lens img{position:absolute;inset:4% 3.2%;width:93.6%;height:92%;object-fit:contain;filter:drop-shadow(0 0 6px rgba(60,255,143,.55)) drop-shadow(0 0 20px rgba(60,255,143,.22))}
 .lens.closed{border-color:rgba(255,179,71,.5);box-shadow:inset 0 0 0 8px rgba(255,255,255,.015),0 40px 100px -40px rgba(0,0,0,.95),0 0 130px -46px var(--accent-glow)}
-/* crop: the frame's text region (x 0-528, y 30-242 of 576 x 288), same pixels, empty margins trimmed */
-.crop{position:relative;aspect-ratio:528/212;border-radius:20px;background:var(--bg-lens);border:1.5px solid rgba(60,255,143,.18);overflow:hidden;box-shadow:0 30px 80px -40px rgba(0,0,0,.9),0 0 90px -50px var(--primary-glow)}
-.crop img{position:absolute;left:0;top:-14.151%;width:109.091%;max-width:none;height:auto;filter:drop-shadow(0 0 5px rgba(60,255,143,.55)) drop-shadow(0 0 16px rgba(60,255,143,.2))}
+/* crop: the frame's text region (x 0-528, y 30-242 of 576 x 288) plus 12 px of dark margin on the left; same pixels, empty margins trimmed */
+.crop{position:relative;aspect-ratio:540/212;border-radius:20px;background:var(--bg-lens);border:1.5px solid rgba(60,255,143,.18);overflow:hidden;box-shadow:0 30px 80px -40px rgba(0,0,0,.9),0 0 90px -50px var(--primary-glow)}
+.crop img{position:absolute;left:2.222%;top:-14.151%;width:106.667%;max-width:none;height:auto;filter:drop-shadow(0 0 5px rgba(60,255,143,.55)) drop-shadow(0 0 16px rgba(60,255,143,.2))}
 .lens-cap{display:flex;justify-content:space-between;gap:16px;margin-top:14px;font-family:var(--font-mono);font-size:19px;color:var(--text-low);letter-spacing:.03em}
 .lens-cap b{font-weight:500;color:var(--text-hi);white-space:nowrap}
 
@@ -138,12 +138,13 @@ h2 em{color:var(--primary)}
 
 /* 3 problem */
 .s-problem{height:100%;display:grid;grid-template-columns:1fr 700px;column-gap:80px;align-items:center}
+.s-problem>div{align-self:center}
 .beats{list-style:none;margin:60px 0 0;padding:0;border-top:1.5px solid var(--border-subtle)}
 .beats li{padding:34px 0;border-bottom:1.5px solid var(--border-subtle);font-size:54px;line-height:1.08}
 .beats li:last-child{color:var(--text-hi)}
 .beats li:first-child{color:var(--text-mid)}
-.wick-fig{margin:0;position:relative}
-.wick-fig svg{display:block;width:100%;height:760px;overflow:visible}
+.wick-fig{margin:0;position:relative;height:760px;border-radius:22px;overflow:hidden;border:1.5px solid var(--border-subtle)}
+.wick-fig svg{display:block;width:100%;height:760px;overflow:hidden}
 .wf-above{fill:rgba(60,255,143,.045)}
 .wf-below{fill:url(#wf-hatch)}
 .wf-line{stroke:var(--text-hi);stroke-width:3;stroke-dasharray:12 10;opacity:.8}
@@ -154,12 +155,12 @@ h2 em{color:var(--primary)}
 .wf-t.dim{fill:var(--text-mid)}
 .wf-t.g{fill:var(--primary)}
 .wf-z{font-family:var(--font-mono);font-size:20px;fill:var(--text-low);letter-spacing:.08em}
-.wick-fig figcaption{font-family:var(--font-mono);font-size:20px;color:var(--text-low);margin-top:12px}
+.wick-fig figcaption{position:absolute;left:24px;top:20px;font-family:var(--font-mono);font-size:20px;color:var(--text-mid);background:rgba(11,15,12,.85);padding:4px 10px;border-radius:8px}
 
 /* 4 read, hold, tap */
-.s-rht{height:100%;display:grid;grid-template-rows:auto 1fr}
-.rht{list-style:none;margin:0;padding:0;display:grid;grid-template-rows:repeat(3,auto);row-gap:16px;align-self:center}
-.rht li{display:grid;grid-template-columns:64px 600px 1fr;column-gap:46px;align-items:center}
+.s-rht{height:100%;display:grid;grid-template-rows:auto 1fr;row-gap:44px}
+.rht{list-style:none;margin:0;padding:0;display:grid;grid-template-rows:repeat(3,auto);row-gap:28px;align-self:start}
+.rht li{display:grid;grid-template-columns:64px 560px 1fr;column-gap:46px;align-items:center}
 .rht .k{width:60px;height:60px;border-radius:14px;border:2px solid var(--primary);color:var(--primary);display:grid;place-items:center;font-family:var(--font-mono);font-size:28px;font-weight:500}
 .rht p{margin:0;font-size:50px;line-height:1.08}
 .rht p em{font-style:italic;color:var(--primary)}
@@ -174,9 +175,11 @@ h2 em{color:var(--primary)}
 
 /* 6 tap vs no tap */
 .s-tap{height:100%;display:grid;grid-template-rows:auto 1fr}
-.s-tap .cols{display:grid;grid-template-columns:1fr 1fr;column-gap:90px;align-self:center}
-.s-tap .col{display:grid;row-gap:20px}
-.s-tap .tag{font-family:var(--font-mono);font-size:26px;letter-spacing:.06em;color:var(--primary);display:flex;align-items:center;gap:14px}
+.s-tap .cols{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto;column-gap:90px;row-gap:20px;align-self:center}
+.s-tap .col{display:contents}
+.s-tap .col.a>*{grid-column:1}.s-tap .col.b>*{grid-column:2}
+.s-tap .tag{grid-row:1}.s-tap .lens{grid-row:2}.s-tap .res{grid-row:3}
+.s-tap .tag{white-space:nowrap;font-family:var(--font-mono);font-size:26px;letter-spacing:.06em;color:var(--primary);display:flex;align-items:center;gap:14px}
 .s-tap .tag::before{content:"";width:12px;height:12px;border-radius:2px;background:currentColor;box-shadow:0 0 12px currentColor;flex:none}
 .s-tap .col.b .tag{color:var(--accent)}
 .s-tap .res{font-family:var(--font-mono);font-size:26px;line-height:1.4;color:var(--text-hi)}
@@ -196,26 +199,28 @@ h2 em{color:var(--primary)}
 .s-arch{height:100%;display:grid;grid-template-rows:auto 1fr}
 .s-arch .head{display:flex;justify-content:space-between;align-items:flex-end}
 .s-arch .full{font-family:var(--font-mono);font-size:24px;text-decoration:none;border-bottom:1.5px solid rgba(60,255,143,.4);padding-bottom:4px}
-.flow3{display:grid;grid-template-columns:430px 200px 470px 200px 380px;align-items:stretch;align-self:center;height:560px}
+.flow3{display:grid;grid-template-columns:500px 220px 430px 220px 310px;align-items:stretch;align-self:center}
 .node{border:2px solid var(--border-default);border-radius:26px;padding:30px 30px 28px;background:#0D120E;display:flex;flex-direction:column;gap:18px}
 .node .nk{font-family:var(--font-mono);font-size:21px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-mid)}
 .node .nt{font-size:44px;line-height:1.08}
 .node.n2{border-color:rgba(60,255,143,.5);background:linear-gradient(180deg,rgba(60,255,143,.07),transparent 70%),#0D120E;box-shadow:0 0 120px -60px var(--primary-glow)}
 .node.n2 .nk{color:var(--primary)}
-.node .lens{border-radius:18px;margin:auto 0}
-.mods{list-style:none;margin:auto 0 0;padding:0;display:grid;gap:14px}
+.node .lens{border-radius:18px;margin-top:auto}
+.mods{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:14px}
 .mods li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 18px;border:1.5px solid rgba(60,255,143,.22);border-radius:14px;font-size:38px;line-height:1}
 .mods code{font-size:21px;color:var(--text-mid)}
-.n3 .stop{margin-top:auto;border:2px dashed rgba(255,179,71,.6);border-radius:16px;padding:18px 20px;font-family:var(--font-mono);font-size:22px;color:var(--accent);line-height:1.4}
-.link{display:flex;flex-direction:column;justify-content:center;gap:26px;padding:0 12px;font-family:var(--font-mono);font-size:19px;white-space:nowrap;color:var(--text-hi);text-align:center}
+.n3 .stop{margin-top:18px;border:2px dashed rgba(255,179,71,.6);border-radius:16px;padding:18px 20px;font-family:var(--font-mono);font-size:22px;color:var(--accent);line-height:1.4}
+.link{display:flex;flex-direction:column;justify-content:center;gap:30px;padding:0 8px;font-family:var(--font-mono);font-size:22px;white-space:nowrap;color:var(--text-hi);text-align:center}
 .link span{display:block;position:relative;padding-bottom:12px}
-.link span::after{content:"";position:absolute;left:6px;right:6px;bottom:0;height:2px;background:rgba(60,255,143,.55)}
+.link span::after{content:"";position:absolute;left:4px;right:4px;bottom:0;height:3px;border-radius:2px;background:rgba(60,255,143,.65)}
 .link span.st{color:var(--accent)}
 .link span.st::after{background:repeating-linear-gradient(90deg,rgba(255,179,71,.8) 0 8px,transparent 8px 14px)}
-.link i{font-style:normal;color:var(--text-low);font-size:18px}
+.link i{font-style:normal;color:var(--text-mid);font-size:20px}
 
 /* 9 wall */
-.s-wall{height:100%;display:grid;grid-template-columns:400px 1fr;column-gap:56px;align-items:center}
+.s-wall{height:100%;display:grid;grid-template-columns:440px 1fr;column-gap:50px;align-items:center}
+.s-wall>div:first-child{align-self:center}
+.s-wall h2{font-size:92px}
 .s-wall .lede{margin:34px 0 0;font-family:var(--font-mono);font-size:22px;color:var(--text-mid);line-height:1.55}
 .s-wall-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 28px}
 .s-wall-item{margin:0}
@@ -229,9 +234,10 @@ h2 em{color:var(--primary)}
 .rc b{display:block;font-family:var(--font-mono);font-weight:500;font-size:176px;line-height:.95;letter-spacing:-.05em;color:var(--text-hi)}
 .rc b small{font-size:.34em;letter-spacing:0;color:var(--text-mid);margin-left:.12em}
 .rc span{display:block;margin-top:18px;font-family:var(--font-mono);font-size:26px;color:var(--text-mid);line-height:1.45}
-.att{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;align-items:start}
-.att li{border-left:3px solid var(--primary);padding:8px 0 8px 28px;font-size:48px;line-height:1.08}
-.att code{display:block;margin-top:14px;font-size:20px;color:var(--text-low)}
+.att{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:34px;align-items:stretch}
+.att li{border-left:3px solid var(--primary);padding:8px 0 8px 28px;font-size:48px;line-height:1.08;display:flex;flex-direction:column}
+.att .n{white-space:nowrap}
+.att code{display:block;margin-top:auto;padding-top:14px;font-size:20px;color:var(--text-low)}
 
 /* 11 ask */
 .s-ask{height:100%;display:grid;grid-template-columns:470px 1fr;column-gap:96px;align-items:center}
@@ -309,8 +315,8 @@ h2 em{color:var(--primary)}
     <ul class="legend">
       <li><i style="background:var(--primary)"></i><b>107</b>wick only</li>
       <li><i style="background:var(--accent)"></i><b>152</b>closed below</li>
-      <li><i style="background:rgba(163,184,172,.55)"></i>never touched</li>
-      <li class="r">one stroke per bar, close → low</li>
+      <li><i style="background:rgba(163,184,172,.55)"></i>low stayed on or above the line</li>
+      <li class="r">close → low per bar</li>
     </ul>
   </div>
   <aside class="sl-notes">Replay of 500 testnet 1H bars (2026-11-08 06:00 to 2026-11-29 01:00 UTC) with the line at the previous bar's low. A plain stop fires 259 times; the close rule fires 152; 107 dipped through and closed back above. Strokes are clipped at ±2 % of the line. Caveat, verbatim: Descriptive replay, not a stop-out rate and not P&amp;L: the line re-arms every bar (a real rule holds one fixed line and ends the position once it fires) and bars are counted independently. Testnet candles: wick frequency is likely higher than on mainnet. Price basis is the raw bar low/close, not mark price.</aside>
@@ -324,14 +330,14 @@ h2 em{color:var(--primary)}
       <h2>A price stop sells the <em>wick.</em></h2>
       <ul class="beats">
         <li>A mental rule needs you at the close.</li>
-        <li>No Binance Futures order type triggers on a candle close.</li>
+        <li>No Binance Futures order type we found triggers on a candle close.</li>
       </ul>
     </div>
     <figure class="wick-fig">
       <svg viewBox="0 0 700 760" role="img" aria-label="One real testnet 1H bar from the replay, 2026-11-27 15:00 UTC: low 58,948.3, 1.44 percent under its line 59,812.0, close 60,068.0 back above the line">
         <defs><pattern id="wf-hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="rgba(60,255,143,.02)"/><line x1="0" y1="0" x2="0" y2="14" stroke="rgba(163,184,172,.14)" stroke-width="3"/></pattern></defs>
         <rect class="wf-above" x="0" y="0" width="700" height="249.8"/>
-        <rect class="wf-below" x="0" y="249.8" width="700" height="760"/>
+        <rect class="wf-below" x="0" y="249.8" width="700" height="510.2"/>
         <line class="wf-line" x1="0" x2="700" y1="249.8" y2="249.8"/>
         <line class="wf-stroke" x1="300" x2="300" y1="134.4" y2="639.1"/>
         <line class="wf-close" x1="250" x2="350" y1="134.4" y2="134.4"/>
@@ -357,7 +363,7 @@ h2 em{color:var(--primary)}
       <li><span class="k">3</span><div class="crop"><img src="../assets/frames/b1-skipped.png" width="576" height="288" alt="1m DEMO closes 0:07 / 59,202 BELOW 59,359.6 | skipped / skipped"></div><p>Tap during the countdown: <em>this close is skipped.</em></p></li>
     </ol>
   </div>
-  <aside class="sl-notes">The whole interaction is three touchpad gestures, no dictation. Read: the position card shows entry, mark and uPnL from Binance. Hold: a long press arms the rule, and arming is refused unless Binance accepted the disaster stop first. Tap: one touch in the countdown skips that bar's close only; the next bar decides again.</aside>
+  <aside class="sl-notes">The core loop is three touchpad gestures, no dictation (a long press also opens a menu; a double tap goes back). Read: the position card shows entry, mark and uPnL from Binance. Hold: a long press arms the rule, and arming is refused unless Binance accepted the disaster stop first. Tap: one touch in the countdown skips that bar's close only; the next bar decides again.</aside>
   <footer class="sl-foot"><span class="wm">Close <em>Call</em></span><span>recoloured simulator frames, cropped to the text · recorded 2026-11-29 01:49–01:51 UTC</span><span class="ct">04 / 11</span></footer>
 </section>
 
@@ -377,7 +383,7 @@ h2 em{color:var(--primary)}
       </ol>
     </div>
   </div>
-  <aside class="sl-notes">576 by 288, with no font-size control in the SDK: everything the wearer needs fits three lines. The countdown only appears in the bar's last 60 seconds (20 in the demo), so the glasses stay quiet the rest of the hour. One tap is the whole interaction.</aside>
+  <aside class="sl-notes">576 by 288, with no font-size control in the SDK: everything the wearer needs fits three lines. The countdown only appears in the bar's last 60 seconds (20 in the demo), and the countdown only appears in the last 60 s (20 s in the demo). One tap is the whole interaction.</aside>
   <footer class="sl-foot"><span class="wm">Close <em>Call</em></span><span>recoloured simulator frame · recorded 2026-11-29 01:49–01:51 UTC</span><span class="ct">05 / 11</span></footer>
 </section>
 
@@ -387,7 +393,7 @@ h2 em{color:var(--primary)}
     <h2>Tap, or let it <em class="state-word">close.</em></h2>
     <div class="cols">
       <div class="col a">
-        <div class="tag">Bar 1 · tap at 0:07 → skipped</div>
+        <div class="tag">Bar 1 · tap 6.8 s before the close</div>
         <div class="lens"><img src="../assets/frames/b1-vetoed.png" width="576" height="288" alt="Vetoed | stop still on exchange / still armed for next 1m DEMO close / double-tap = back"></div>
         <div class="res">veto accepted 7,770 ms before the cutoff</div>
       </div>
@@ -459,7 +465,7 @@ h2 em{color:var(--primary)}
 <section class="sl" data-n="9" aria-label="Slide 9: every state">
   <div class="s-wall">
     <div>
-      <h2>Every state, <em>three lines.</em></h2>
+      <h2>Every rendered state, <em>three lines.</em></h2>
       <p class="lede">6 of 30 frames (28 distinct cards)<br>576 × 288<br>layout fixtures, no orders</p>
     </div>
     <div class="s-wall-grid">
@@ -471,7 +477,7 @@ h2 em{color:var(--primary)}
 <figure class="s-wall-item"><div class="crop"><img src="../assets/frames/p1c-15-held.png" width="576" height="288" alt="Bar closed above | holding / still armed for next 1m DEMO close / double-tap = back"></div><figcaption>Held</figcaption></figure>
     </div>
   </div>
-  <aside class="sl-notes">28 of the lens's 29 screens were rendered in the simulator at their longest realistic content (while-away was not); three variants added after that render are not shown. These are layout fixtures, not fills. Failure cards say what to do next; the offline card says the stop is on Binance.</aside>
+  <aside class="sl-notes">28 of the lens's 29 screens were rendered in the simulator at their longest realistic content (while-away was not); three variants added after that render are not shown. These are layout fixtures, not fills. Failure cards say what still protects the position and, where there is one, what to do next; the offline card says the stop is on Binance.</aside>
   <footer class="sl-foot"><span class="wm">Close <em>Call</em></span><span>recoloured simulator frames, cropped to the text · render harness 2026-11-29 02:19 UTC</span><span class="ct">09 / 11</span></footer>
 </section>
 
@@ -485,9 +491,9 @@ h2 em{color:var(--primary)}
       <div class="rc"><b>194</b><span>tests: 149 server + 45 lens</span></div>
     </div>
     <ul class="att">
-      <li>Stop removed after two flat reads.<code>service.test.ts</code></li>
-      <li>Closes decided <span class="n">67 s</span> late: never sent.<code>engine.test.ts</code></li>
-      <li>Non-testnet hosts refused.<code>binance.test.ts</code></li>
+      <li><span>Stop removed after two flat reads.</span><code>service.test.ts</code></li>
+      <li><span>Closes <span style="white-space:nowrap"><span class="n">67</span> s</span> late: never sent.</span><code>engine.test.ts</code></li>
+      <li><span>Non-testnet hosts refused.</span><code>binance.test.ts</code></li>
     </ul>
   </div>
   <aside class="sl-notes">Numbers come from raw files: BENCH.md is generated from the fire and timing records; samples are small and n is stated. Every file in evidence/orders comes from the testnet host with an exchange id or an exchange error code (gate: 88 pass, 7 legacy, 0 fail). The three controls each have tests; the first two came out of outside review of the money path.</aside>

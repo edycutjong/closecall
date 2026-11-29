@@ -102,12 +102,13 @@ h1{font-weight:400;font-size:clamp(2.9rem,7.35vw,7.2rem);line-height:.93;letter-
 h1 .l{display:block}
 h1 .nb{white-space:nowrap}
 @media (min-width:981px){h1 .l{white-space:nowrap}}
+@media (max-width:980px){h1 .l{display:inline}h1{text-wrap:balance}}
 .state-word{font-style:italic;color:var(--state);text-shadow:0 0 34px color-mix(in srgb,var(--state) 40%,transparent);transition:color .35s var(--ease-out),text-shadow .35s var(--ease-out)}
 .sub{text-wrap:pretty;font-size:clamp(19px,1.45vw,21px);line-height:1.5;color:var(--text-mid);margin:0 0 26px;max-width:62ch}
 .sub b{font-weight:400;color:var(--text-hi);font-family:var(--font-mono);font-size:.8em;letter-spacing:-.02em}
 .sub i{color:var(--text-hi)}
 .ctas{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
-.proof{font-family:var(--font-mono);font-size:12.5px;line-height:1.6;color:var(--text-low);letter-spacing:0;margin:0;text-wrap:pretty}
+.proof{font-family:var(--font-mono);font-size:13px;line-height:1.6;color:var(--text-mid);letter-spacing:0;margin:0;text-wrap:pretty}
 .proof b{font-weight:500;color:var(--text-hi)}
 .proof span{color:var(--text-mid)}
 
@@ -215,6 +216,7 @@ pre.order{margin:0;padding:14px 16px 16px;border-top:1px solid var(--border-subt
 pre.order b{font-weight:500;color:var(--accent)}
 pre.order .c{color:var(--text-low)}
 pre.order .c a{color:var(--text-low)}
+.p-left{min-width:0}
 .scrub{display:flex;align-items:center;gap:14px;margin-top:18px}
 .scrub-play{flex:none}
 .scrub-track{position:relative;flex:1;height:34px}
@@ -326,19 +328,22 @@ dialog.zoombox button:focus-visible{outline:2px solid var(--primary);outline-off
 
 /* ---------- faq */
 .faq-grid{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(28px,5vw,72px);align-items:start}
+.faq-head{position:sticky;top:96px}
+.faq-head p{margin:18px 0 0;font-size:19px;color:var(--text-mid);max-width:30ch}
+.faq-head a{font-family:var(--font-mono);font-size:13px}
 .faq details{border-top:1px solid var(--border-subtle)}
 .faq details:last-child{border-bottom:1px solid var(--border-subtle)}
-.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:20px 0;font-size:23px;line-height:1.25;transition:color .2s var(--ease-out)}
+.faq summary{list-style:none;cursor:pointer;display:block;position:relative;padding:20px 36px 20px 0;font-size:23px;line-height:1.25;transition:color .2s var(--ease-out)}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary:hover{color:var(--primary)}
-.faq summary::after{content:"+";font-family:var(--font-mono);font-size:18px;color:var(--text-low);transition:transform .25s var(--ease-out),color .2s}
+.faq summary::after{content:"+";position:absolute;right:4px;top:22px;font-family:var(--font-mono);font-size:18px;color:var(--text-low);transition:transform .25s var(--ease-out),color .2s}
 .faq details[open] summary::after{transform:rotate(45deg);color:var(--primary)}
 .faq details p{margin:0 0 22px;color:var(--text-mid);font-size:19px;max-width:36em}
 @media (max-width:900px){.faq-grid{grid-template-columns:1fr}}
 
 /* ---------- final */
 .final{position:relative;overflow:hidden;text-align:center;padding:clamp(90px,11vw,150px) 0;isolation:isolate}
-.final::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(46% 70% at 50% 100%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),radial-gradient(40% 60% at 50% 0%,color-mix(in srgb,var(--primary) 9%,transparent),transparent 70%)}
+.final::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(46% 70% at 50% 100%,color-mix(in srgb,var(--primary) 12%,transparent),transparent 70%),radial-gradient(40% 60% at 50% 0%,color-mix(in srgb,var(--primary) 9%,transparent),transparent 70%)}
 .final h2{font-size:clamp(2.8rem,6vw,5rem)}
 .final h2 em{color:var(--primary)}
 .final p{color:var(--text-mid);max-width:30em;margin:0 auto 30px}
@@ -361,6 +366,10 @@ footer{border-top:1px solid var(--border-subtle);padding:28px 0 40px;font-family
   .lens{border-radius:14px}
   .lens-lines{display:block}
   .hero .lens-lines{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .hero .lens{aspect-ratio:2.5/1}
+  .lens-head{font-size:10.5px;letter-spacing:.05em;flex-wrap:wrap;row-gap:2px}
+  .lens-head span{white-space:nowrap}
+  .hero .lens img{inset:3% 1.5%;width:97%;height:94%;object-fit:cover;object-position:0 46%}
   .lens-foot .ev{display:none}
   .wedge-y{display:none}
   .ruler-win{font-size:10px}
@@ -405,7 +414,7 @@ footer{border-top:1px solid var(--border-subtle);padding:28px 0 40px;font-family
   <div class="wrap hero-grid">
     <div class="hero-head">
       <p class="eyebrow rv">Even Realities · Heads Up · Exchanges &amp; Stocks</p>
-      <h1><span class="l rv">Your <span class="nb">stop-loss</span> finally waits</span><span class="l rv">for the candle to <em class="state-word">close.</em></span></h1>
+      <h1><span class="l rv">Your <span class="nb">stop-loss</span> finally waits</span> <span class="l rv">for the candle to <em class="state-word">close.</em></span></h1>
     </div>
     <figure class="lens-fig" id="hero-lens">
       <div class="lens-head"><span>Even G2 · 576 × 288</span><span class="rec">simulator frame, recoloured</span></div>
@@ -426,7 +435,7 @@ footer{border-top:1px solid var(--border-subtle);padding:28px 0 40px;font-family
   <div class="wrap ruler-wrap" aria-hidden="true">
     <div class="ruler" id="ruler"><span class="ruler-win">countdown · last 20 s</span><span class="ruler-line"></span><span class="ruler-end"></span></div>
   </div>
-  <div class="wrap"><p class="ruler-cap"><span>bar 2 of one Binance testnet run, 2026-11-29 01:50 UTC · 1m DEMO · staged line 59,359.6</span><span>loop from T−8 s · frames swap in at their screenshot times (the display can trail by up to 1 s)</span></p></div>
+  <div class="wrap"><p class="ruler-cap"><span>bar 2 of one Binance testnet run, 2026-11-29 01:50 UTC · 1m DEMO · staged line 59,359.6</span><span>loop from T−8 s · frames swap in at their screenshot times (the display can trail by up to 1 s) · the Closed card’s copy has changed since; see the wall</span></p></div>
 </header>
 
 <main id="main">
@@ -442,7 +451,7 @@ footer{border-top:1px solid var(--border-subtle);padding:28px 0 40px;font-family
 <section id="glance" class="glance">
   <div class="wrap">
     <h2>Read it. Hold to arm. <em>Tap</em> to skip.</h2>
-    <p class="lede">That is the whole interaction on the glasses: one gesture each, no dictation, nothing to type. Three real frames from the same testnet run.</p>
+    <p class="lede">That is the core loop on the glasses: one gesture each, no dictation, nothing to type. Three real frames from the same testnet run.</p>
     <ol class="steps">
       <li class="step"><div class="lens"><img src="assets/frames/position.png" width="576" height="288" loading="lazy" decoding="async" alt="BTCUSDT LONG 0.002 / entry 59,201.9 | mark 59,209.6 | uPnL +0.02 / hold to arm | line 59,359.6 (1m DEMO)"></div><div class="step-k"><b>Read</b><span>position at a glance</span></div><p>Size, entry, mark and uPnL from Binance, and the line you set on the phone.</p></li>
       <li class="step"><div class="lens"><img src="assets/frames/armed.png" width="576" height="288" loading="lazy" decoding="async" alt="Armed | 1m DEMO &lt; 59,359.6 / disaster stop 58,469.2 on Binance / testnet | reduce-only | not advice"></div><div class="step-k"><b>Hold</b><span>long press</span></div><p>A long press arms the rule. Binance must accept the disaster stop first, or nothing is armed.</p></li>
@@ -457,18 +466,39 @@ footer{border-top:1px solid var(--border-subtle);padding:28px 0 40px;font-family
   <div class="wrap">
     <p class="eyebrow">T−20 s · one testnet run, two bars</p>
     <h2>Tap, or let the <em>close</em> decide.</h2>
-    <p class="lede">Both bars come from one run on Binance Futures testnet, driven through the Even Hub simulator’s touchpad. On bar <span class="n">1</span> a tap at <span class="n">0:07</span> skips the close. On bar <span class="n">2</span> nobody taps: the candle closes under the line and a reduce-only order fills.</p>
+    <p class="lede">Both bars come from one run on Binance Futures testnet, driven through the Even Hub simulator’s touchpad. On bar <span class="n">1</span> a tap <span class="n">6.8</span> s before the close skips it. On bar <span class="n">2</span> nobody taps: the candle closes under the line and a reduce-only order fills.</p>
     <div class="player" id="player">
       <div class="tabs" role="tablist" aria-label="Choose a bar">
         <button class="tab" role="tab" id="tab-bar1" data-bar="bar1" aria-selected="false" aria-controls="term-bar1">Bar 1 · tap → Vetoed</button>
         <button class="tab" role="tab" id="tab-bar2" data-bar="bar2" aria-selected="true" aria-controls="term-bar2">Bar 2 · no tap → Closed</button>
       </div>
       <div class="player-grid">
+        <div class="p-left">
         <figure class="lens-fig">
           <div class="lens-head"><span id="p-label">bar 2 · 01:50 UTC · 1m DEMO</span><span class="rec">recorded frame, recoloured</span></div>
           <div class="lens"><img id="p-frame" src="assets/frames/b2-closed.png" width="576" height="288" loading="lazy" alt="Closed 0.002 BTC | fill 59,200.1 / 1m DEMO closed 59,202 &lt; 59,359.6 / disaster stop cancelled"></div>
           <ul class="lens-lines" id="p-lines" aria-hidden="true"><li>Closed 0.002 BTC | fill 59,200.1</li><li>1m DEMO closed 59,202 &lt; 59,359.6</li><li>disaster stop cancelled</li></ul>
         </figure>
+      <div class="scrub">
+        <button class="btn btn-sm scrub-play" id="p-play" type="button">Replay</button>
+        <div class="scrub-track" id="p-track">
+          <input type="range" id="p-range" min="0" max="1000" value="1000" aria-label="Replay position">
+          <span class="scrub-rail"></span><span class="scrub-fill" id="p-fill"></span><span class="scrub-zero" id="p-zero"></span>
+        </div>
+        <span class="scrub-tc" id="p-tc">T+06.00s</span>
+      </div>
+      <ul class="facts" id="facts-bar1" hidden>
+        <li>tap 6.8 s before the close, veto accepted 7,770 ms before the cutoff (the end of the 1,000 ms grace)</li>
+        <li>tap → lens handler 1 ms · lens ↔ server WebSocket 4 ms (the accepted tap of five; one machine clock, no Bluetooth hop)</li>
+        <li>still armed: the disaster stop never left Binance</li>
+      </ul>
+      <ul class="facts b2" id="facts-bar2">
+        <li>menu opened mid-countdown: clock and WebSocket kept</li>
+        <li>frames from the 01:49 UTC run; later copy edits changed some lens lines (today’s Closed card is on the wall below)</li>
+        <li>fill stamped 1,283 ms after the close: the 1,000 ms grace ran out, the close event arrived at 1,016 ms, the order 283 ms after the grace</li>
+        <li>FILLED 0.002 @ 59,200.1 · testnet order 28699824914 · the disaster stop was already gone once flat</li>
+      </ul>
+        </div>
         <div class="term">
           <div class="term-head"><span><b>closecall server</b> + simulator driver · testnet.binancefuture.com</span><span>2026-11-29 UTC</span></div>
           <ol id="term-bar1" role="tabpanel" aria-labelledby="tab-bar1" hidden>
@@ -495,25 +525,6 @@ POST /fapi/v1/order  → testnet.binancefuture.com
 GET /fapi/v1/order  → "avgPrice": "<b>59200.100000</b>"</pre>
         </div>
       </div>
-      <div class="scrub">
-        <button class="btn btn-sm scrub-play" id="p-play" type="button">Replay</button>
-        <div class="scrub-track" id="p-track">
-          <input type="range" id="p-range" min="0" max="1000" value="1000" aria-label="Replay position">
-          <span class="scrub-rail"></span><span class="scrub-fill" id="p-fill"></span><span class="scrub-zero" id="p-zero"></span>
-        </div>
-        <span class="scrub-tc" id="p-tc">T+06.00s</span>
-      </div>
-      <ul class="facts" id="facts-bar1" hidden>
-        <li>tap at 0:07, veto accepted 7,770 ms before the cutoff (the end of the 1,000 ms grace)</li>
-        <li>tap → lens handler 1 ms · lens ↔ server WebSocket 4 ms (the accepted tap of five; one machine clock, no Bluetooth hop)</li>
-        <li>still armed: the disaster stop never left Binance</li>
-      </ul>
-      <ul class="facts b2" id="facts-bar2">
-        <li>menu opened mid-countdown: clock and WebSocket kept</li>
-        <li>frames from the 01:49 UTC run; later copy edits changed some lens lines (today’s Closed card is on the wall below)</li>
-        <li>Binance stamped the fill 1,283 ms after the close; 1,000 ms of that is the veto grace</li>
-        <li>FILLED 0.002 @ 59,200.1 · testnet order 28699824914 · the disaster stop was already gone once flat</li>
-      </ul>
     </div>
   </div>
 </section>
@@ -558,7 +569,7 @@ GET /fapi/v1/order  → "avgPrice": "<b>59200.100000</b>"</pre>
         <svg class="glyph" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="0" width="2" height="2"/><rect x="4" y="2" width="4" height="2"/><rect x="4" y="4" width="4" height="2"/><rect x="0" y="6" width="12" height="1"/><rect x="4" y="7" width="4" height="2"/><rect x="5" y="9" width="2" height="3"/></svg>
         <h3>The candle’s close decides</h3>
         <p>The server watches Binance’s kline stream. When the bar is marked closed (<code>k.x = true</code>) and the close is past your line, it waits out a <span class="n">1,000</span> ms grace for a late tap, then sends the order. A wick that closes back over the line sends nothing.</p>
-        <div class="flow" aria-label="Decision flow"><span>k.x = true</span><i>→</i><span>close past your line?</span><i>→</i><span>vetoed?</span><i>→</i><span>1,000 ms grace</span><i>→</i><span class="end">reduce-only MARKET</span></div>
+        <div class="flow" aria-label="Decision flow"><span>k.x = true</span><i>→</i><span>1,000 ms grace</span><i>→</i><span>vetoed?</span><i>→</i><span>close past your line?</span><i>→</i><span class="end">reduce-only MARKET</span></div>
         <div class="metric">close event p50 <b>408 ms</b> after the boundary · 12 of 13 bars within 2 s</div>
         <span class="chip">&lt;symbol&gt;@kline_&lt;interval&gt; · k.x</span>
       </article>
@@ -596,7 +607,7 @@ GET /fapi/v1/order  → "avgPrice": "<b>59200.100000</b>"</pre>
 <section id="screens">
   <div class="wrap">
     <p class="eyebrow">576 × 288 · no font-size control in the SDK</p>
-    <h2>Every state fits in <em>three lines.</em></h2>
+    <h2>Every rendered state fits in <em>three lines.</em></h2>
     <p class="lede">These <span class="n">16</span> cards were rendered in the simulator at their longest realistic content (layout fixtures, no orders). In the recorded testnet cycle every card drew three lines with no wrap (menu overlays aside); the widest line ends at x = <span class="n">500</span> of <span class="n">564</span>.</p>
     <div class="wall">
 <figure class="wall-item feat"><button class="zoom" type="button" data-label="Countdown · wrong side" aria-label="Countdown · wrong side: view full size"><span class="wall-lens"><img src="assets/frames/p1c-06-countdown-wrong-side.png" width="576" height="288" loading="lazy" decoding="async" alt="1m DEMO closes 0:14 / 109,888.8 BELOW 109,999.9 | exits at close / ━━━━━━━━━━━━━━──────  tap = skip"></span></button><figcaption>Countdown · wrong side</figcaption></figure>
@@ -654,17 +665,19 @@ GET /fapi/v1/order  → "avgPrice": "<b>59200.100000</b>"</pre>
 
 <section id="faq">
   <div class="wrap faq-grid">
-    <div>
+    <div class="faq-head">
       <h2>Questions a judge would <em>ask.</em></h2>
+      <p>Short answers, each backed by a file in the repo.</p>
+      <p><a href="https://github.com/edycutjong/closecall/tree/main/evidence">Open the evidence folder →</a></p>
     </div>
     <div class="faq">
       <details open><summary>Did you run it on real <span class="n">G2</span> glasses?</summary><p>No. No <span class="n">G2</span> or <span class="n">R1</span> hardware was available. Every frame on this page is an Even Hub simulator <span class="n">0.9.5</span> framebuffer, recoloured to the page’s green. The two-bar cycle was driven through the simulator’s touchpad automation API; the card wall by a scripted stage backend (no orders). It is untested on hardware.</p></details>
       <details><summary>Is any order mocked?</summary><p>No order on the demo path is mocked. Every file in <code>evidence/orders/</code> comes from the testnet host with an exchange order id and timestamp, or an exchange error code (evidence gate: <span class="n">88</span> pass, <span class="n">7</span> legacy, <span class="n">0</span> fail). The state wall above uses layout fixtures and says so.</p></details>
       <details><summary>What if I tap by mistake?</summary><p>That bar’s close is skipped (<code>VETOED</code>) and the next bar decides again. The disaster stop stays on Binance the whole time, so the loss is bounded by roughly the stop distance plus slippage.</p></details>
-      <details><summary>What if your server dies while armed?</summary><p>The disaster stop resting on Binance is what covers that case. It was resting on Binance in every armed run, though none has triggered yet. Arming is refused unless Binance accepted that stop first.</p></details>
-      <details><summary>Why not just a stop order on Binance?</summary><p>Binance Futures has no order type that triggers on a candle close. A price stop sells the touch, including a wick that closes back over your line: the <span class="n">107</span> of <span class="n">259</span> above.</p></details>
-      <details><summary>Where does my API key live?</summary><p>On the machine that runs the server, in an env file outside the repo. The glasses and the phone never see it; they hold a pairing token.</p></details>
-      <details><summary>Why no voice?</summary><p>Microphone input is unproven in the simulator, and a spoken instruction that moves money is a long dictation. One tap is the only interaction.</p></details>
+      <details><summary>What if your server dies while armed?</summary><p>The disaster stop resting on Binance is what covers that case. It was resting on Binance in every armed run in the evidence, though none has triggered yet. Arming is refused unless Binance accepted that stop first.</p></details>
+      <details><summary>Why not just a stop order on Binance?</summary><p>No Binance Futures order type we found triggers on a candle close. A price stop sells the touch, including a wick that closes back over your line: the <span class="n">107</span> of <span class="n">259</span> above.</p></details>
+      <details><summary>Where does my API key live?</summary><p>On the machine that runs the server, in an env file outside the repo or in exported variables. The glasses and the phone never see it; they hold a pairing token.</p></details>
+      <details><summary>Why no voice?</summary><p>Microphone input is unproven in the simulator, and a spoken instruction that moves money is a long dictation. During the countdown, one tap is the only interaction needed.</p></details>
     </div>
   </div>
 </section>
@@ -684,7 +697,7 @@ GET /fapi/v1/order  → "avgPrice": "<b>59200.100000</b>"</pre>
 
 <footer>
   <div class="wrap foot">
-    <span>Close Call v0.1.0 · build ee42eec · MIT · Binance USDⓈ-M Futures testnet only · not financial advice</span>
+    <span>Close Call v0.1.0 · code ee42eec · MIT · Binance USDⓈ-M Futures testnet only · not financial advice</span>
     <nav aria-label="Footer"><a href="https://github.com/edycutjong/closecall">GitHub</a><a href="deck/">Deck</a><a href="architecture/">Architecture</a><a href="https://github.com/edycutjong/closecall/tree/main/evidence">Evidence</a><a href="https://dorahacks.io/hackathon/even-realities/detail">Even Realities · Heads Up</a></nav>
   </div>
 </footer>
@@ -815,7 +828,7 @@ GET /fapi/v1/order  → "avgPrice": "<b>59200.100000</b>"</pre>
 
   /* ---------- wick ledger tooltip */
   const box = $('#wedge'), tip = $('#w-tip'), cur = $('#w-cursor');
-  const verdict = ['never touched the line', '<span class="v1">wick only: a plain stop sells, Close Call holds</span>', '<span class="v2">closed below: both rules exit</span>'];
+  const verdict = ['low stayed on or above the line', '<span class="v1">wick only: a plain stop sells, Close Call holds</span>', '<span class="v2">closed below: both rules exit</span>'];
   const num = v => v.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   box.addEventListener('pointermove', e => {
     const svg = [...box.querySelectorAll('svg')].find(s => s.getBoundingClientRect().width > 0);

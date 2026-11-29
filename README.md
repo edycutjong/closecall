@@ -190,7 +190,7 @@ scripts/  bench, kline parity, k.x timing, wedge replay generators
 
 ## 📽️ Demo Materials
 
-Demo video and landing page: not published yet. Until then the evidence folder is the demo: [`evidence/sim/README.md`](evidence/sim/README.md) walks the full cycle frame by frame.
+Landing page and pitch deck: [closecall-g2.vercel.app](https://closecall-g2.vercel.app) (deck at [/deck/](https://closecall-g2.vercel.app/deck/)). Demo video: not published yet. Until then the evidence folder is the demo: [`evidence/sim/README.md`](evidence/sim/README.md) walks the full cycle frame by frame.
 
 ## 📄 License
 
