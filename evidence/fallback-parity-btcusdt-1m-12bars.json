@@ -1,0 +1,109 @@
+{
+  "what": "k.x close vs /fapi/v1/klines?limit=2 closed row at boundary + 3 s (the REST fallback), Binance Futures TESTNET, 1m",
+  "symbol": "BTCUSDT",
+  "bars": 12,
+  "equal": 7,
+  "kxLatencyMs": {
+    "median": 321,
+    "max": 947
+  },
+  "generatedAt": "2026-11-29T00:51:03.103Z",
+  "rows": [
+    {
+      "openTimeUtc": "2026-11-29T00:39:00.000Z",
+      "openTime": 1795912740000,
+      "kxClose": "59181.80",
+      "kxLatencyMs": 119,
+      "restClose": "59172.60",
+      "equal": false
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:40:00.000Z",
+      "openTime": 1795912800000,
+      "kxClose": "59172.40",
+      "kxLatencyMs": 947,
+      "restClose": "59172.60",
+      "equal": false
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:41:00.000Z",
+      "openTime": 1795912860000,
+      "kxClose": "59172.40",
+      "kxLatencyMs": 153,
+      "restClose": "59172.40",
+      "equal": true
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:42:00.000Z",
+      "openTime": 1795912920000,
+      "kxClose": "59180.00",
+      "kxLatencyMs": 134,
+      "restClose": "59180.00",
+      "equal": true
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:43:00.000Z",
+      "openTime": 1795912980000,
+      "kxClose": "59180.00",
+      "kxLatencyMs": 397,
+      "restClose": "59180.00",
+      "equal": true
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:44:00.000Z",
+      "openTime": 1795913040000,
+      "kxClose": "59172.50",
+      "kxLatencyMs": 117,
+      "restClose": "59172.50",
+      "equal": true
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:45:00.000Z",
+      "openTime": 1795913100000,
+      "kxClose": "59180.00",
+      "kxLatencyMs": 321,
+      "restClose": "59180.00",
+      "equal": true
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:46:00.000Z",
+      "openTime": 1795913160000,
+      "kxClose": "59189.00",
+      "kxLatencyMs": 280,
+      "restClose": "59187.50",
+      "equal": false
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:47:00.000Z",
+      "openTime": 1795913220000,
+      "kxClose": "59205.10",
+      "kxLatencyMs": 815,
+      "restClose": "59213.20",
+      "equal": false
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:48:00.000Z",
+      "openTime": 1795913280000,
+      "kxClose": "59199.10",
+      "kxLatencyMs": 114,
+      "restClose": "59199.10",
+      "equal": true
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:49:00.000Z",
+      "openTime": 1795913340000,
+      "kxClose": "59187.20",
+      "kxLatencyMs": 381,
+      "restClose": "59187.20",
+      "equal": true
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:50:00.000Z",
+      "openTime": 1795913400000,
+      "kxClose": "59199.10",
+      "kxLatencyMs": 678,
+      "restClose": "59213.50",
+      "equal": false
+    }
+  ]
+}

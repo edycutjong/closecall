@@ -40,14 +40,33 @@ describe('KlineWatcher', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(w.fallbacks).toBe(0);
   });
-  it('no k.x → REST row decides; counted as a fallback', async () => {
-    const fetchImpl = vi.fn(async () => new Response(JSON.stringify([[T0, '', '', '', '59340.1'], [T0 + M, '', '', '', '1']]))) as unknown as typeof fetch;
+  it('no k.x → REST decides only after two consecutive reads agree (a stale first read is not trusted)', async () => {
+    vi.useFakeTimers();
+    const replies = ['59213.5', '59199.1', '59199.1'];
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify([[T0, '', '', '', replies.shift() ?? '59199.1']]))) as unknown as typeof fetch;
     const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1m', now: () => T0 + M + 3000, fetchImpl, wsFactory: noWs });
     const closes: any[] = [];
     w.on('close', (b) => closes.push(b));
-    await w.fallbackFor(T0);
-    expect(closes).toEqual([{ openTime: T0, close: 59340.1, source: 'rest' }]);
+    const p = w.fallbackFor(T0);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(await p).toEqual({ openTime: T0, close: 59199.1, source: 'rest' });
+    expect(closes).toEqual([{ openTime: T0, close: 59199.1, source: 'rest' }]);
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+    expect(String((fetchImpl as any).mock.calls[0][0])).toContain(`startTime=${T0}&limit=1`);
     expect(w.fallbacks).toBe(1);
+  });
+  it('k.x arriving during the REST reads wins; REST never emits', async () => {
+    vi.useFakeTimers();
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify([[T0, '', '', '', '1']]))) as unknown as typeof fetch;
+    const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1m', now: () => T0 + M + 3000, fetchImpl, wsFactory: noWs });
+    const closes: any[] = [];
+    w.on('close', (b) => closes.push(b));
+    const p = w.fallbackFor(T0);
+    await vi.advanceTimersByTimeAsync(500);
+    w.onMessage(msg(T0, '59340.1', true));
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(await p).toBeNull();
+    expect(closes).toEqual([{ openTime: T0, close: 59340.1, source: 'ws' }]);
   });
   it('schedules the REST check at boundary + 3 s', async () => {
     vi.useFakeTimers();

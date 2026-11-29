@@ -1,0 +1,34 @@
+{
+  "endpoint": "GET /fapi/v1/order",
+  "host": "https://testnet.binancefuture.com",
+  "request": {
+    "symbol": "BTCUSDT",
+    "origClientOrderId": "cc-b581e0f609-1795912920000"
+  },
+  "response": {
+    "orderId": 28699768152,
+    "symbol": "BTCUSDT",
+    "status": "FILLED",
+    "clientOrderId": "cc-b581e0f609-1795912920000",
+    "price": "0.00",
+    "avgPrice": "59180.000000",
+    "origQty": "0.0020",
+    "executedQty": "0.0020",
+    "cumQuote": "118.360000",
+    "timeInForce": "GTC",
+    "type": "MARKET",
+    "reduceOnly": true,
+    "closePosition": false,
+    "side": "SELL",
+    "positionSide": "BOTH",
+    "stopPrice": "0.00",
+    "workingType": "CONTRACT_PRICE",
+    "priceProtect": false,
+    "origType": "MARKET",
+    "priceMatch": "NONE",
+    "selfTradePreventionMode": "EXPIRE_MAKER",
+    "goodTillDate": 0,
+    "time": 1795912981248,
+    "updateTime": 1795912981248
+  }
+}

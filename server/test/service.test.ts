@@ -196,15 +196,32 @@ describe('service — the moment', () => {
 });
 
 describe('decision audit', () => {
-  it('re-reads the REST row 3.5 s after the boundary and logs whether it agrees', async () => {
+  it('re-reads the settled row 65 s after the boundary and logs whether it agrees', async () => {
     await boot();
     await svc.arm({ via: 'long-press', line: 59_350 });
     x.klines = async () => [[T0, '', '', '', '59351'], [T0 + M, '', '', '', '1']];
     vi.setSystemTime(T0 + M + 1_000);
     watcher.close({ openTime: T0, close: 59_340, source: 'ws' });
-    await vi.advanceTimersByTimeAsync(3_000);
+    await vi.advanceTimersByTimeAsync(63_000);
+    expect(svc.store.state.log.some((e) => e.kind === 'audit')).toBe(false);
+    await vi.advanceTimersByTimeAsync(2_000);
     const audit = svc.store.state.log.find((e) => e.kind === 'audit')!;
-    expect(audit.text).toBe('audit | REST close disagrees');
-    expect(audit.data).toMatchObject({ kxClose: 59_340, restClose: 59_351, equal: false, sameDecision: false, action: 'fire' });
+    expect(audit.text).toBe('audit | settled close disagrees');
+    expect(audit.data).toMatchObject({ kxClose: 59_340, settledClose: 59_351, equal: false, sameDecision: false, action: 'fire' });
+  });
+});
+
+describe('missed bar', () => {
+  it('no k.x and no settled REST row → explicit "No close data", no order, rule stays armed', async () => {
+    await boot();
+    await svc.arm({ via: 'long-press', line: 59_350 });
+    vi.setSystemTime(T0 + M + 40_000);
+    watcher.emit('missed', { openTime: T0 });
+    expect(svc.store.state.log.at(-1)!.text).toBe('No close data | stop on Binance');
+    expect(x.count('reduceOnlyClose')).toBe(0);
+    expect(svc.rule).not.toBeNull();
+    watcher.close({ openTime: T0, close: 1, source: 'ws' }); // a late k.x can't fire a missed bar
+    await vi.advanceTimersByTimeAsync(10);
+    expect(x.count('reduceOnlyClose')).toBe(0);
   });
 });

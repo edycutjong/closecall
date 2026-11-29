@@ -25,10 +25,11 @@ export interface WatcherLike {
   on(ev: 'tick', fn: (t: Tick) => void): unknown;
   on(ev: 'close', fn: (b: ClosedBar) => void): unknown;
   on(ev: 'status', fn: (s: unknown) => void): unknown;
+  on(ev: 'missed', fn: (m: { openTime: number }) => void): unknown;
 }
 
 export interface ServiceOptions {
-  exchange: ExchangePort & { klines?(symbol: string, interval: string, limit?: number): Promise<any[][]>; syncTime?(): Promise<number> };
+  exchange: ExchangePort & { klines?(symbol: string, interval: string, limit?: number, startTime?: number): Promise<any[][]>; syncTime?(): Promise<number> };
   store: Store;
   watcherFactory?: (symbol: string, interval: Interval, now: () => number) => WatcherLike;
   /** Write per-fire timing evidence (boundary → order accepted) to build/evidence/fires/. */
@@ -114,6 +115,7 @@ export class CloseCallService extends EventEmitter {
       void this.onBarClose(b);
     });
     w.on('status', () => this.emit('state'));
+    w.on('missed', (m: { openTime: number }) => this.onMissed(m.openTime));
     w.start();
     this.watcher = w;
   }
@@ -303,6 +305,14 @@ export class CloseCallService extends EventEmitter {
     return res;
   }
 
+  /** No k.x and no settled REST row: say so (never a silent skip). The exchange-held disaster stop still protects. */
+  private onMissed(openTime: number): void {
+    const r = this.rule;
+    if (!r || String(openTime) in r.decided || boundaryOf(openTime, r.interval) <= r.armedAt) return;
+    r.decided[String(openTime)] = 'missed';
+    this.setResult('missed', 'No close data | stop on Binance', { barOpenTime: openTime, stopPrice: r.stop.stopPrice });
+  }
+
   /** k.x (or REST fallback) → decide → persist → close. Never before boundary + grace. */
   async onBarClose(bar: ClosedBar): Promise<void> {
     const r = this.rule;
@@ -383,23 +393,24 @@ export class CloseCallService extends EventEmitter {
   }
 
   /**
-   * Decision audit (measured P1a: on testnet the k.x close and the final REST row differ on some 1m bars). At boundary
-   * + 3.5 s re-read the closed REST row and record whether it would have reached the same decision. Audit only — the
-   * decision already made stands (one decision per bar); disagreements are logged and kept as evidence.
+   * Decision audit. Measured in P1a (evidence/fallback-parity-*-settled.json): the k.x close matched the settled testnet
+   * candle on every bar, while a REST row read at boundary + 3 s was stale on several. So the audit compares the
+   * decision against the SETTLED row (startTime query at boundary + 65 s). Audit only — the decision already made
+   * stands (one decision per bar); a disagreement is logged and kept as evidence.
    */
   private scheduleAudit(r: ArmedRule, bar: ClosedBar, action: string): void {
     if (!this.x.klines) return;
-    const due = boundaryOf(bar.openTime, r.interval) + 3_500 - this.now();
+    const due = boundaryOf(bar.openTime, r.interval) + 65_000 - this.now();
     setTimeout(async () => {
       try {
-        const rows = await this.x.klines!(r.symbol, r.interval, 2);
+        const rows = await this.x.klines!(r.symbol, r.interval, 1, bar.openTime);
         const row = rows.find((x) => Number(x[0]) === bar.openTime);
         if (!row) return;
         const restClose = Number(row[4]);
         const restBreach = isBreach(r.side, restClose, r.line);
         const wsBreach = isBreach(r.side, bar.close, r.line);
-        const rec = { barOpenTime: bar.openTime, ruleId: r.id, side: r.side, line: r.line, kxClose: bar.close, restClose, equal: restClose === bar.close, sameDecision: restBreach === wsBreach, action };
-        this.store.log('audit', rec.sameDecision ? 'audit | REST agrees' : 'audit | REST close disagrees', rec, this.now());
+        const rec = { barOpenTime: bar.openTime, ruleId: r.id, side: r.side, line: r.line, kxClose: bar.close, settledClose: restClose, equal: restClose === bar.close, sameDecision: restBreach === wsBreach, action };
+        this.store.log('audit', rec.sameDecision ? 'audit | settled close agrees' : 'audit | settled close disagrees', rec, this.now());
         if (this.opts.fireEvidence) {
           mkdirSync(EVIDENCE_DIR, { recursive: true });
           appendFileSync(join(EVIDENCE_DIR, 'decision-audit.jsonl'), JSON.stringify({ at: new Date().toISOString(), ...rec }) + '\n');

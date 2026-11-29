@@ -73,7 +73,7 @@ export interface Rule {
   /** barOpenTime → veto. A veto applies to that bar only; the rule stays armed. */
   vetoes: Record<string, Veto>;
   /** bars already decided (idempotency: one decision, at most one order, per rule + bar). */
-  decided: Record<string, Decision['action']>;
+  decided: Record<string, Decision['action'] | 'missed'>;
 }
 
 export type Phase =
@@ -96,7 +96,7 @@ export function phaseAt(rule: Pick<Rule, 'interval' | 'decided' | 'armedAt'>, no
   // ...but only if it closed after the rule was armed (a bar that closed before arming is not ours).
   if (prevBoundary > rule.armedAt && !(String(prevOpen) in rule.decided) && now - prevBoundary < ms) {
     if (now < prevBoundary + GRACE_MS) return { kind: 'grace', barOpenTime: prevOpen, boundary: prevBoundary, msLeft: 0 };
-    if (now < prevBoundary + Math.max(GRACE_MS, KX_FALLBACK_MS) + 30_000) return { kind: 'reading', barOpenTime: prevOpen, boundary: prevBoundary };
+    if (now < prevBoundary + KX_FALLBACK_MS + 34_000) return { kind: 'reading', barOpenTime: prevOpen, boundary: prevBoundary };
   }
   const boundary = currentOpen + ms;
   const win = finalWindowMs(rule.interval);
@@ -158,7 +158,7 @@ export type Decision =
 export type DecideResult =
   | Decision
   | { action: 'wait'; until: number }
-  | { action: 'duplicate'; previous: Decision['action'] }
+  | { action: 'duplicate'; previous: Decision['action'] | 'missed' }
   | { action: 'before-arm' };
 
 /**

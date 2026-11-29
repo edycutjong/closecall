@@ -1,0 +1,120 @@
+{
+  "what": "Which close is right? k.x (stream) vs REST row at boundary + 3 s, both checked against the settled testnet kline re-read later",
+  "source": "fallback-parity-btcusdt-1m-12bars.json",
+  "settledReadAt": "2026-11-29T00:51:57.638Z",
+  "settledUrl": "https://testnet.binancefuture.com/fapi/v1/klines?symbol=BTCUSDT&interval=1m&startTime=1795912740000&limit=12",
+  "bars": 12,
+  "kxMatchesSettled": 12,
+  "restAt3sMatchesSettled": 7,
+  "maxRestAt3sGap": 14.4,
+  "rows": [
+    {
+      "openTimeUtc": "2026-11-29T00:39:00.000Z",
+      "kxClose": 59181.8,
+      "restAt3s": 59172.6,
+      "settledClose": 59181.8,
+      "kxMatchesSettled": true,
+      "restAt3sMatchesSettled": false,
+      "restAt3sGap": -9.2
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:40:00.000Z",
+      "kxClose": 59172.4,
+      "restAt3s": 59172.6,
+      "settledClose": 59172.4,
+      "kxMatchesSettled": true,
+      "restAt3sMatchesSettled": false,
+      "restAt3sGap": 0.2
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:41:00.000Z",
+      "kxClose": 59172.4,
+      "restAt3s": 59172.4,
+      "settledClose": 59172.4,
+      "kxMatchesSettled": true,
+      "restAt3sMatchesSettled": true,
+      "restAt3sGap": 0
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:42:00.000Z",
+      "kxClose": 59180,
+      "restAt3s": 59180,
+      "settledClose": 59180,
+      "kxMatchesSettled": true,
+      "restAt3sMatchesSettled": true,
+      "restAt3sGap": 0
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:43:00.000Z",
+      "kxClose": 59180,
+      "restAt3s": 59180,
+      "settledClose": 59180,
+      "kxMatchesSettled": true,
+      "restAt3sMatchesSettled": true,
+      "restAt3sGap": 0
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:44:00.000Z",
+      "kxClose": 59172.5,
+      "restAt3s": 59172.5,
+      "settledClose": 59172.5,
+      "kxMatchesSettled": true,
+      "restAt3sMatchesSettled": true,
+      "restAt3sGap": 0
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:45:00.000Z",
+      "kxClose": 59180,
+      "restAt3s": 59180,
+      "settledClose": 59180,
+      "kxMatchesSettled": true,
+      "restAt3sMatchesSettled": true,
+      "restAt3sGap": 0
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:46:00.000Z",
+      "kxClose": 59189,
+      "restAt3s": 59187.5,
+      "settledClose": 59189,
+      "kxMatchesSettled": true,
+      "restAt3sMatchesSettled": false,
+      "restAt3sGap": -1.5
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:47:00.000Z",
+      "kxClose": 59205.1,
+      "restAt3s": 59213.2,
+      "settledClose": 59205.1,
+      "kxMatchesSettled": true,
+      "restAt3sMatchesSettled": false,
+      "restAt3sGap": 8.1
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:48:00.000Z",
+      "kxClose": 59199.1,
+      "restAt3s": 59199.1,
+      "settledClose": 59199.1,
+      "kxMatchesSettled": true,
+      "restAt3sMatchesSettled": true,
+      "restAt3sGap": 0
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:49:00.000Z",
+      "kxClose": 59187.2,
+      "restAt3s": 59187.2,
+      "settledClose": 59187.2,
+      "kxMatchesSettled": true,
+      "restAt3sMatchesSettled": true,
+      "restAt3sGap": 0
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:50:00.000Z",
+      "kxClose": 59199.1,
+      "restAt3s": 59213.5,
+      "settledClose": 59199.1,
+      "kxMatchesSettled": true,
+      "restAt3sMatchesSettled": false,
+      "restAt3sGap": 14.4
+    }
+  ]
+}

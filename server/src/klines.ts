@@ -3,6 +3,9 @@ import WebSocket from 'ws';
 import { TESTNET_REST, TESTNET_WS } from './config.js';
 import { boundaryOf, barOpenAt, INTERVAL_MS, KX_FALLBACK_MS, type ClosedBar, type Interval } from './engine.js';
 
+/** Gaps between REST reads in the fallback: first at boundary + 3 s, then +2, +3, +5, +8, +13 s (last read ≈ boundary + 34 s). */
+export const FALLBACK_READ_GAPS_MS = [0, 2000, 3000, 5000, 8000, 13000];
+
 export interface Tick {
   price: number;
   openTime: number;
@@ -56,6 +59,7 @@ export function closedRowFromRest(rows: any[][], openTime: number, interval: Int
  *   'tick'  (Tick)      every stream message (≈ every 250 ms on testnet)
  *   'close' (ClosedBar) once per bar — from k.x=true, or from the REST row if k.x has not arrived 3 s after the boundary
  *   'status' ({ws: 'open'|'closed'|'disabled', fallbacks})
+ *   'missed' ({openTime, reads}) no k.x and no settled REST row by boundary + ~34 s
  */
 export class KlineWatcher extends EventEmitter {
   readonly symbol: string;
@@ -68,6 +72,8 @@ export class KlineWatcher extends EventEmitter {
   private fallbackTimer: NodeJS.Timeout | null = null;
   lastTick: Tick | null = null;
   fallbacks = 0;
+  /** The REST reads behind the last fallback decision (for evidence). */
+  lastFallbackReads: Array<{ at: number; close: number | null }> = [];
   wsState: 'open' | 'closed' | 'disabled' = 'closed';
 
   constructor(opts: KlineWatcherOptions) {
@@ -148,27 +154,39 @@ export class KlineWatcher extends EventEmitter {
     }, Math.max(0, due - now));
   }
 
-  /** Public for tests and the forced-fallback evidence run. */
-  async fallbackFor(openTime: number, attempt = 0): Promise<ClosedBar | null> {
-    if (this.emitted.has(openTime)) return null;
-    try {
-      const url = `${this.opts.restBase ?? TESTNET_REST}/fapi/v1/klines?symbol=${this.symbol}&interval=${this.interval}&limit=2`;
-      const res = await (this.opts.fetchImpl ?? fetch)(url);
-      const rows = (await res.json()) as any[][];
-      const bar = closedRowFromRest(rows, openTime, this.interval, this.opts.now());
-      if (bar) {
+  /**
+   * REST fallback for a bar whose k.x has not arrived by boundary + 3 s. Measured on testnet (P1a,
+   * evidence/fallback-parity-*-settled.json): a row read right after the boundary can be stale, so a close is accepted
+   * only when TWO consecutive reads (startTime query, ≥ 2 s apart) agree. A k.x arriving meanwhile wins.
+   * Public for tests and the forced-fallback evidence run.
+   */
+  async fallbackFor(openTime: number): Promise<ClosedBar | null> {
+    let prev: number | null = null;
+    const reads: Array<{ at: number; close: number | null }> = [];
+    for (const wait of FALLBACK_READ_GAPS_MS) {
+      if (wait) await new Promise((r) => setTimeout(r, wait));
+      if (this.emitted.has(openTime) || this.stopped) return null;
+      let close: number | null = null;
+      try {
+        const url = `${this.opts.restBase ?? TESTNET_REST}/fapi/v1/klines?symbol=${this.symbol}&interval=${this.interval}&startTime=${openTime}&limit=1`;
+        const rows = (await (await (this.opts.fetchImpl ?? fetch)(url)).json()) as any[][];
+        close = closedRowFromRest(rows, openTime, this.interval, this.opts.now())?.close ?? null;
+      } catch {
+        close = null;
+      }
+      reads.push({ at: this.opts.now(), close });
+      if (close !== null && prev !== null && close === prev) {
         if (this.emitted.has(openTime)) return null; // k.x won the race while we fetched
+        const bar: ClosedBar = { openTime, close, source: 'rest' };
         this.fallbacks++;
+        this.lastFallbackReads = reads;
         this.emitClose(bar);
         return bar;
       }
-    } catch {
-      /* retried below */
+      prev = close;
     }
-    if (attempt < 3 && !this.stopped) {
-      await new Promise((r) => setTimeout(r, 1000));
-      return this.fallbackFor(openTime, attempt + 1);
-    }
+    this.lastFallbackReads = reads;
+    if (!this.emitted.has(openTime) && !this.stopped) this.emit('missed', { openTime, reads });
     return null;
   }
 }

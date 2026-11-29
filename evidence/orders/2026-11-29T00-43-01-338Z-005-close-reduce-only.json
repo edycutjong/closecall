@@ -1,0 +1,37 @@
+{
+  "endpoint": "POST /fapi/v1/order",
+  "host": "https://testnet.binancefuture.com",
+  "request": {
+    "symbol": "BTCUSDT",
+    "side": "SELL",
+    "type": "MARKET",
+    "quantity": "0.0020",
+    "reduceOnly": "true",
+    "newClientOrderId": "cc-b581e0f609-1795912920000",
+    "newOrderRespType": "RESULT"
+  },
+  "response": {
+    "orderId": 28699768152,
+    "symbol": "BTCUSDT",
+    "status": "FILLED",
+    "clientOrderId": "cc-b581e0f609-1795912920000",
+    "price": "0.00",
+    "origQty": "0.0020",
+    "executedQty": "0.0020",
+    "cumQty": "0.0020",
+    "timeInForce": "GTC",
+    "type": "MARKET",
+    "reduceOnly": true,
+    "closePosition": false,
+    "side": "SELL",
+    "positionSide": "BOTH",
+    "stopPrice": "0.00",
+    "workingType": "CONTRACT_PRICE",
+    "priceProtect": false,
+    "origType": "MARKET",
+    "priceMatch": "NONE",
+    "selfTradePreventionMode": "EXPIRE_MAKER",
+    "goodTillDate": 0,
+    "updateTime": 1795912981248
+  }
+}

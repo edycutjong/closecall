@@ -358,8 +358,8 @@ export class BinanceClient {
   }
 
   /** Keyless: last two klines, for the k.x REST fallback. */
-  async klines(symbol: string, interval: string, limit = 2): Promise<any[][]> {
-    return (await this.request('GET', '/fapi/v1/klines', { symbol, interval, limit }, false)) as any[][];
+  async klines(symbol: string, interval: string, limit = 2, startTime?: number): Promise<any[][]> {
+    return (await this.request('GET', '/fapi/v1/klines', { symbol, interval, limit, startTime }, false)) as any[][];
   }
 }
 
