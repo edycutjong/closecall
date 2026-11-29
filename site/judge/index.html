@@ -4,177 +4,951 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Close Call: judge guide</title>
-<meta name="description" content="Everything a judge needs in one page: the claim, a 30-second path with no setup, the real Binance testnet receipt, the reproduce command and the honest limits.">
+<meta name="description" content="One page for judges: the claim, a 30-second path with no setup, the real Binance testnet receipt on a time axis, the reproduce command and the honest limits.">
+<meta name="author" content="edycutjong">
 <meta name="theme-color" content="#0B0F0C">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icon-512.png">
 <link rel="canonical" href="https://closecall.edycu.dev/judge/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Close Call">
 <meta property="og:title" content="Close Call: judge guide">
-<meta property="og:description" content="The claim, a 30-second path, the real testnet receipt, reproduce, limits.">
+<meta property="og:description" content="The claim, a 30-second path, the real testnet receipt on a time axis, reproduce, limits.">
 <meta property="og:url" content="https://closecall.edycu.dev/judge/">
 <meta property="og:image" content="https://closecall.edycu.dev/assets/og-image-1200.png?v=ee42eec">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Close Call: a stop that waits for the candle to close, shown as a real Even G2 simulator frame counting down to the close.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://closecall.edycu.dev/assets/og-image-1200.png?v=ee42eec">
+<link rel="preload" href="../assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'Instrument Serif';src:url(../assets/fonts/instrument-serif-400-latin.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Instrument Serif';src:url(../assets/fonts/instrument-serif-400-italic-latin.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
 @font-face{font-family:'IBM Plex Mono';src:url(../assets/fonts/ibm-plex-mono-400-latin.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'IBM Plex Mono';src:url(../assets/fonts/ibm-plex-mono-500-latin.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(../assets/fonts/ibm-plex-mono-600-latin.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
 :root{
-  --primary:#3CFF8F;--accent:#FFB347;--phosphor-dim:#1F7A4A;
-  --bg-base:#0B0F0C;--bg-lens:#050806;--bg-raised:#101612;--bg-amber:#15120B;
-  --text-hi:#EAF5EE;--text-mid:#A3B8AC;--text-low:#8AA397;
-  --border-subtle:rgba(255,255,255,.08);--border-default:rgba(255,255,255,.15);
+  /* same tokens as the landing page ("The Last Minute"): green = the bar is open / you can still act, amber = the candle closed past the line */
+  --primary:#3CFF8F; --accent:#FFB347; --phosphor-dim:#1F7A4A;
+  --primary-glow:color-mix(in srgb,var(--primary) 35%,transparent);
+  --accent-glow:color-mix(in srgb,var(--accent) 35%,transparent);
+  --bg-base:#0B0F0C; --bg-lens:#050806; --bg-raised:#101612; --bg-amber:#15120B;
+  --text-hi:#EAF5EE; --text-mid:#A3B8AC; --text-low:#8AA397;
+  --border-subtle:rgba(255,255,255,.08); --border-default:rgba(255,255,255,.15);
   --font-display:'Instrument Serif','Times New Roman',serif;
   --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   --ease-out:cubic-bezier(.22,1,.36,1);
+  --wrap:1160px;
+  --gutter:clamp(16px,4vw,40px);
 }
 *,*::before,*::after{box-sizing:border-box}
-html{color-scheme:dark;overflow-x:clip;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg-base);color:var(--text-hi);font-family:var(--font-display);font-size:20px;line-height:1.45;-webkit-font-smoothing:antialiased}
+html{overflow-x:clip;color-scheme:dark;scrollbar-color:var(--phosphor-dim) var(--bg-base);-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg-base);color:var(--text-hi);font-family:var(--font-display);font-size:20px;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 ::selection{background:var(--primary);color:var(--bg-base)}
 :focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:4px}
-a{color:inherit;text-decoration-color:color-mix(in srgb,var(--primary) 45%,transparent);text-underline-offset:3px;transition:color .2s var(--ease-out)}
-a:hover{color:var(--primary)}
+a{color:inherit;text-decoration-color:color-mix(in srgb,var(--primary) 45%,transparent);text-underline-offset:3px;transition:color .2s var(--ease-out),text-decoration-color .2s var(--ease-out)}
+a:hover{color:var(--primary);text-decoration-color:var(--primary)}
 img{max-width:100%;height:auto;display:block}
-code,.mono,pre{font-family:var(--font-mono);font-variant-ligatures:none;font-variant-numeric:tabular-nums}
-code{font-size:.78em;color:var(--primary);background:var(--bg-lens);padding:.1em .35em;border-radius:4px;border:1px solid var(--border-subtle);word-break:break-word}
-.wrap{max-width:920px;margin:0 auto;padding:0 16px}
-.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg-base) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border-subtle)}
-.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:22px}
-.brand em{color:var(--primary)}
-.nav-links{display:flex;gap:16px;font-family:var(--font-mono);font-size:13px;color:var(--text-mid)}
-.nav-links a{text-decoration:none}
-.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
-header.hero{padding:56px 0 28px}
-h1{font-weight:400;font-size:clamp(38px,6vw,64px);line-height:1.04;margin:0 0 18px;letter-spacing:-.01em}
-h1 em{color:var(--primary)}
-.claim{font-size:clamp(20px,2.4vw,24px);color:var(--text-mid);max-width:44ch;margin:0}
-.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;font-family:var(--font-mono);font-size:12px}
-.pill{border:1px solid var(--border-default);border-radius:999px;padding:5px 11px;color:var(--text-mid)}
-.pill.warn{border-color:color-mix(in srgb,var(--accent) 50%,transparent);color:var(--accent)}
-section{padding:30px 0;border-top:1px solid var(--border-subtle)}
-h2{font-weight:400;font-size:32px;margin:0 0 16px;display:flex;align-items:baseline;gap:12px}
-h2 .n{font-family:var(--font-mono);font-size:13px;color:var(--primary);border:1px solid var(--phosphor-dim);border-radius:6px;padding:2px 7px}
-ol.path{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:s}
-ol.path li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:10px;padding:14px 16px}
-ol.path li::before{content:counter(s);font-family:var(--font-mono);font-size:15px;color:var(--bg-base);background:var(--primary);border-radius:8px;width:32px;height:32px;display:grid;place-items:center;font-weight:500}
-ol.path b{font-weight:400;color:var(--text-hi)}
-ol.path span{color:var(--text-mid);font-size:17px;display:block}
-.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-.frames figure{margin:0;background:var(--bg-lens);border:1px solid var(--border-subtle);border-radius:10px;padding:8px}
-.frames figcaption{font-family:var(--font-mono);font-size:11px;color:var(--text-low);margin-top:6px}
-table{width:100%;border-collapse:collapse;font-size:17px}
-th,td{text-align:left;vertical-align:top;padding:11px 10px;border-bottom:1px solid var(--border-subtle)}
-th{font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text-low);width:30%}
-td .mono{font-size:14px;color:var(--text-hi)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
-.stat{background:var(--bg-raised);border:1px solid var(--border-subtle);border-radius:10px;padding:14px}
-.stat .v{font-family:var(--font-mono);font-size:24px;color:var(--primary);font-weight:500}
-.stat .k{font-size:15px;color:var(--text-mid);line-height:1.3;margin-top:4px}
-pre{background:var(--bg-lens);border:1px solid var(--border-subtle);border-radius:10px;padding:14px 16px;font-size:13.5px;line-height:1.6;overflow-x:auto;color:var(--text-hi);margin:0}
-pre .c{color:var(--text-low)}
-.note{color:var(--text-mid);font-size:17px}
-ol.limits{margin:0;padding-left:1.3em;display:grid;gap:8px}
-ol.limits li::marker{font-family:var(--font-mono);color:var(--accent)}
-.links{display:flex;flex-wrap:wrap;gap:10px}
-.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:14px;text-decoration:none;border-radius:8px;padding:10px 16px;border:1px solid var(--border-default);color:var(--text-hi);transition:border-color .2s var(--ease-out),background .2s var(--ease-out),transform .15s var(--ease-out)}
-.btn:hover{border-color:var(--primary);color:var(--primary);transform:translateY(-1px)}
-.btn:active{transform:translateY(0)}
-.btn.primary{background:var(--primary);color:var(--bg-base);border-color:var(--primary)}
-.btn.primary:hover{background:color-mix(in srgb,var(--primary) 85%,white);color:var(--bg-base)}
-footer{padding:30px 0 50px;border-top:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:12px;color:var(--text-low)}
-@media (max-width:720px){
-  .nav-links{display:none}
-  .frames{grid-template-columns:1fr 1fr}
-  .frames figure:last-child{display:none}
-  .stats{grid-template-columns:1fr 1fr}
-  th{width:auto;display:block;border-bottom:0;padding-bottom:0}
-  td{display:block;padding-top:4px}
+code,.mono,pre,kbd{font-family:var(--font-mono);font-variant-ligatures:none;font-variant-numeric:tabular-nums}
+code{font-size:.78em;color:var(--text-hi);background:rgba(60,255,143,.07);border:1px solid rgba(60,255,143,.14);padding:.06em .36em;border-radius:5px;overflow-wrap:anywhere}
+b,strong{font-weight:400;color:var(--text-hi)}
+.n{font-family:var(--font-mono);font-style:normal;font-size:.8em;white-space:nowrap;letter-spacing:-.03em;font-variant-numeric:tabular-nums;font-variant-ligatures:none}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gutter)}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--primary);color:#05140B;padding:8px 14px;border-radius:6px;font-family:var(--font-mono);font-size:14px;text-decoration:none}
+.skip:focus{left:12px}
+
+/* ---------- nav */
+.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg-base) 84%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border-subtle)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:24px;letter-spacing:-.01em;white-space:nowrap}
+.brand img{width:28px;height:28px;border-radius:7px}
+.brand em{color:var(--primary);font-style:italic}
+.brandrow{display:flex;align-items:center;gap:10px}
+.brandrow .tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.mini{display:flex;gap:4px;font-family:var(--font-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.mini a{position:relative;text-decoration:none;color:var(--text-mid);padding:8px 9px;border-radius:999px;white-space:nowrap;transition:color .2s var(--ease-out),background .2s var(--ease-out)}
+.mini a:hover{color:var(--text-hi);background:rgba(255,255,255,.05)}
+.mini a[aria-current="true"]{color:var(--primary);background:rgba(60,255,143,.09)}
+.nav-cta{flex:none}
+@media (max-width:1060px){
+  html{scroll-padding-top:112px}
+  .nav-in{flex-wrap:wrap;height:auto;padding-top:10px;row-gap:0}
+  .mini{order:3;flex:1 0 100%;overflow-x:auto;scrollbar-width:none;padding:4px 0 8px;margin:0 calc(-1 * var(--gutter));padding-inline:calc(var(--gutter) - 9px);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--gutter),#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 var(--gutter),#000 calc(100% - 28px),transparent)}
+  .mini::-webkit-scrollbar{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:420px){.brandrow .tag{display:none}}
+
+/* ---------- buttons */
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-mono);font-size:14px;font-weight:500;letter-spacing:.02em;text-decoration:none;padding:11px 18px;border-radius:999px;border:1px solid var(--border-default);color:var(--text-hi);background:transparent;cursor:pointer;transition:transform .18s var(--ease-out),background .2s var(--ease-out),border-color .2s var(--ease-out),color .2s var(--ease-out),box-shadow .2s var(--ease-out);white-space:nowrap}
+.btn svg{width:16px;height:16px;flex:none}
+.btn:hover{border-color:var(--primary);color:var(--primary);background:rgba(60,255,143,.06);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn-solid{background:var(--primary);color:#05140B;border-color:var(--primary)}
+.btn-solid:hover{background:#6BFFAD;color:#05140B;border-color:#6BFFAD;box-shadow:0 0 28px -4px var(--primary-glow)}
+.btn-sm{padding:7px 13px;font-size:12.5px}
+.btn small{font-weight:400;opacity:.75;font-size:.9em}
+
+/* ---------- shared section chrome */
+section{padding:clamp(56px,6.4vw,92px) 0;border-top:1px solid var(--border-subtle)}
+.eyebrow{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--primary);margin:0 0 16px;display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor;opacity:.7;flex:none}
+.eyebrow .idx{color:var(--text-low)}
+h1,h2,h3{font-weight:400;margin:0}
+h2{font-size:clamp(2.1rem,3.9vw,3.3rem);line-height:1.02;letter-spacing:-.015em;margin:0 0 16px;text-wrap:balance}
+h2 em{font-style:italic;color:var(--primary)}
+h2 em.amber{color:var(--accent)}
+h3{font-size:24px;line-height:1.15;letter-spacing:-.005em}
+.lede{font-size:clamp(18.5px,1.45vw,21px);color:var(--text-mid);max-width:64ch;margin:0 0 34px;text-wrap:pretty}
+.lede b{color:var(--text-hi)}
+.fine{font-family:var(--font-mono);font-size:12px;line-height:1.65;color:var(--text-low);margin:16px 0 0;max-width:110ch}
+.fine a{color:var(--text-mid)}
+
+/* ---------- hero */
+.hero{position:relative;overflow:hidden;isolation:isolate;padding:clamp(36px,5vw,76px) 0 clamp(52px,6vw,88px);border-top:0}
+.hero-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(48% 64% at 82% 30%,color-mix(in srgb,var(--accent) 7%,transparent) 0%,transparent 70%),
+  radial-gradient(60% 70% at 0% 0%,color-mix(in srgb,var(--phosphor-dim) 18%,transparent) 0%,transparent 70%),
+  repeating-linear-gradient(to bottom,rgba(60,255,143,.022) 0 1px,transparent 1px 4px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:clamp(28px,4.4vw,72px);align-items:start}
+h1{font-size:clamp(2.55rem,5.5vw,5.15rem);line-height:.96;letter-spacing:-.02em;margin:0 0 26px;text-wrap:balance}
+h1 em{font-style:italic;color:var(--accent);text-shadow:0 0 34px var(--accent-glow)}
+h1 .soft{color:var(--text-mid)}
+h1 .l{display:block}
+h1 em{white-space:nowrap}
+@media (max-width:980px){h1 .l{display:inline}}
+.claim{font-size:clamp(19px,1.5vw,21.5px);line-height:1.5;color:var(--text-mid);margin:0 0 28px;max-width:56ch;text-wrap:pretty}
+.claim b{color:var(--text-hi)}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 26px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none;font-family:var(--font-mono);font-size:12px}
+.pills li{border:1px solid var(--border-default);border-radius:999px;padding:5px 11px;color:var(--text-mid)}
+.pills li.w{border-color:color-mix(in srgb,var(--accent) 50%,transparent);color:var(--accent)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.js .hero .rv{animation:rise .8s var(--ease-out) both}
+.js .hero .rv:nth-child(2){animation-delay:.08s}.js .hero .rv:nth-child(3){animation-delay:.16s}.js .hero .rv:nth-child(4){animation-delay:.24s}.js .hero .rv:nth-child(5){animation-delay:.32s}
+.js .hero .ticket{animation:rise .9s .25s var(--ease-out) both}
+
+/* the receipt ticket */
+.ticket{position:relative;font-family:var(--font-mono);font-size:13px;line-height:1.5;color:var(--text-mid);background:linear-gradient(180deg,rgba(255,179,71,.035),transparent 40%),#090C0A;border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 30px 80px -34px #000,0 0 110px -60px var(--accent-glow)}
+.tk-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px 13px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase}
+.tk-head h2{font-family:var(--font-mono);font-size:11.5px;line-height:1.4;letter-spacing:.16em;margin:0;color:var(--accent);text-wrap:nowrap}
+.tk-head span{color:var(--text-low)}
+.tk-meta{margin:0;padding:0 20px 14px;font-size:12px;color:var(--text-low)}
+.tk-cut{position:relative;height:1px;margin:0 20px;background:repeating-linear-gradient(to right,rgba(255,255,255,.2) 0 5px,transparent 5px 10px)}
+.tk-cut::before,.tk-cut::after{content:"";position:absolute;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--bg-base);border:1px solid rgba(255,255,255,.12)}
+.tk-cut::before{left:-29px;clip-path:inset(0 0 0 50%)}
+.tk-cut::after{right:-29px;clip-path:inset(0 50% 0 0)}
+.tk{margin:0;padding:6px 20px}
+.tk-row{display:grid;grid-template-columns:7.6em minmax(0,1fr);gap:4px 14px;padding:11px 0;border-bottom:1px solid var(--border-subtle)}
+.tk-row:last-child{border-bottom:0}
+.tk-row dt{color:var(--text-low);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding-top:2px}
+.tk-row dd{margin:0;color:var(--text-hi)}
+.tk-row dd .ok{color:var(--primary)}
+.tk-steps{list-style:none;margin:6px 0 0;padding:0}
+.tk-steps li{display:flex;justify-content:space-between;gap:12px;padding:2px 0;color:var(--text-mid)}
+.tk-steps li span:last-child{color:var(--text-hi);white-space:nowrap}
+.tk-steps li.fill{color:var(--accent)}
+.tk-steps li.fill span:last-child{color:var(--accent);font-weight:500}
+.tk-order{display:block;margin-top:8px;font-size:12px;color:var(--text-low)}
+.tk-order b{color:var(--text-hi);font-weight:500;letter-spacing:.02em}
+.tk-foot{display:flex;flex-wrap:wrap;gap:4px 14px;padding:13px 20px 16px;font-size:12px;color:var(--text-low)}
+.tk-foot a{color:var(--text-mid)}
+@media (max-width:980px){.hero-grid{grid-template-columns:minmax(0,1fr)}.ticket{max-width:620px}}
+@media (max-width:420px){.tk-row{grid-template-columns:minmax(0,1fr)}.tk-head,.tk-meta,.tk-foot{padding-left:16px;padding-right:16px}.tk{padding:6px 16px}.tk-cut{margin:0 16px}.tk-cut::before{left:-25px}.tk-cut::after{right:-25px}}
+
+/* ---------- 01 path */
+.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s}
+.step{position:relative;counter-increment:s;display:flex;flex-direction:column;gap:10px;padding:20px 20px 18px;border:1px solid var(--border-subtle);border-radius:16px;background:#0D120E;transition:border-color .25s var(--ease-out),transform .25s var(--ease-out),background .25s}
+.step:hover,.step:focus-within{border-color:rgba(60,255,143,.34);background:#0F1510}
+.step:not(.multi):hover{transform:translateY(-2px)}
+.step::before{content:counter(s,decimal-leading-zero);font-family:var(--font-mono);font-size:12px;color:var(--primary);letter-spacing:.08em}
+.step h3{font-size:22px}
+.step h3 a{text-decoration:none}
+.step:not(.multi) h3 a::after{content:"";position:absolute;inset:0;border-radius:16px}
+.step:not(.multi) h3 a:focus-visible{outline:none}
+.step:not(.multi) h3 a:focus-visible::after{outline:2px solid var(--primary);outline-offset:3px}
+.step p{margin:0;font-size:17px;line-height:1.42;color:var(--text-mid)}
+.step .meta{margin-top:auto;padding-top:6px;font-family:var(--font-mono);font-size:11.5px;color:var(--text-low);letter-spacing:.04em}
+.step.multi .links{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--font-mono);font-size:13px}
+.step.multi .links a{position:relative;z-index:1}
+@media (max-width:980px){.path{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.path{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- 02 receipt: the close bar on a real time axis */
+.tl{margin:0;border:1px solid var(--border-subtle);border-radius:18px;padding:clamp(16px,2.4vw,28px);background:linear-gradient(180deg,rgba(255,179,71,.025),transparent 50%),#090D0A}
+.tl-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px 24px;margin-bottom:12px}
+.tl-cap{margin:0;font-family:var(--font-mono);font-size:12.5px;color:var(--text-mid);max-width:62ch}
+.tl-cap b{color:var(--accent);font-weight:500}
+.tl-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.tl-readout{font-family:var(--font-mono);font-size:13px;color:var(--text-hi);min-width:15ch;text-align:right;font-variant-numeric:tabular-nums}
+.tl-readout i{font-style:normal;color:var(--text-low)}
+.tl-axis,.tl-row{display:grid;grid-template-columns:minmax(0,21rem) minmax(0,1fr) 6.4rem;column-gap:20px}
+.tl-axis{height:44px}
+.tl-axis .ax{grid-column:2;position:relative;font-family:var(--font-mono);font-size:11px;color:var(--text-low)}
+.ax>span{position:absolute;bottom:5px;transform:translateX(-50%);white-space:nowrap}
+.ax>span.l0{transform:none}.ax>span.l4{transform:translateX(-100%)}
+.ax .an{bottom:auto;top:2px;letter-spacing:.06em;text-transform:uppercase;font-size:10.5px}
+.ax .an.c{transform:none;color:var(--accent)}
+.ax .an.g{color:var(--primary)}
+.tl-rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--border-subtle)}
+.tl-row{border-bottom:1px solid var(--border-subtle);min-height:60px}
+.tl-lab{align-self:center;padding:11px 0}
+.tl-src{display:block;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-low);margin-bottom:2px}
+.tl-ev{display:block;font-size:17.5px;line-height:1.3;color:var(--text-hi)}
+.tl-ev q{font-family:var(--font-mono);font-size:.74em;color:var(--primary);quotes:"\201C" "\201D"}
+.tl-t{align-self:center;text-align:right;font-family:var(--font-mono);font-size:14px;color:var(--text-hi);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl-t small{display:block;font-size:10.5px;color:var(--text-low);letter-spacing:.04em}
+.tl-track{--x:calc(var(--t,0) / 2000 * 100%);--f:calc(var(--fill,var(--t,0)) / 2000 * 100%);position:relative;min-height:36px;
+  background:
+    linear-gradient(var(--accent),var(--accent)) 0 0/2px 100% no-repeat,
+    repeating-linear-gradient(to bottom,rgba(234,245,238,.34) 0 3px,transparent 3px 7px) 50% 0/1px 100% no-repeat,
+    linear-gradient(to right,rgba(255,255,255,.055) 1px,transparent 1px) 0 0/25% 100%;
+  box-shadow:inset -1px 0 0 rgba(255,255,255,.055)}
+.tl-track::after{content:"";position:absolute;top:0;bottom:0;left:calc(var(--now,2000) / 2000 * 100%);width:1px;background:var(--text-hi);box-shadow:0 0 10px rgba(234,245,238,.6);opacity:0;transition:opacity .2s}
+.tl.playing .tl-track::after{opacity:.9}
+.stem{position:absolute;left:0;top:50%;height:2px;margin-top:-1px;width:var(--f);border-radius:2px;background:color-mix(in srgb,var(--c) 38%,transparent)}
+.dot{position:absolute;top:50%;left:var(--x);width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px #090D0A,0 0 16px var(--c);transition:transform .25s var(--ease-out),opacity .2s}
+.tl-row{--c:var(--accent)}
+.tl-row.gl{--c:var(--primary)}
+.tl-row.gl .dot{background:#090D0A;border:2px solid var(--c)}
+.tl-row.fill .dot{width:15px;height:15px;margin:-7.5px 0 0 -7.5px}
+.tl-row.fill .tl-ev,.tl-row.fill .tl-t{color:var(--accent)}
+.tl-row.grace{--c:var(--primary)}
+.tl-row.grace .band{position:absolute;left:2px;top:50%;height:14px;margin-top:-7px;width:calc(var(--f) - 2px);max-width:calc(50% - 2px);border-radius:0 3px 3px 0;background:linear-gradient(90deg,rgba(60,255,143,.07),rgba(60,255,143,.26));border-right:2px solid var(--primary)}
+.js .tl-row:not(.on) .dot{opacity:0;transform:scale(.3)}
+.js .tl-row.grace:not(.on) .band{opacity:0}
+.tl-foot{display:flex;flex-wrap:wrap;gap:6px 22px;margin:16px 0 0;padding:0;list-style:none;font-family:var(--font-mono);font-size:11.5px;color:var(--text-low)}
+.tl-foot i{display:inline-block;vertical-align:middle;margin-right:8px}
+.tl-foot .k1{width:2px;height:13px;background:var(--accent)}
+.tl-foot .k2{width:1px;height:13px;background:repeating-linear-gradient(to bottom,var(--text-hi) 0 3px,transparent 3px 6px)}
+.tl-foot .k3{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.tl-foot .k4{width:10px;height:10px;border-radius:50%;border:2px solid var(--primary)}
+@media (max-width:760px){
+  .tl-axis,.tl-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"lab t" "track track";column-gap:12px}
+  .tl-axis{grid-template-areas:"ax ax";height:40px}
+  .tl-axis .ax{grid-area:ax}
+  .tl-lab{grid-area:lab;padding:12px 0 6px}
+  .tl-t{grid-area:t;align-self:start;padding-top:12px}
+  .tl-track{grid-area:track;min-height:24px;margin-bottom:12px}
+  .tl-ev{font-size:17px}
+  .tl-readout{text-align:left}
+  .ax .l1,.ax .l3{display:none}
+}
+@media (max-width:420px){.ax .an .lg{display:none}}
+
+.proofs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.pc{border:1px solid var(--border-subtle);border-radius:16px;background:#0D120E;padding:20px 20px 18px;min-width:0}
+.pc.veto{border-color:rgba(60,255,143,.22)}
+.pc.kill{border-color:rgba(255,179,71,.24);background:linear-gradient(180deg,rgba(255,179,71,.04),transparent 60%),#0D120E}
+.pc-k{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-low);margin:0 0 8px}
+.pc h3{margin-bottom:12px}
+.pc.veto h3 em{font-style:normal;color:var(--primary)}
+.pc.kill h3 em{font-style:normal;color:var(--accent)}
+.log{list-style:none;margin:0;padding:0;font-family:var(--font-mono);font-size:12.5px;line-height:1.5;color:var(--text-mid)}
+.log li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px solid var(--border-subtle)}
+.log li:first-child{border-top:0}
+.log .tm{color:var(--text-low);white-space:nowrap}
+.log b{color:var(--text-hi);font-weight:500}
+.log .g{color:var(--primary)}.log .a{color:var(--accent)}
+.pc .src{margin:12px 0 0;font-family:var(--font-mono);font-size:11.5px;color:var(--text-low);overflow-wrap:anywhere}
+.pc .src a{color:var(--text-mid)}
+pre.raw{margin:0;padding:0;font-size:12px;line-height:1.6;color:var(--text-mid);white-space:pre-wrap;overflow-wrap:anywhere}
+pre.raw b{font-weight:500;color:var(--accent)}
+pre.raw .c{color:var(--text-low)}
+.staged{display:flex;gap:14px;align-items:flex-start;margin:18px 0 0;padding:14px 18px;border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent);border-radius:14px;background:var(--bg-amber);font-size:17px;line-height:1.45;color:var(--text-mid)}
+.staged .tagw{flex:none;font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);border-radius:999px;padding:3px 9px;margin-top:2px}
+@media (max-width:980px){.proofs{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.staged{flex-direction:column;gap:8px}}
+
+/* ---------- 03 frames */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 28px;align-items:start;padding:26px 0 30px;border-top:1px solid var(--border-subtle)}
+.strip-h{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px}
+.strip:last-of-type{border-bottom:1px solid var(--border-subtle)}
+.strip-h h3{font-size:24px}
+.strip-h h3 em{font-style:normal}
+.strip.s1 .strip-h h3 em{color:var(--primary)}
+.strip.s2 .strip-h h3 em{color:var(--accent)}
+.strip-h p{margin:0;font-family:var(--font-mono);font-size:12px;line-height:1.55;color:var(--text-low)}
+.fr{position:relative;margin:0;min-width:0}
+.fr+.fr::before{content:"→";position:absolute;left:-20px;top:calc(25% - 10px);font-family:var(--font-mono);font-size:14px;color:var(--text-low)}
+.zoom{all:unset;display:block;width:100%;cursor:zoom-in;border-radius:14px}
+.zoom:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.lens{display:block;position:relative;aspect-ratio:2/1;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,rgba(60,255,143,.05),transparent 60%),var(--bg-lens);border:1px solid rgba(60,255,143,.16);box-shadow:inset 0 0 0 5px rgba(255,255,255,.012),inset 0 1px 0 rgba(255,255,255,.05);overflow:hidden;transition:border-color .25s var(--ease-out),box-shadow .25s var(--ease-out)}
+.lens::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;opacity:.5}
+.lens img{position:absolute;inset:4% 3.2%;width:93.6%;height:92%;object-fit:contain;filter:brightness(1.12) drop-shadow(0 0 3px rgba(60,255,143,.65)) drop-shadow(0 0 14px rgba(60,255,143,.25))}
+.zoom:hover .lens{border-color:rgba(60,255,143,.42);box-shadow:inset 0 0 0 5px rgba(255,255,255,.012),0 0 44px -18px var(--primary-glow)}
+.fr.end .lens{border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+.fr figcaption{margin-top:10px}
+.fr figcaption b{display:block;font-size:17px;line-height:1.3}
+.fr figcaption>span{display:block;margin-top:3px;font-family:var(--font-mono);font-size:11.5px;color:var(--text-low)}
+@media (max-width:860px){
+  .strip{grid-template-columns:minmax(0,1fr);gap:18px}
+  .strip-h{display:block}
+  .strip-h p{margin-top:4px}
+  .fr+.fr::before{content:"↓";left:50%;top:-19px;transform:translateX(-50%)}
+  .fr{max-width:560px}
+}
+dialog.zoombox{border:1px solid rgba(60,255,143,.25);border-radius:20px;background:#070A08;color:var(--text-hi);padding:18px;width:min(94vw,1180px);max-width:none}
+dialog.zoombox::backdrop{background:rgba(3,6,4,.84);backdrop-filter:blur(4px)}
+dialog.zoombox .lens{border-radius:14px}
+dialog.zoombox .zcap{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;font-family:var(--font-mono);font-size:13px;color:var(--text-mid)}
+
+/* ---------- 04 wicks */
+.wk-stats{display:flex;flex-wrap:wrap;gap:14px 44px;margin:0 0 26px}
+.ws{display:flex;align-items:baseline;gap:12px}
+.ws-n{font-family:var(--font-mono);font-weight:500;font-size:clamp(30px,3.2vw,46px);letter-spacing:-.03em;line-height:1}
+.ws-l{font-size:18px;color:var(--text-mid);max-width:12em;line-height:1.25}
+.ws.c .ws-n{color:var(--accent)}
+.ws.w .ws-n{color:var(--primary);text-shadow:0 0 30px var(--primary-glow)}
+.wk{margin:0;border:1px solid var(--border-subtle);border-radius:18px;padding:clamp(18px,2.6vw,30px);background:linear-gradient(180deg,rgba(60,255,143,.025),transparent 60%),#090D0A}
+.wk-br{position:relative;height:30px;font-family:var(--font-mono);font-size:11.5px;color:var(--text-mid)}
+.wk-br span{position:absolute;bottom:6px;white-space:nowrap}
+.wk-br.top{margin-left:48.2%}
+.wk-br.top::after,.wk-br.bot::before{content:"";position:absolute;left:0;right:0;height:7px;border:1px solid var(--text-low)}
+.wk-br.top::after{bottom:0;border-bottom:0}
+.wk-br.bot{margin-left:48.2%;width:30.4%}
+.wk-br.bot::before{top:0;border-top:0}
+.wk-br.bot span{bottom:auto;top:11px;color:var(--accent)}
+.wk-bar{display:flex;height:46px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.03)}
+.wk-bar i{display:block;height:100%;transition:flex-grow 1.1s var(--ease-out)}
+.wk-bar .s0{flex:241 1 0;background:repeating-linear-gradient(135deg,rgba(157,179,166,.16) 0 2px,rgba(157,179,166,.07) 2px 7px)}
+.wk-bar .s1{flex:152 1 0;background:color-mix(in srgb,var(--accent) 78%,transparent);border-left:2px solid #090D0A}
+.wk-bar .s2{flex:107 1 0;background:var(--primary);border-left:2px solid #090D0A;box-shadow:0 0 30px -4px var(--primary-glow)}
+.js .wk.pre .wk-bar .s1,.js .wk.pre .wk-bar .s2{flex-grow:0}
+.wk-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 22px;margin:22px 0 0;padding:0;list-style:none}
+.wk-legend li{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.35;color:var(--text-mid)}
+.wk-legend i{flex:none;width:12px;height:12px;border-radius:3px;margin-top:5px}
+.wk-legend b{font-family:var(--font-mono);font-weight:500;font-size:.86em;color:var(--text-hi);margin-right:4px}
+.caveat{margin:22px 0 0;font-size:17px;line-height:1.5;color:var(--text-low);max-width:76ch;font-style:italic}
+.caveat span{font-style:normal;font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-right:8px}
+@media (max-width:760px){
+  .wk-legend{grid-template-columns:minmax(0,1fr)}
+  .wk-br{display:none}
+}
+
+/* ---------- 05 rigor */
+.rg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden;background:var(--bg-raised)}
+.rg>div{padding:26px 22px 22px;border-left:1px solid var(--border-subtle);min-width:0}
+.rg>div:first-child{border-left:0}
+.rg-n{font-family:var(--font-mono);font-weight:500;font-size:clamp(28px,2.6vw,40px);line-height:1;letter-spacing:-.04em;color:var(--text-hi);white-space:nowrap}
+.rg-n small{font-size:.45em;letter-spacing:0;color:var(--text-mid);margin-left:.15em}
+.rg>div:first-child .rg-n{color:var(--primary);text-shadow:0 0 30px var(--primary-glow)}
+.rg-l{margin:12px 0 8px;font-size:17.5px;line-height:1.3;color:var(--text-hi)}
+.rg-p{font-family:var(--font-mono);font-size:11.5px;line-height:1.5;color:var(--text-low)}
+.rg-p a{color:var(--text-mid)}
+.rg-p .cmd{color:var(--text-mid)}
+@media (max-width:1060px){.rg{grid-template-columns:repeat(3,minmax(0,1fr))}.rg>div:nth-child(4){border-left:0}.rg>div:nth-child(n+4){border-top:1px solid var(--border-subtle)}}
+@media (max-width:640px){.rg{grid-template-columns:repeat(2,minmax(0,1fr))}.rg>div{border-left:0!important;border-top:1px solid var(--border-subtle)}.rg>div:nth-child(even){border-left:1px solid var(--border-subtle)!important}.rg>div:nth-child(-n+2){border-top:0}.rg>div:last-child{grid-column:1/-1;border-left:0!important}}
+@media (max-width:400px){.rg{grid-template-columns:minmax(0,1fr)}.rg>div{border-left:0!important;border-top:1px solid var(--border-subtle)!important}.rg>div:first-child{border-top:0!important}}
+.rg-split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(24px,3.6vw,52px);margin-top:44px;align-items:start}
+.rg-split h3{margin-bottom:6px}
+.rg-split .sub{margin:0 0 14px;font-size:17px;color:var(--text-mid)}
+table.atk{width:100%;border-collapse:collapse;font-size:16.5px;line-height:1.4}
+.atk th,.atk td{text-align:left;vertical-align:top;padding:12px 10px 12px 0;border-bottom:1px solid var(--border-subtle)}
+.atk thead th{font-family:var(--font-mono);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--text-low);padding-top:0}
+.atk tbody th{font-weight:400;color:var(--text-hi);width:56%}
+.atk tbody th>span:not(.n){display:block;margin-top:4px;font-size:15px;color:var(--text-low);font-style:italic}
+.atk td{font-family:var(--font-mono);font-size:11.5px;line-height:1.7;color:var(--text-mid)}
+.atk td a{display:block;color:var(--text-mid);text-decoration-color:rgba(255,255,255,.2)}
+.atk td a:hover{color:var(--primary)}
+.credit{margin:16px 0 0;font-size:16.5px;color:var(--text-low);font-style:italic;max-width:62ch}
+.arch{margin:0;border:1px solid var(--border-subtle);border-radius:16px;overflow:hidden;background:var(--bg-base)}
+.arch a{display:block}
+.arch img{transition:transform .4s var(--ease-out)}
+.arch a:hover img{transform:scale(1.015)}
+.arch figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;padding:12px 16px;border-top:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:11.5px;color:var(--text-low)}
+.arch figcaption a{display:inline;color:var(--text-mid)}
+.layers{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--border-subtle)}
+.layers li{padding:11px 0;border-bottom:1px solid var(--border-subtle);font-size:16.5px;line-height:1.4;color:var(--text-mid)}
+.layers li b{display:block;font-family:var(--font-mono);font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-hi);margin-bottom:2px}
+@media (max-width:900px){.rg-split{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .atk thead{display:none}
+  table.atk,.atk tbody{display:block;width:100%}
+  .atk tr{display:block;padding:12px 0;border-bottom:1px solid var(--border-subtle)}
+  .atk tbody th,.atk td{display:block;width:auto;border:0;padding:0}
+  .atk td{margin-top:8px;display:flex;flex-wrap:wrap;gap:2px 14px}
+  .atk td a{display:inline}
+}
+
+/* ---------- 06 reproduce */
+.term{border:1px solid var(--border-default);border-radius:16px;background:#070A08;overflow:hidden;min-width:0}
+.term-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:11.5px;color:var(--text-low);letter-spacing:.04em}
+.term-head b{font-weight:500;color:var(--text-mid)}
+.term pre{margin:0;padding:16px 18px 18px;font-size:13.5px;line-height:1.75;color:var(--text-hi);overflow-x:auto;tab-size:2}
+.term pre:focus-visible{outline-offset:-3px}
+.term pre code{all:unset;font:inherit;color:inherit;white-space:inherit}
+.term pre .c{color:var(--text-low)}
+.term pre .p{color:var(--primary);user-select:none}
+.copy[data-state="ok"]{border-color:var(--primary);color:var(--primary)}
+.copy[data-state="fail"]{border-color:var(--accent);color:var(--accent)}
+.repro{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;align-items:start}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}
+.notes{list-style:none;margin:0;padding:0}
+.notes li{padding:13px 0;border-top:1px solid var(--border-subtle);font-size:17px;line-height:1.45;color:var(--text-mid)}
+.notes li b{display:block;font-family:var(--font-mono);font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:3px}
+.notes li b.g{color:var(--primary)}
+.notes .hl{color:var(--text-hi)}
+.term.small{margin-top:16px}
+.term.small pre{font-size:13px;padding:12px 16px 14px}
+@media (max-width:900px){.notes{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- 07 limits */
+.lim{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.lim li{position:relative;border:1px solid var(--border-subtle);border-radius:16px;padding:22px 22px 20px 70px;background:linear-gradient(180deg,#111713,#0D110E);font-size:18px;line-height:1.48;color:var(--text-mid)}
+.lim li::before{content:attr(data-n);position:absolute;left:20px;top:22px;font-family:var(--font-mono);font-size:12px;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:7px;padding:2px 6px}
+.lim li strong{font-style:italic;color:var(--text-hi)}
+.lim li cite{display:block;margin-top:10px;font-style:normal;font-family:var(--font-mono);font-size:11px;color:var(--text-low)}
+@media (max-width:760px){.lim{grid-template-columns:minmax(0,1fr)}.lim li{padding:52px 18px 18px}.lim li::before{left:18px;top:18px}}
+details.more{margin-top:18px;border:1px solid var(--border-subtle);border-radius:16px;background:#0B100C}
+details.more summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;font-family:var(--font-mono);font-size:13px;color:var(--text-mid);border-radius:16px;transition:color .2s var(--ease-out)}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary:hover{color:var(--text-hi)}
+details.more summary::after{content:"+";font-size:18px;color:var(--text-low);transition:transform .25s var(--ease-out),color .2s}
+details.more[open] summary::after{transform:rotate(45deg);color:var(--primary)}
+details.more ol{margin:0;padding:0 22px 20px 52px;display:grid;gap:12px;font-size:17px;line-height:1.5;color:var(--text-mid)}
+details.more ol li::marker{font-family:var(--font-mono);font-size:13px;color:var(--accent)}
+details.more ol strong{font-style:italic;color:var(--text-hi)}
+@media (max-width:520px){details.more ol{padding:0 16px 18px 40px}}
+
+/* ---------- links + footer */
+.final{position:relative;overflow:hidden;isolation:isolate;text-align:center;padding:clamp(72px,9vw,128px) 0}
+.final::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(46% 70% at 50% 100%,color-mix(in srgb,var(--primary) 11%,transparent),transparent 70%)}
+.final h2{font-size:clamp(2.4rem,5vw,4.2rem)}
+.final .lede{margin:0 auto 30px}
+.final .ctas{justify-content:center;max-width:820px;margin:0 auto}
+footer{border-top:1px solid var(--border-subtle);padding:26px 0 40px;font-family:var(--font-mono);font-size:12px;color:var(--text-low)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 28px}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+.foot a{color:var(--text-mid)}
+
+@media (max-width:640px){
+  body{font-size:18px}
+  .btn{padding:10px 15px;font-size:13.5px}
+  .ctas .btn{flex:1 1 auto;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+@media print{
+  .nav,.tl-ctl,.copy,.skip{display:none}
+  .js .tl-row .dot,.js .tl-row .band{opacity:1!important;transform:none!important}
+  .js .wk.pre .wk-bar .s1{flex-grow:152!important}.js .wk.pre .wk-bar .s2{flex-grow:107!important}
+  *{animation:none!important;transition:none!important}
+}
 </style>
 </head>
 <body>
-<nav class="nav" aria-label="Primary"><div class="wrap">
-  <a class="brand" href="../"><img src="../assets/icon.svg" width="28" height="28" alt="">Close <em>Call</em></a>
-  <div class="nav-links"><a href="#path">30-second path</a><a href="#receipt">Receipt</a><a href="#reproduce">Reproduce</a><a href="#limits">Limits</a></div>
-</div></nav>
+<a class="skip" href="#main">Skip to content</a>
 
-<main class="wrap">
-<header class="hero">
-  <p class="eyebrow">For judges · no login, no setup</p>
-  <h1>A stop that waits for the <em>candle close</em>, not the wick.</h1>
-  <p class="claim">Even G2 shows a countdown and a one-tap veto; at the close a server sends a reduce-only close on Binance USDⓈ-M Futures testnet, with an exchange-held disaster stop underneath.</p>
-  <div class="badge-row"><span class="pill">Exchanges &amp; Stocks</span><span class="pill">Even Hub SDK 0.0.16</span><span class="pill">194 tests</span><span class="pill warn">testnet only · reduce-only · simulator</span></div>
+<header class="nav">
+  <div class="wrap nav-in">
+    <div class="brandrow"><a class="brand" href="../"><img src="../assets/icon.svg" width="28" height="28" alt="">Close <em>Call</em></a><span class="tag">judge guide</span></div>
+    <nav class="mini" aria-label="On this page">
+      <a href="#path">Path</a><a href="#receipt">Receipt</a><a href="#frames">Frames</a><a href="#wicks">Wicks</a><a href="#rigor">Rigor</a><a href="#reproduce">Reproduce</a><a href="#limits">Limits</a>
+    </nav>
+    <a class="btn btn-sm btn-solid nav-cta" href="https://youtu.be/wTgOq2-RvEU"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9.5-5.5z"/></svg>Watch <small>2:54</small></a>
+  </div>
 </header>
 
-<section id="path">
-  <h2><span class="n">01</span>The 30-second path</h2>
-  <ol class="path">
-    <li><div><b><a href="https://youtu.be/wTgOq2-RvEU">Watch the run (2:54)</a></b><span>One continuous live session: Even Hub simulator + Binance testnet, 1m demo interval, staged breach, all labelled on screen.</span></div></li>
-    <li><div><b><a href="https://github.com/edycutjong/closecall/blob/main/evidence/demo/take-2026-11-29T06-22-56-967Z.json">Open the run record behind that video</a></b><span>Timings, order id and exchange timestamps; framebuffers in <a href="https://github.com/edycutjong/closecall/tree/main/evidence/demo">evidence/demo/</a>.</span></div></li>
-    <li><div><b><a href="https://github.com/edycutjong/closecall/blob/main/evidence/sim/README.md">Walk an earlier full cycle frame by frame</a></b><span>Veto → <code>VETOED</code>, next bar no tap → <code>CLOSING</code> → <code>CLOSED</code>, from real testnet fills.</span></div></li>
-    <li><div><b><a href="../">Landing page</a> · <a href="../deck/">pitch deck</a> · <a href="../architecture/">architecture</a></b><span>The why, the two-layer model, and the wick replay.</span></div></li>
-  </ol>
-  <div class="frames">
-    <figure><img src="../assets/frames/b2-0-13.png" alt="Even G2 simulator frame: 1m bar closes in 0:13, price versus line, tap to skip" loading="lazy" width="576" height="288"><figcaption>countdown · 0:13</figcaption></figure>
-    <figure><img src="../assets/frames/b1-vetoed.png" alt="Even G2 simulator frame: bar vetoed by one tap, no close order" loading="lazy" width="576" height="288"><figcaption>one tap · vetoed</figcaption></figure>
-    <figure><img src="../assets/frames/b2-closed.png" alt="Even G2 simulator frame: reduce-only close filled after the bar closed past the line" loading="lazy" width="576" height="288"><figcaption>no tap · closed</figcaption></figure>
+<main id="main">
+<!-- ===================== the claim, the proof, in one screen ===================== -->
+<section class="hero" id="claim" aria-labelledby="claim-h">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow rv">For judges · no login, no setup, no keys</p>
+      <h1 id="claim-h" class="rv"><span class="l">A stop that waits</span> <span class="l">for the <em>candle close</em>,</span> <span class="l soft">not the wick.</span></h1>
+      <p class="claim rv">Even <span class="n">G2</span> shows a countdown and a <b>one-tap veto</b>; at the close a server sends a <b>reduce-only</b> close on Binance USDⓈ-M Futures <b>testnet</b>, with an exchange-held <b>disaster stop</b> underneath.</p>
+      <div class="ctas rv">
+        <a class="btn btn-solid" href="https://youtu.be/wTgOq2-RvEU"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9.5-5.5z"/></svg>Watch the run <small>2:54</small></a>
+        <a class="btn" href="https://github.com/edycutjong/closecall/blob/main/evidence/demo/take-2026-11-29T06-22-56-967Z.json">Run record (JSON)</a>
+        <a class="btn" href="https://github.com/edycutjong/closecall"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>Repo</a>
+      </div>
+      <ul class="pills rv" aria-label="Scope and caveats">
+        <li class="w">Testnet only</li>
+        <li class="w">Simulator only, no G2 hardware</li>
+        <li class="w">1m demo interval, staged breach</li>
+        <li>Reduce-only</li>
+        <li>Track: Exchanges &amp; Stocks</li>
+        <li>194 tests</li>
+      </ul>
+    </div>
+
+    <aside class="ticket" aria-labelledby="tk-h">
+      <div class="tk-head"><h2 id="tk-h">Receipt</h2><span>real testnet run</span></div>
+      <p class="tk-meta">Binance USDⓈ-M Futures testnet · BTCUSDT · 1m DEMO<br>29 Nov 2026 · 06:22–06:25 UTC · the run in the video</p>
+      <div class="tk-cut" aria-hidden="true"></div>
+      <dl class="tk">
+        <div class="tk-row"><dt>Veto bar</dt><dd>one tap → <span class="ok">VETOED</span>, no close order sent</dd></div>
+        <div class="tk-row"><dt>Close bar, no tap</dt><dd>
+          <ol class="tk-steps" aria-label="Milliseconds after the candle close">
+            <li><span><code>k.x</code> arrives</span><span>+718 ms</span></li>
+            <li><span>close decided, after 1 s grace</span><span>+1,003 ms</span></li>
+            <li><span>reduce-only order sent</span><span>+1,189 ms</span></li>
+            <li class="fill"><span>filled 59,463.8</span><span>+1,231 ms</span></li>
+          </ol>
+          <span class="tk-order">order <b>28700071443</b> · exchange time</span>
+        </dd></div>
+        <div class="tk-row"><dt>Server SIGKILLed while armed</dt><dd>a signed <code>GET /fapi/v1/openAlgoOrders</code> still listed the disaster stop</dd></div>
+        <div class="tk-row"><dt>Provider cost</dt><dd>$0 (Binance Futures testnet)</dd></div>
+      </dl>
+      <div class="tk-cut" aria-hidden="true"></div>
+      <div class="tk-foot"><span>raw:</span><a href="https://github.com/edycutjong/closecall/blob/main/evidence/demo/take-2026-11-29T06-22-56-967Z.json">run record</a><a href="https://github.com/edycutjong/closecall/blob/main/evidence/fires/2026-11-29T06-25-01-681Z-8115315011.json">fire</a><a href="https://github.com/edycutjong/closecall/blob/main/evidence/orders/2026-11-29T06-25-01-292Z-003-close-reduce-only.json">order</a><a href="#receipt">on a time axis ↓</a></div>
+    </aside>
   </div>
 </section>
 
-<section id="receipt">
-  <h2><span class="n">02</span>Receipt: real testnet run</h2>
-  <p class="note">29 Nov 2026, 06:22–06:25 UTC. Binance USDⓈ-M Futures testnet.</p>
-  <table>
-    <tr><th>Veto bar</th><td>One tap → <code>VETOED</code>, no close order sent.</td></tr>
-    <tr><th>Close bar, no tap</th><td><code>k.x</code> at +718 ms → close decided +1,003 ms (after the 1 s grace) → reduce-only order sent +1,189 ms → filled <span class="mono">59,463.8</span> at +1,231 ms exchange time (order <code>28700071443</code>).</td></tr>
-    <tr><th>Server SIGKILLed while armed</th><td>A signed <code>GET /fapi/v1/openAlgoOrders</code> still listed the disaster stop.</td></tr>
-    <tr><th>Provider cost</th><td>$0 (testnet).</td></tr>
-  </table>
-  <div class="stats">
-    <div class="stat"><div class="v">149 + 45</div><div class="k">server + lens Vitest tests passing</div></div>
-    <div class="stat"><div class="v">103 / 0</div><div class="k">order files pass / fail the evidence gate (7 legacy)</div></div>
-    <div class="stat"><div class="v">408 ms</div><div class="k"><code>k.x</code> p50 after the boundary (13 bars)</div></div>
-    <div class="stat"><div class="v">689 ms</div><div class="k">reduce-only send → response p50 (7 real fires)</div></div>
+<!-- ===================== 01 the 30-second path ===================== -->
+<section id="path" aria-labelledby="path-h">
+  <div class="wrap">
+    <p class="eyebrow"><span class="idx">01</span> The 30-second path</p>
+    <h2 id="path-h">Four links. Each opens a <em>real artifact.</em></h2>
+    <p class="lede">No setup and no keys. Start with the video, then open the file it was recorded into.</p>
+    <ol class="path">
+      <li class="step">
+        <h3><a href="https://youtu.be/wTgOq2-RvEU">Watch the run</a></h3>
+        <p>One continuous live session: simulator + Binance testnet, <span class="n">1m</span> demo interval, staged breach, all labelled on screen. A <span class="n">40</span> s cut between the two bars is marked.</p>
+        <span class="meta">YouTube · 2:54</span>
+      </li>
+      <li class="step">
+        <h3><a href="https://github.com/edycutjong/closecall/blob/main/evidence/demo/take-2026-11-29T06-22-56-967Z.json">Open the run record behind that video</a></h3>
+        <p>Timeline, gestures sent, the server's event log and the order files the run created. Framebuffers in <code>evidence/demo/</code>.</p>
+        <span class="meta">GitHub · JSON</span>
+      </li>
+      <li class="step">
+        <h3><a href="https://github.com/edycutjong/closecall/blob/main/evidence/sim/README.md">Walk an earlier full cycle frame by frame</a></h3>
+        <p>Veto → <code>VETOED</code>, next bar no tap → <code>CLOSING</code> → <code>CLOSED</code>, from real testnet fills.</p>
+        <span class="meta">GitHub · 20 frames</span>
+      </li>
+      <li class="step multi">
+        <h3>Landing page + deck</h3>
+        <p>The why, the two layers, the wick replay, the architecture.</p>
+        <div class="links"><a href="../">Landing</a><a href="../deck/">Pitch deck</a><a href="../architecture/">Architecture</a></div>
+        <span class="meta">closecall.edycu.dev</span>
+      </li>
+    </ol>
   </div>
-  <p class="note">Sources and <i>n</i> per row: <a href="https://github.com/edycutjong/closecall/blob/main/evidence/BENCH.md">evidence/BENCH.md</a>.</p>
 </section>
 
-<section id="reproduce">
-  <h2><span class="n">03</span>Reproduce: the real path</h2>
-  <pre><span class="c"># your own Binance Futures testnet key; places real testnet orders</span>
-git clone https://github.com/edycutjong/closecall.git &amp;&amp; cd closecall
+<!-- ===================== 02 receipt on a real time axis ===================== -->
+<section id="receipt" aria-labelledby="receipt-h">
+  <div class="wrap">
+    <p class="eyebrow"><span class="idx">02</span> Receipt · the close bar at 1×</p>
+    <h2 id="receipt-h">From the candle close to a fill in <em class="amber">1,231 ms.</em></h2>
+    <p class="lede">Bar 2 of the video take. Nobody tapped; the <span class="n">1m</span> candle closed at <span class="n">59,466.1</span>, below the staged <span class="n">59,616</span> line. Every mark is a timestamp from the run record, on one real time axis that starts at the candle close.</p>
+
+    <figure class="tl" id="tl" aria-labelledby="tl-cap">
+      <div class="tl-top">
+        <p class="tl-cap" id="tl-cap">Bar 2 of the video take · bar boundary <b>06:25:00.000 UTC</b> = 0 ms · axis 0 → 2,000 ms, to scale</p>
+        <div class="tl-ctl">
+          <span class="tl-readout" id="tl-readout" aria-hidden="true">close → fill <i>·</i> 1,231 ms</span>
+          <button class="btn btn-sm" type="button" data-speed="1">Replay at 1×</button>
+          <button class="btn btn-sm" type="button" data-speed="0.25">¼× slow-mo</button>
+        </div>
+      </div>
+      <div class="tl-axis" aria-hidden="true"><div class="ax">
+        <span class="an c" style="left:0">▾ <span class="lg">candle </span>closes</span><span class="an g" style="left:50%">▾ grace ends</span>
+        <span class="l0" style="left:0">0 ms</span><span class="l1" style="left:25%">500</span><span style="left:50%">1,000</span><span class="l3" style="left:75%">1,500</span><span class="l4" style="left:100%">2,000 ms</span>
+      </div></div>
+      <ol class="tl-rows">
+        <li class="tl-row grace" data-t="0" data-t1="1000" style="--t:1000">
+          <span class="tl-lab"><span class="tl-src">server</span><span class="tl-ev">Veto grace: a late tap still lands</span></span>
+          <span class="tl-track" aria-hidden="true"><i class="band"></i></span>
+          <span class="tl-t">0 → 1,000<small>ms</small></span>
+        </li>
+        <li class="tl-row" data-t="718" style="--t:718">
+          <span class="tl-lab"><span class="tl-src">Binance kline stream</span><span class="tl-ev"><code>k.x = true</code>: the bar is marked closed</span></span>
+          <span class="tl-track" aria-hidden="true"><i class="stem"></i><i class="dot"></i></span>
+          <span class="tl-t">+718 ms</span>
+        </li>
+        <li class="tl-row" data-t="1003" style="--t:1003">
+          <span class="tl-lab"><span class="tl-src">server</span><span class="tl-ev">Close decided: <span class="n">59,466.1</span> below the <span class="n">59,616</span> line, no veto</span></span>
+          <span class="tl-track" aria-hidden="true"><i class="stem"></i><i class="dot"></i></span>
+          <span class="tl-t">+1,003 ms</span>
+        </li>
+        <li class="tl-row gl" data-t="1105" style="--t:1105">
+          <span class="tl-lab"><span class="tl-src">glasses framebuffer</span><span class="tl-ev"><q>Closing | 1m DEMO closed 59,466.1</q></span></span>
+          <span class="tl-track" aria-hidden="true"><i class="stem"></i><i class="dot"></i></span>
+          <span class="tl-t">+1.10 s</span>
+        </li>
+        <li class="tl-row" data-t="1189" style="--t:1189">
+          <span class="tl-lab"><span class="tl-src">server → Binance</span><span class="tl-ev">Reduce-only <code>MARKET</code> SELL <span class="n">0.0020</span> sent</span></span>
+          <span class="tl-track" aria-hidden="true"><i class="stem"></i><i class="dot"></i></span>
+          <span class="tl-t">+1,189 ms</span>
+        </li>
+        <li class="tl-row fill" data-t="1231" style="--t:1231">
+          <span class="tl-lab"><span class="tl-src">Binance · exchange time</span><span class="tl-ev">FILLED at <span class="n">59,463.8</span> · order <span class="n">28700071443</span></span></span>
+          <span class="tl-track" aria-hidden="true"><i class="stem"></i><i class="dot"></i></span>
+          <span class="tl-t">+1,231 ms</span>
+        </li>
+        <li class="tl-row gl" data-t="1774" style="--t:1774">
+          <span class="tl-lab"><span class="tl-src">glasses framebuffer</span><span class="tl-ev"><q>Closed 0.002 BTC | fill 59,463.8</q></span></span>
+          <span class="tl-track" aria-hidden="true"><i class="stem"></i><i class="dot"></i></span>
+          <span class="tl-t">+1.77 s</span>
+        </li>
+      </ol>
+      <ul class="tl-foot" aria-hidden="true">
+        <li><i class="k1"></i>candle close (0 ms)</li>
+        <li><i class="k2"></i>1,000 ms veto grace ends</li>
+        <li><i class="k3"></i>server / exchange event</li>
+        <li><i class="k4"></i>glasses framebuffer sample</li>
+      </ul>
+    </figure>
+    <p class="fine">Server and exchange marks: the fire record <a href="https://github.com/edycutjong/closecall/blob/main/evidence/fires/2026-11-29T06-25-01-681Z-8115315011.json">fires/2026-11-29T06-25-01-681Z-8115315011.json</a> and the run record; the fill time is Binance's own <code>updateTime</code>. Glasses marks: framebuffer sample times from <a href="https://github.com/edycutjong/closecall/blob/main/evidence/demo/README.md">evidence/demo/</a> (this machine's clock plus the run's measured 12 ms backend offset; at most 87 ms between samples).</p>
+
+    <div class="proofs">
+      <article class="pc veto" aria-labelledby="pc-veto">
+        <p class="pc-k">Bar 1 · 06:23–06:24 UTC</p>
+        <h3 id="pc-veto">One tap → <em>VETOED</em></h3>
+        <ol class="log">
+          <li><time datetime="2026-11-29T06:23:49.609Z">06:23:49.609</time><span>one tap sent (simulator click)</span></li>
+          <li><time datetime="2026-11-29T06:23:49.625Z">06:23:49.625</time><span>server logged <b class="g">Veto accepted | glasses</b></span></li>
+          <li><time datetime="2026-11-29T06:24:01.003Z">06:24:01.003</time><span>1m close 59,466.2 &lt; 59,616 → <b class="g">Vetoed | stop still on exchange</b></span></li>
+          <li><span class="tm">no order</span><span>no order file between the arm (06:23:06.803) and bar 2's close order</span></li>
+        </ol>
+        <p class="src">source: <a href="https://github.com/edycutjong/closecall/blob/main/evidence/demo/README.md">evidence/demo/README.md</a> · run record <code>veto</code></p>
+      </article>
+      <article class="pc" aria-labelledby="pc-raw">
+        <p class="pc-k">Bar 2 · exchange response</p>
+        <h3 id="pc-raw">The order, as Binance returned it</h3>
+<pre class="raw"><span class="c">POST /fapi/v1/order
+→ testnet.binancefuture.com</span>
+"orderId":     <b>28700071443</b>
+"status":      "<b>FILLED</b>"
+"type":        "MARKET"
+"side":        "SELL"
+"reduceOnly":  <b>true</b>
+"executedQty": "0.0020"
+"updateTime":  1795933501231
+<span class="c">GET /fapi/v1/order</span>
+"avgPrice":    "<b>59463.800000</b>"
+<span class="c">Date: Sun, 29 Nov 2026 06:25:01 GMT</span></pre>
+        <p class="src">excerpt · <a href="https://github.com/edycutjong/closecall/blob/main/evidence/orders/2026-11-29T06-25-01-292Z-003-close-reduce-only.json">close-reduce-only.json</a> · <a href="https://github.com/edycutjong/closecall/blob/main/evidence/orders/2026-11-29T06-25-01-400Z-004-order-query-fill-price.json">fill-price.json</a></p>
+      </article>
+      <article class="pc kill" aria-labelledby="pc-kill">
+        <p class="pc-k">After bar 2 · 06:25 UTC</p>
+        <h3 id="pc-kill">Server killed, <em>stop still on Binance</em></h3>
+        <ol class="log">
+          <li><time datetime="2026-11-29T06:25:15.098Z">06:25:15</time><span>new 0.002 BTC long, long press = armed, disaster stop 58,721.7 accepted</span></li>
+          <li><time datetime="2026-11-29T06:25:18.066Z">06:25:18.066</time><span>server process group killed with <b class="a">SIGKILL</b> → lens Offline</span></li>
+          <li><time datetime="2026-11-29T06:25:22Z">06:25:22</time><span>signed <b>GET /fapi/v1/openAlgoOrders</b>: <b>STOP_MARKET SELL · closePosition true · trigger 58,721.7 · NEW</b></span></li>
+          <li><span class="tm">cleanup</span><span>stop cancelled, position closed (order 28700071745)</span></li>
+        </ol>
+        <p class="src">source: run record <code>kill.afterKill</code> (exchange <code>Date</code> header)</p>
+      </article>
+    </div>
+    <p class="staged"><span class="tagw">Staged</span><span>On purpose and labelled: the line <span class="n">59,616</span> was set <span class="n">150</span> USDT above the mark (<span class="n">59,466</span>) so the <span class="n">1m</span> close lands below it on camera. The <span class="n">1m</span> interval is a labelled demo mode of the same engine; the real intervals are <span class="n">1H / 4H / 1D</span>.</span></p>
+  </div>
+</section>
+
+<!-- ===================== 03 frames ===================== -->
+<section id="frames" aria-labelledby="frames-h">
+  <div class="wrap">
+    <p class="eyebrow"><span class="idx">03</span> What the wearer saw</p>
+    <h2 id="frames-h">Tap, or let the <em class="amber">close</em> decide.</h2>
+    <p class="lede">Real Even Hub simulator framebuffers, recoloured to the page's green. These come from the <b>earlier full cycle</b> on testnet (29 Nov, <span class="n">01:49–01:51</span> UTC) that <a href="https://github.com/edycutjong/closecall/blob/main/evidence/sim/README.md">evidence/sim/</a> walks frame by frame, not from the video take: same engine, same staged setup, its own close (order <span class="n">28699824914</span>, fill <span class="n">59,200.1</span>). Select a frame to see it full size.</p>
+
+    <div class="strip s1">
+      <div class="strip-h"><h3>Bar 1 · <em>one tap</em></h3><p>tap → skipped → Vetoed;<br>the disaster stop never left Binance</p></div>
+      <figure class="fr"><button class="zoom" type="button" data-label="Bar 1 · countdown, price below the line"><span class="lens"><img src="../assets/frames/b1-0-08.png" width="576" height="288" loading="lazy" decoding="async" alt="1m DEMO closes 0:08 / 59,202 BELOW 59,359.6 | exits at close / draining bar, tap = skip"></span><span class="vh">: view full size</span></button><figcaption><b>Countdown, price below the line</b><span>shot T−6.79 s</span></figcaption></figure>
+      <figure class="fr"><button class="zoom" type="button" data-label="Bar 1 · one tap, skipped"><span class="lens"><img src="../assets/frames/b1-skipped.png" width="576" height="288" loading="lazy" decoding="async" alt="1m DEMO closes 0:07 / 59,202 BELOW 59,359.6 | skipped / bar frozen, skipped"></span><span class="vh">: view full size</span></button><figcaption><b>One tap → <code>skipped</code></b><span>shot T−6.27 s</span></figcaption></figure>
+      <figure class="fr"><button class="zoom" type="button" data-label="Bar 1 · bar closed, Vetoed"><span class="lens"><img src="../assets/frames/b1-vetoed.png" width="576" height="288" loading="lazy" decoding="async" alt="Vetoed | stop still on exchange / still armed for next 1m DEMO close / double-tap = back"></span><span class="vh">: view full size</span></button><figcaption><b>Bar closes → Vetoed, still armed</b><span>shot T+1.61 s</span></figcaption></figure>
+    </div>
+    <div class="strip s2">
+      <div class="strip-h"><h3>Bar 2 · <em>no tap</em></h3><p>the candle closes under the line;<br>a reduce-only order fills</p></div>
+      <figure class="fr"><button class="zoom" type="button" data-label="Bar 2 · countdown, nobody taps"><span class="lens"><img src="../assets/frames/b2-0-04.png" width="576" height="288" loading="lazy" decoding="async" alt="1m DEMO closes 0:04 / 59,202 BELOW 59,359.6 | exits at close / draining bar, tap = skip"></span><span class="vh">: view full size</span></button><figcaption><b>Countdown, nobody taps</b><span>shot T−3.48 s</span></figcaption></figure>
+      <figure class="fr"><button class="zoom" type="button" data-label="Bar 2 · Closing, sending reduce-only"><span class="lens"><img src="../assets/frames/b2-closing.png" width="576" height="288" loading="lazy" decoding="async" alt="Closing | 1m DEMO closed 59,202 / below 59,359.6 | sending reduce-only / testnet"></span><span class="vh">: view full size</span></button><figcaption><b>Closing: sending reduce-only</b><span>shot T+1.09 s</span></figcaption></figure>
+      <figure class="fr end"><button class="zoom" type="button" data-label="Bar 2 · Closed with the testnet fill"><span class="lens"><img src="../assets/frames/b2-closed.png" width="576" height="288" loading="lazy" decoding="async" alt="Closed 0.002 BTC | fill 59,200.1 / 1m DEMO closed 59,202 &lt; 59,359.6 / disaster stop cancelled"></span><span class="vh">: view full size</span></button><figcaption><b>Closed <span class="n">0.002</span> BTC, fill <span class="n">59,200.1</span></b><span>shot T+2.33 s</span></figcaption></figure>
+    </div>
+    <p class="fine">T = screenshot time relative to that bar's close, from the run record <a href="https://github.com/edycutjong/closecall/blob/main/evidence/sim/p1b-cycle-2026-11-29T01-49-03-063Z.json">p1b-cycle-2026-11-29T01-49-03-063Z.json</a>. Every glasses frame comes from the Even Hub simulator 0.9.5, driven through its automation API (the same touchpad gestures a wearer makes).</p>
+    <dialog class="zoombox" id="zoombox" aria-labelledby="zoom-cap"><div class="lens"><img id="zoom-img" src="../assets/frames/b2-closed.png" width="576" height="288" alt=""></div><div class="zcap"><span id="zoom-cap">Glasses frame</span><button class="btn btn-sm" type="button" id="zoom-close">Close</button></div></dialog>
+  </div>
+</section>
+
+<!-- ===================== 04 wick replay ===================== -->
+<section id="wicks" aria-labelledby="wicks-h">
+  <div class="wrap">
+    <p class="eyebrow"><span class="idx">04</span> Why wait for the close</p>
+    <h2 id="wicks-h">Four in ten plain-stop hits were only a <em>wick.</em></h2>
+    <p class="lede">A descriptive replay of <span class="n">500</span> testnet <span class="n">1H</span> bars (BTCUSDT, <span class="n">2026-11-08 06:00</span> → <span class="n">2026-11-29 01:00</span> UTC), the line at the previous bar's low. A plain stop would have fired <span class="n">259</span> times; the close rule fired <span class="n">152</span>; <span class="n">107</span> were wick-only breaches that closed back over the line.</p>
+    <div class="wk-stats">
+      <div class="ws"><span class="ws-n">259</span><span class="ws-l">plain-stop fires (the low went below the line)</span></div>
+      <div class="ws c"><span class="ws-n">152</span><span class="ws-l">close-rule fires (closed below)</span></div>
+      <div class="ws w"><span class="ws-n">41.3<small style="font-size:.5em;margin-left:.08em">%</small></span><span class="ws-l"><span class="n">107</span> of <span class="n">259</span> were wick only</span></div>
+    </div>
+    <figure class="wk" id="wk">
+      <div class="wk-br top" aria-hidden="true"><span>a plain stop fires · 259</span></div>
+      <div class="wk-bar" role="img" aria-label="500 bars: 241 with the low on or above the line, 152 closed below the line, 107 wick only. The plain stop fires on 152 plus 107, 259 bars; the close rule fires on 152.">
+        <i class="s0"></i><i class="s1"></i><i class="s2"></i>
+      </div>
+      <div class="wk-br bot" aria-hidden="true"><span>the close rule fires · 152</span></div>
+      <ul class="wk-legend">
+        <li><i style="background:rgba(157,179,166,.35)"></i><span><b>241</b>bars: the low stayed on or above the line, neither rule fires</span></li>
+        <li><i style="background:var(--accent)"></i><span><b>152</b>closed below the line: both rules exit</span></li>
+        <li><i style="background:var(--primary)"></i><span><b>107</b>wick only: a plain stop sells, the close rule holds</span></li>
+      </ul>
+      <figcaption class="caveat"><span>Caveat, verbatim from the file</span>Descriptive replay, not a stop-out rate and not P&amp;L: the line re-arms every bar (a real rule holds one fixed line and ends the position once it fires) and bars are counted independently. Testnet candles: wick frequency is likely higher than on mainnet. Price basis is the raw bar low/close, not mark price.</figcaption>
+    </figure>
+    <p class="fine">Data: <a href="https://github.com/edycutjong/closecall/blob/main/evidence/wedge-replay-btcusdt-1h-500bars.json">evidence/wedge-replay-btcusdt-1h-500bars.json</a> (every bar's line, low and close). The 241 is 500 − 259. The disaster stop underneath is an ordinary price stop and would still fire on a wick deep enough to reach it.</p>
+  </div>
+</section>
+
+<!-- ===================== 05 rigor ===================== -->
+<section id="rigor" aria-labelledby="rigor-h">
+  <div class="wrap">
+    <p class="eyebrow"><span class="idx">05</span> Engineering rigor</p>
+    <h2 id="rigor-h">Measured, with <em>n</em> on every number.</h2>
+    <p class="lede">Samples are small and the files say so. Every figure here links to the file it comes from.</p>
+  </div>
+  <div class="wrap">
+    <div class="rg">
+      <div><div class="rg-n">194</div><p class="rg-l">Vitest tests passing: <span class="n">149</span> server + <span class="n">45</span> lens</p><div class="rg-p"><span class="cmd">npm test</span> · <span class="cmd">npm --prefix lens test</span></div></div>
+      <div><div class="rg-n">103</div><p class="rg-l">order files pass the evidence gate: <span class="n">0</span> fail, <span class="n">7</span> legacy</p><div class="rg-p"><span class="cmd">npm run evidence:gate</span> · each file: testnet host + exchange id + timestamp, or an exchange error code</div></div>
+      <div><div class="rg-n">408<small>ms</small></div><p class="rg-l"><code>k.x</code> <span class="n">p50</span> after the bar boundary</p><div class="rg-p">n = 13 · max 2,051 ms · 12 of 13 within 2 s · <a href="https://github.com/edycutjong/closecall/blob/main/evidence/BENCH.md">BENCH.md</a></div></div>
+      <div><div class="rg-n">689<small>ms</small></div><p class="rg-l">reduce-only send → response <span class="n">p50</span></p><div class="rg-p">n = 7 real fires · max 750 ms · <a href="https://github.com/edycutjong/closecall/blob/main/evidence/BENCH.md">BENCH.md</a></div></div>
+      <div><div class="rg-n">0.0134<small>%</small></div><p class="rg-l">median kline gap, testnet vs mainnet</p><div class="rg-p">48 × 1H bars · <a href="https://github.com/edycutjong/closecall/blob/main/evidence/kline-parity-btcusdt-1h.json">kline-parity.json</a></div></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="fine">Not a pure latency: boundary → exchange order accepted is p50 1,248 ms (n = 7) because it includes the deliberate 1,000 ms veto grace. 1 of 7 fires was decided on the REST fallback instead of the WebSocket <code>k.x</code>: boundary → accepted 5,407 ms. Tap → backend is a single simulator cycle, not enough samples for a percentile.</p>
+
+    <div class="rg-split">
+      <div>
+        <h3>Attacks defeated</h3>
+        <p class="sub">Each control is load-bearing for money safety and has a test.</p>
+        <table class="atk">
+          <thead><tr><th scope="col">Control · why it matters</th><th scope="col">Test</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Unknown position never reads as flat; the disaster stop is removed by auto-disarm only after two consecutive flat position reads<span>a transient empty <code>positionRisk</code> must not cancel the only protection</span></th><td><a href="https://github.com/edycutjong/closecall/blob/main/server/test/service.test.ts">service.test.ts</a><a href="https://github.com/edycutjong/closecall/blob/main/server/test/binance.test.ts">binance.test.ts</a><a href="https://github.com/edycutjong/closecall/blob/main/server/test/actions.test.ts">actions.test.ts</a></td></tr>
+            <tr><th scope="row">A bar decided later than <span class="n">67</span> s after its close is <code>Too late to act</code> and never sent<span>nobody could veto it and the close it saw may be gone</span></th><td><a href="https://github.com/edycutjong/closecall/blob/main/server/test/engine.test.ts">engine.test.ts</a></td></tr>
+            <tr><th scope="row">Bad or off-grid bar ids are rejected; a veto must target the active bar<span>a stale tap must not skip a different bar</span></th><td><a href="https://github.com/edycutjong/closecall/blob/main/server/test/engine.test.ts">engine.test.ts</a><a href="https://github.com/edycutjong/closecall/blob/main/server/test/service.test.ts">service.test.ts</a></td></tr>
+            <tr><th scope="row">Arm is atomic: refused unless the disaster stop was accepted; arm releases leftover stops<span>never "armed" with nothing underneath</span></th><td><a href="https://github.com/edycutjong/closecall/blob/main/server/test/actions.test.ts">actions.test.ts</a><a href="https://github.com/edycutjong/closecall/blob/main/server/test/service.test.ts">service.test.ts</a></td></tr>
+            <tr><th scope="row">Single-use pairing code (<span class="n">5</span> min, ≤ <span class="n">5</span> attempts/min), <span class="n">128</span>-bit bearer token on every REST call and the WS<span>the backend moves money; an open port must not obey strangers</span></th><td><a href="https://github.com/edycutjong/closecall/blob/main/server/test/klines-pairing.test.ts">klines-pairing.test.ts</a><a href="https://github.com/edycutjong/closecall/blob/main/server/test/api.test.ts">api.test.ts</a></td></tr>
+            <tr><th scope="row">Mainnet is unreachable<span>the order client refuses non-testnet REST hosts</span></th><td><a href="https://github.com/edycutjong/closecall/blob/main/server/test/binance.test.ts">binance.test.ts</a></td></tr>
+          </tbody>
+        </table>
+        <p class="credit">Four outside AI reviewers read the money path before submission; fixes such as the two-read rule and the <span class="n">67</span> s late cap came from that review and have tests.</p>
+      </div>
+      <div>
+        <h3>Where each decision lives</h3>
+        <figure class="arch">
+          <a href="../architecture/"><img src="../assets/architecture.png" width="1920" height="1744" loading="lazy" decoding="async" alt="Close Call architecture: Even G2 glasses and lens app, a backend on your machine that decides at the candle close, Binance Futures testnet with the disaster stop"></a>
+          <figcaption><span>drawn from the code as built</span><a href="../architecture/">open the full diagram →</a></figcaption>
+        </figure>
+        <ul class="layers">
+          <li><b>Lens app</b>renders frames and forwards taps; never holds an exchange key.</li>
+          <li><b>Backend on your machine</b>reads the kline stream, decides at <code>k.x</code>, closes the position, manages the stop.</li>
+          <li><b>Binance Futures testnet</b>fills the reduce-only close and holds the disaster stop when everything else is down.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 06 reproduce ===================== -->
+<section id="reproduce" aria-labelledby="reproduce-h">
+  <div class="wrap">
+    <p class="eyebrow"><span class="idx">06</span> Reproduce</p>
+    <h2 id="reproduce-h">The real path, with <em>your own</em> testnet key.</h2>
+    <p class="lede">There is no offline or mock mode on this path: it places real <b>testnet</b> orders.</p>
+    <div class="repro">
+      <div>
+        <div class="term">
+          <div class="term-head"><span><b>terminal</b> · real path</span><button class="btn btn-sm copy" type="button" data-copy="repro-code">Copy</button></div>
+<pre tabindex="0" aria-label="Reproduce commands"><code id="repro-code">git clone https://github.com/edycutjong/closecall.git &amp;&amp; cd closecall
 npm run install:all
 <span class="c"># key in ~/.config/binance/testnet.env (BINANCE_TESTNET_KEY / BINANCE_TESTNET_SECRET)</span>
-npm run server   <span class="c"># terminal 1: prints a pairing code</span>
-npm run lens     <span class="c"># terminal 2: http://localhost:5173 → set line, "1m (demo)", Arm</span></pre>
-  <p class="note">No offline or mock mode on this path. The test suites (<code>npm test</code>, <code>npm --prefix lens test</code>) run with no credentials; that is CI, not the product.</p>
+npm run server        <span class="c"># terminal 1: prints a pairing code</span>
+npm run lens          <span class="c"># terminal 2: http://localhost:5173 → set line, pick "1m (demo)", Arm</span></code></pre>
+        </div>
+        <div class="term small">
+          <div class="term-head"><span><b>no key needed</b> · CI, not the product</span><button class="btn btn-sm copy" type="button" data-copy="ci-code">Copy</button></div>
+<pre tabindex="0" aria-label="Test commands, no credentials needed"><code id="ci-code">npm test                  <span class="c"># server: 149 Vitest tests</span>
+npm --prefix lens test    <span class="c"># lens: 45 Vitest tests</span></code></pre>
+        </div>
+        <p class="vh" id="copy-status" role="status" aria-live="polite"></p>
+      </div>
+      <ul class="notes">
+        <li><b>You need</b>Node.js ≥ <span class="n">22</span> and npm, a Binance USDⓈ-M Futures testnet API key and secret, and an open BTCUSDT testnet position to protect (or <code>npm --prefix server run roundtrip</code> to see the order path).</li>
+        <li><b class="g">Then</b>Pair the Even Hub simulator with the code from terminal <span class="n">1</span>, pick <span class="hl"><span class="n">1m</span> (demo)</span> to see a full cycle in a few minutes, and Arm. Long press opens the menu; a click during the countdown vetoes.</li>
+        <li><b>Full steps</b><a href="https://github.com/edycutjong/closecall#-getting-started">README · Getting started</a> · <a href="https://github.com/edycutjong/closecall/blob/main/DEMO.md">DEMO.md</a></li>
+      </ul>
+    </div>
+  </div>
 </section>
 
-<section id="limits">
-  <h2><span class="n">04</span>Honest limits</h2>
-  <ol class="limits">
-    <li><b>Simulator only.</b> No Even G2 hardware was available.</li>
-    <li><b>Testnet only.</b> Testnet wicks are likely more frequent than mainnet's.</li>
-    <li><b>The disaster stop is a normal price stop</b> and can fire on a deep wick. Close Call never claims "wick-proof".</li>
-  </ol>
-  <p class="note">All 10 are in the <a href="https://github.com/edycutjong/closecall#honest-limits-10">README</a>.</p>
+<!-- ===================== 07 limits ===================== -->
+<section id="limits" aria-labelledby="limits-h">
+  <div class="wrap">
+    <p class="eyebrow"><span class="idx">07</span> Honest limits</p>
+    <h2 id="limits-h">What we did <em class="amber">not</em> prove.</h2>
+    <p class="lede">Four of the README's ten honest limits, word for word. The other six are one click below.</p>
+    <ul class="lim">
+      <li data-n="#1"><strong>Simulator only.</strong> No Even <span class="n">G2</span> / <span class="n">R1</span> hardware was available; every glasses frame here comes from the Even Hub simulator <span class="n">0.9.5</span>.<cite>README · Honest limits #1</cite></li>
+      <li data-n="#2"><strong>Testnet only.</strong> Candles and fills are testnet. Wick frequency there is likely higher than on mainnet (see the replay caveat).<cite>README · Honest limits #2</cite></li>
+      <li data-n="#3"><strong>The demo uses a <span class="n">1m</span> interval mode</strong> (same engine, <span class="n">20</span> s countdown) so a full cycle fits on camera. It is labelled <code>1m DEMO</code> on the glasses and in the evidence. The staged breach (line set <span class="n">150</span> USDT above the mark) is staged, and says so.<cite>README · Honest limits #3</cite></li>
+      <li data-n="#6"><strong>The disaster stop is a normal price stop</strong> and can fire on a deep wick. It is what bounds the loss from a mistaken veto or a dead backend, to roughly the stop distance plus slippage (untested here: no stop fired in the evidence).<cite>README · Honest limits #6</cite></li>
+    </ul>
+    <details class="more">
+      <summary>The other six limits, word for word</summary>
+      <ol>
+        <li value="4"><strong>No hosted backend.</strong> The server runs where your own testnet key lives. The <code>.ehpk</code> in <code>release/</code> is a simulator build whitelisting <code>http://localhost:8787</code>; for a phone you self-host over HTTPS, set <code>VITE_BACKEND_ORIGIN</code>, repack. The simulator does not enforce the <code>app.json</code> network whitelist (probed); the Even Realities App does per its docs, untested here. The <code>.ehpk</code> needs Even Realities App <span class="n">2.2.10</span> or later.</li>
+        <li value="5"><strong>The server listens on all interfaces</strong> (its startup banner says so). Pairing codes and bearer tokens guard it; do not expose it. Lost phone: <code>curl -XPOST localhost:8787/api/pair/revoke</code> (localhost only) revokes every paired lens.</li>
+        <li value="7"><strong>The close rule needs our server, and the countdown needs the lens awake.</strong> It decides on testnet candles, so a production version would run the rule on the same venue as the account. The lens is a WebView inside the Even Realities App, and the Even Hub docs disagree on backgrounding (Background &amp; Lifecycle: iOS keeps it running, Android may suspend it under memory pressure; the FAQ: suspended on background). Treat any backgrounding as a suspended lens: it shows no countdown and cannot veto; the server still closes at the close and the disaster stop stays on Binance. Untested on a phone.</li>
+        <li value="8"><strong>One symbol (BTCUSDT), one rule.</strong> Prices on the glasses use the BTC tick (<span class="n">0.1</span>); formatting precision is BTC-only.</li>
+        <li value="9"><strong>No voice.</strong> Microphone input is unproven in the simulator, so the only action at the close is one tap (or none) and nothing that moves money depends on speech recognition; the line is set once on the phone with a smart default (your last line for that symbol and side, else the last closed <span class="n">1H</span> low/high).</li>
+        <li value="10"><strong>Menu-gesture guard is untested end to end.</strong> The simulator's <code>context_menu</code> sends no lead-in click; the guard window (<span class="n">350</span> ms, under the <span class="n">500</span> ms server cancel window) is unit-tested only. The simulator pairs through a dev-only <code>?pair=&lt;code&gt;</code> URL because its automation API cannot type into the WebView; the phone pairing form itself is not shown in the cycle frames.</li>
+      </ol>
+    </details>
+  </div>
 </section>
 
-<section>
-  <h2><span class="n">05</span>Links</h2>
-  <div class="links">
-    <a class="btn primary" href="https://youtu.be/wTgOq2-RvEU">Demo video</a>
-    <a class="btn" href="https://github.com/edycutjong/closecall">GitHub repo</a>
-    <a class="btn" href="../deck/">Pitch deck</a>
-    <a class="btn" href="https://github.com/edycutjong/closecall/tree/main/evidence">Evidence</a>
-    <a class="btn" href="https://dorahacks.io/build/52550">DoraHacks BUIDL</a>
+<!-- ===================== links ===================== -->
+<section class="final" id="links" aria-labelledby="links-h">
+  <div class="wrap">
+    <h2 id="links-h">Everything, <em>one click</em> away.</h2>
+    <p class="lede">The video, the code, and the raw files behind every number on this page.</p>
+    <div class="ctas">
+      <a class="btn btn-solid" href="https://youtu.be/wTgOq2-RvEU"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9.5-5.5z"/></svg>Demo video <small>2:54</small></a>
+      <a class="btn" href="https://github.com/edycutjong/closecall">GitHub repo</a>
+      <a class="btn" href="https://github.com/edycutjong/closecall/tree/main/evidence">Evidence folder</a>
+      <a class="btn" href="https://dorahacks.io/build/52550">DoraHacks BUIDL</a>
+      <a class="btn" href="../">Landing page</a>
+      <a class="btn" href="../deck/">Pitch deck</a>
+      <a class="btn" href="../architecture/">Architecture</a>
+    </div>
   </div>
 </section>
 </main>
-<footer><div class="wrap">Close Call · Binance USDⓈ-M Futures testnet only · reduce-only · no custody · not financial advice</div></footer>
+
+<footer>
+  <div class="wrap foot">
+    <span>Close Call v0.1.0 · MIT · Binance USDⓈ-M Futures testnet only · reduce-only · not financial advice</span>
+    <nav aria-label="Footer"><a href="../">Landing</a><a href="../deck/">Deck</a><a href="../architecture/">Architecture</a><a href="https://github.com/edycutjong/closecall/blob/main/DEMO.md">DEMO.md</a><a href="https://github.com/edycutjong/closecall/tree/main/evidence">Evidence</a></nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  root.classList.add('js');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const fmt = n => Math.round(n).toLocaleString('en-US');
+
+  /* ---------- 02: the close bar, replayed on its real time axis */
+  const tl = $('#tl'), readout = $('#tl-readout');
+  const rows = $$('.tl-row', tl);
+  const MAX = 2000;
+  const REST = readout.innerHTML;
+  let raf = 0;
+  function render(now) {
+    tl.style.setProperty('--now', now);
+    for (const r of rows) {
+      const t = +r.dataset.t, t1 = +(r.dataset.t1 || t);
+      r.classList.toggle('on', now >= t);
+      r.style.setProperty('--fill', Math.max(0, Math.min(now, t1)));
+    }
+  }
+  function stop(done) {
+    cancelAnimationFrame(raf); raf = 0;
+    tl.classList.remove('playing');
+    if (done) { render(MAX); readout.innerHTML = REST; }
+  }
+  function play(speed) {
+    stop(false);
+    tl.classList.add('playing');
+    const t0 = performance.now();
+    const step = now => {
+      const t = (now - t0) * speed;
+      if (t >= MAX) { stop(true); return; }
+      render(t);
+      readout.innerHTML = 't = +' + fmt(t) + ' ms <i>·</i> ' + (speed === 1 ? '1×' : '¼×');
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+  $$('[data-speed]', tl).forEach(b => b.addEventListener('click', () => play(+b.dataset.speed)));
+  if (RM) render(MAX);
+  else {
+    render(0);
+    let played = false;
+    const io = new IntersectionObserver(([en]) => {
+      if (en.isIntersecting && !played) { played = true; io.disconnect(); play(1); }
+    }, { threshold: .45 });
+    io.observe(tl);
+  }
+
+  /* ---------- 04: wick bar grows in once */
+  const wk = $('#wk');
+  if (!RM && 'IntersectionObserver' in window) {
+    wk.classList.add('pre');
+    const io2 = new IntersectionObserver(([en]) => {
+      if (en.isIntersecting) { io2.disconnect(); requestAnimationFrame(() => wk.classList.remove('pre')); }
+    }, { threshold: .5 });
+    io2.observe(wk);
+  }
+
+  /* ---------- copy to clipboard */
+  const status = $('#copy-status');
+  $$('.copy').forEach(btn => btn.addEventListener('click', async () => {
+    const text = $('#' + btn.dataset.copy).textContent;
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; }
+    catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      ta.remove();
+    }
+    btn.dataset.state = ok ? 'ok' : 'fail';
+    btn.textContent = ok ? 'Copied' : 'Select + copy';
+    status.textContent = ok ? 'Commands copied to the clipboard.' : 'Copy failed; select the text and copy it manually.';
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.textContent = 'Copy'; delete btn.dataset.state; }, 2200);
+  }));
+
+  /* ---------- 03: full-size frame */
+  const zb = $('#zoombox'), zi = $('#zoom-img'), zc = $('#zoom-cap');
+  let opener = null;
+  $$('.zoom').forEach(b => b.addEventListener('click', () => {
+    const im = $('img', b);
+    zi.src = im.src; zi.alt = im.alt; zc.textContent = b.dataset.label;
+    opener = b;
+    if (zb.showModal) zb.showModal(); else window.open(im.src);
+  }));
+  $('#zoom-close').addEventListener('click', () => zb.close());
+  zb.addEventListener('click', e => { if (e.target === zb) zb.close(); });
+  zb.addEventListener('close', () => { if (opener) opener.focus(); });
+
+  /* ---------- sticky mini-nav: mark the section in view */
+  const links = $$('.mini a');
+  const byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const mini = $('.mini');
+  const setCurrent = id => {
+    links.forEach(a => a.removeAttribute('aria-current'));
+    const a = byId.get(id);
+    if (!a) return;
+    a.setAttribute('aria-current', 'true');
+    if (mini.scrollWidth > mini.clientWidth) {
+      const l = a.offsetLeft - mini.clientWidth / 2 + a.offsetWidth / 2;
+      mini.scrollTo({ left: l, behavior: RM ? 'auto' : 'smooth' });
+    }
+  };
+  const io3 = new IntersectionObserver(ens => {
+    ens.forEach(en => { if (en.isIntersecting) setCurrent(en.target.id); });
+  }, { rootMargin: '-40% 0px -55% 0px' });
+  $$('main > section[id]').forEach(s => io3.observe(s));
+
+  addEventListener('beforeprint', () => { stop(true); wk.classList.remove('pre'); document.querySelectorAll('details').forEach(d => d.open = true); });
+})();
+</script>
 </body>
 </html>
