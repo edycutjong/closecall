@@ -33,6 +33,10 @@
 
 ## 📸 See it in Action
 
+<p align="center"><img src="docs/assets/closecall-broll.gif" width="100%" alt="Even G2 simulator, Binance testnet, 1m demo bar: the countdown runs; one tap shows Vetoed, no close order; next bar with no tap, the server sends a reduce-only close and the glasses show Closed 0.002 BTC, fill 59,463.8."></p>
+
+<sub>Real simulator framebuffers from the demo take (29 Nov 2026, 06:23–06:25 UTC, order 28700071443, fill 59,463.8), real time, cuts marked on screen, line staged 150 USDT above the price.</sub>
+
 The animated hero above is six real framebuffers from the Even Hub simulator (the simulator's real framebuffers, tinted from #00FF00 to #3CFF8F, cropped to the text band and drawn with a soft glow and scanline overlay, nothing redrawn; the amber rim, price ladder and labels are the asset's own chrome; the display content is single-colour; 1m **DEMO** bar, line staged 150 USDT above the mark so the close lands past it): the countdown runs `0:20 → 0:13 → 0:04 → 0:00`, nobody taps, the server sends a reduce-only close and the glasses show `Closed 0.002 BTC | fill 59,200.1`. That fill is a real Binance testnet order (id `28699824914`, evidence below).
 
 Every glasses card, rendered in the simulator at its longest content, is in [`evidence/sim/`](evidence/sim/README.md) (20 frames of the full cycle from real testnet fills, plus 30 per-state layout frames from a stage backend with scripted fixtures that place no orders, and the run record).
