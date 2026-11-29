@@ -99,7 +99,7 @@ async function main() {
     what: `Close Call live engine cycle on Binance Futures TESTNET, 1m DEMO, mode=${MODE}; breach STAGED (line ${STAGE_ABOVE} USDT above mark)`,
     host: bx.baseUrl,
     mode: MODE,
-    klineSource: forceRest ? 'REST fallback only (WebSocket disabled)' : 'WebSocket k.x (REST fallback armed)',
+    klineSource: forceRest ? 'REST fallback only (WebSocket disabled): last aggTrade before the boundary, two equal reads' : 'WebSocket k.x (REST fallback armed)',
     open: { orderId: open.orderId, avgPrice: open.avgPrice, exchangeTime: open.updateTime },
     rule: { id: armed.rule.id, line, interval: '1m', stopPrice: armed.rule.stop.stopPrice, stopEndpoint: armed.rule.stop.endpoint, stopId: armed.rule.stop.id, stopAttempts: armed.rule.stop.attempts },
     veto: vetoInfo,

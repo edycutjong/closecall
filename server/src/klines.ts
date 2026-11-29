@@ -3,7 +3,7 @@ import WebSocket from 'ws';
 import { TESTNET_REST, TESTNET_WS } from './config.js';
 import { boundaryOf, barOpenAt, INTERVAL_MS, KX_FALLBACK_MS, type ClosedBar, type Interval } from './engine.js';
 
-/** Gaps between REST reads in the fallback: first at boundary + 3 s, then +2, +3, +5, +8, +13 s (last read ≈ boundary + 34 s). */
+/** Gaps between fallback reads: first at boundary + 3 s, then +2, +3, +5, +8, +13 s (last read ≈ boundary + 34 s). */
 export const FALLBACK_READ_GAPS_MS = [0, 2000, 3000, 5000, 8000, 13000];
 
 export interface Tick {
@@ -154,11 +154,31 @@ export class KlineWatcher extends EventEmitter {
     }, Math.max(0, due - now));
   }
 
+  /** Price of the last aggregate trade in [openTime, boundary). Narrow window first; widen if the bar was quiet. */
+  async lastTradeBefore(boundary: number, openTime: number): Promise<number | null> {
+    if (this.opts.now() < boundary) return null;
+    const f = this.opts.fetchImpl ?? fetch;
+    for (const span of [60_000, 600_000, 3_599_000]) {
+      let start = Math.max(openTime, boundary - span);
+      for (let page = 0; page < 5; page++) {
+        const url = `${this.opts.restBase ?? TESTNET_REST}/fapi/v1/aggTrades?symbol=${this.symbol}&startTime=${start}&endTime=${boundary - 1}&limit=1000`;
+        const trades = (await (await f(url)).json()) as Array<{ p: string; T: number }>;
+        if (!Array.isArray(trades) || !trades.length) break;
+        const last = trades[trades.length - 1]!;
+        if (trades.length < 1000) return Number(last.p);
+        start = Number(last.T); // truncated page: continue from the last trade time
+      }
+      if (start <= openTime) break; // window already covers the whole bar
+    }
+    return null;
+  }
+
   /**
-   * REST fallback for a bar whose k.x has not arrived by boundary + 3 s. Measured on testnet (P1a,
-   * evidence/fallback-parity-*-settled.json): a row read right after the boundary can be stale, so a close is accepted
-   * only when TWO consecutive reads (startTime query, ≥ 2 s apart) agree. A k.x arriving meanwhile wins.
-   * Public for tests and the forced-fallback evidence run.
+   * REST fallback for a bar whose k.x has not arrived by boundary + 3 s. Measured on testnet (P1a): the /fapi/v1/klines
+   * row for a just-closed bar can stay stale for 8–13 s (evidence/rest-settle-probe-*.json, fallback-parity-*-settled.json),
+   * while the last aggregate trade before the boundary — the close, by definition — matched the settled candle from
+   * +1 s. So the fallback reads the last aggTrade in the bar and accepts it when two consecutive reads agree.
+   * A k.x arriving meanwhile wins. Public for tests and the forced-fallback evidence run.
    */
   async fallbackFor(openTime: number): Promise<ClosedBar | null> {
     let prev: number | null = null;
@@ -168,9 +188,7 @@ export class KlineWatcher extends EventEmitter {
       if (this.emitted.has(openTime) || this.stopped) return null;
       let close: number | null = null;
       try {
-        const url = `${this.opts.restBase ?? TESTNET_REST}/fapi/v1/klines?symbol=${this.symbol}&interval=${this.interval}&startTime=${openTime}&limit=1`;
-        const rows = (await (await (this.opts.fetchImpl ?? fetch)(url)).json()) as any[][];
-        close = closedRowFromRest(rows, openTime, this.interval, this.opts.now())?.close ?? null;
+        close = await this.lastTradeBefore(boundaryOf(openTime, this.interval), openTime);
       } catch {
         close = null;
       }

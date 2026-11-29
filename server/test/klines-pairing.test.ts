@@ -30,7 +30,7 @@ describe('KlineWatcher', () => {
   const noWs = () => ({ on: () => undefined, close: () => undefined });
 
   it('emits each bar once even when k.x and the REST row both arrive', async () => {
-    const fetchImpl = vi.fn(async () => new Response(JSON.stringify([[T0, '', '', '', '59340.1'], [T0 + M, '', '', '', '1']]))) as unknown as typeof fetch;
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify([{ p: '59000', T: T0 + 1000 }, { p: '59340.1', T: T0 + 59_000 }]))) as unknown as typeof fetch;
     const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1m', now: () => T0 + M + 3000, fetchImpl, wsFactory: noWs });
     const closes: unknown[] = [];
     w.on('close', (b) => closes.push(b));
@@ -40,10 +40,10 @@ describe('KlineWatcher', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
     expect(w.fallbacks).toBe(0);
   });
-  it('no k.x → REST decides only after two consecutive reads agree (a stale first read is not trusted)', async () => {
+  it('no k.x → the last aggTrade before the boundary decides, after two consecutive equal reads', async () => {
     vi.useFakeTimers();
     const replies = ['59213.5', '59199.1', '59199.1'];
-    const fetchImpl = vi.fn(async () => new Response(JSON.stringify([[T0, '', '', '', replies.shift() ?? '59199.1']]))) as unknown as typeof fetch;
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify([{ p: '59000', T: T0 + 1000 }, { p: replies.shift() ?? '59199.1', T: T0 + 59_000 }]))) as unknown as typeof fetch;
     const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1m', now: () => T0 + M + 3000, fetchImpl, wsFactory: noWs });
     const closes: any[] = [];
     w.on('close', (b) => closes.push(b));
@@ -52,12 +52,14 @@ describe('KlineWatcher', () => {
     expect(await p).toEqual({ openTime: T0, close: 59199.1, source: 'rest' });
     expect(closes).toEqual([{ openTime: T0, close: 59199.1, source: 'rest' }]);
     expect(fetchImpl).toHaveBeenCalledTimes(3);
-    expect(String((fetchImpl as any).mock.calls[0][0])).toContain(`startTime=${T0}&limit=1`);
+    const url = String((fetchImpl as any).mock.calls[0][0]);
+    expect(url).toContain('/fapi/v1/aggTrades?symbol=BTCUSDT');
+    expect(url).toContain(`endTime=${T0 + M - 1}`);
     expect(w.fallbacks).toBe(1);
   });
   it('k.x arriving during the REST reads wins; REST never emits', async () => {
     vi.useFakeTimers();
-    const fetchImpl = vi.fn(async () => new Response(JSON.stringify([[T0, '', '', '', '1']]))) as unknown as typeof fetch;
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify([{ p: '59000', T: T0 + 1000 }, { p: '1', T: T0 + 59_000 }]))) as unknown as typeof fetch;
     const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1m', now: () => T0 + M + 3000, fetchImpl, wsFactory: noWs });
     const closes: any[] = [];
     w.on('close', (b) => closes.push(b));
@@ -68,10 +70,27 @@ describe('KlineWatcher', () => {
     expect(await p).toBeNull();
     expect(closes).toEqual([{ openTime: T0, close: 59340.1, source: 'ws' }]);
   });
+  it('a quiet bar widens the window; a truncated page (1,000 trades) continues from the last trade', async () => {
+    const pages = [
+      [],
+      Array.from({ length: 1000 }, (_, i) => ({ p: String(59_000 + i), T: T0 + i })),
+      [{ p: '59500.5', T: T0 + 2000 }],
+    ];
+    const urls: string[] = [];
+    const fetchImpl = (async (u: string) => {
+      urls.push(u);
+      return new Response(JSON.stringify(pages.shift() ?? []));
+    }) as unknown as typeof fetch;
+    const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1h', now: () => T0 + 3_600_000 + 3000, fetchImpl, wsFactory: noWs });
+    expect(await w.lastTradeBefore(T0 + 3_600_000, T0)).toBe(59500.5);
+    expect(urls[0]).toContain(`startTime=${T0 + 3_600_000 - 60_000}`);
+    expect(urls[1]).toContain(`startTime=${T0 + 3_600_000 - 600_000}`);
+    expect(urls[2]).toContain(`startTime=${T0 + 999}`);
+  });
   it('schedules the REST check at boundary + 3 s', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(T0 + 30_000);
-    const fetchImpl = vi.fn(async () => new Response(JSON.stringify([[T0, '', '', '', '59340.1'], [T0 + M, '', '', '', '1']]))) as unknown as typeof fetch;
+    const fetchImpl = vi.fn(async () => new Response(JSON.stringify([{ p: '59000', T: T0 + 1000 }, { p: '59340.1', T: T0 + 59_000 }]))) as unknown as typeof fetch;
     const w = new KlineWatcher({ symbol: 'BTCUSDT', interval: '1m', now: () => Date.now(), fetchImpl, disableWs: true });
     w.start();
     await vi.advanceTimersByTimeAsync(M - 30_000 + 2_999);
