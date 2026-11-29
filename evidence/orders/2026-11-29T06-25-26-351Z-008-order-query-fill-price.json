@@ -1,0 +1,35 @@
+{
+  "endpoint": "GET /fapi/v1/order",
+  "host": "https://testnet.binancefuture.com",
+  "request": {
+    "symbol": "BTCUSDT",
+    "origClientOrderId": "cc-take-cleanup-1795933526086"
+  },
+  "response": {
+    "orderId": 28700071745,
+    "symbol": "BTCUSDT",
+    "status": "FILLED",
+    "clientOrderId": "cc-take-cleanup-1795933526086",
+    "price": "0.00",
+    "avgPrice": "59463.800000",
+    "origQty": "0.0020",
+    "executedQty": "0.0020",
+    "cumQuote": "118.927600",
+    "timeInForce": "GTC",
+    "type": "MARKET",
+    "reduceOnly": true,
+    "closePosition": false,
+    "side": "SELL",
+    "positionSide": "BOTH",
+    "stopPrice": "0.00",
+    "workingType": "CONTRACT_PRICE",
+    "priceProtect": false,
+    "origType": "MARKET",
+    "priceMatch": "NONE",
+    "selfTradePreventionMode": "EXPIRE_MAKER",
+    "goodTillDate": 0,
+    "time": 1795933526145,
+    "updateTime": 1795933526163
+  },
+  "exchangeDate": "Sun, 29 Nov 2026 06:25:26 GMT"
+}

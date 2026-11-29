@@ -1,0 +1,16 @@
+{
+  "endpoint": "DELETE /fapi/v1/order",
+  "host": "https://testnet.binancefuture.com",
+  "request": {
+    "symbol": "BTCUSDT",
+    "origClientOrderId": "cc-6e4775ef5e-ds"
+  },
+  "error": {
+    "code": -2011,
+    "msg": "Unknown order sent.",
+    "kind": "exchange",
+    "httpStatus": 400,
+    "exchangeDate": "Sun, 29 Nov 2026 06:25:25 GMT"
+  },
+  "confirmedAbsent": true
+}

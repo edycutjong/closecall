@@ -1,0 +1,1218 @@
+{
+  "what": "Close Call demo-video take: Even Hub simulator 0.9.5 (automation API = touchpad gestures) against Binance USD-M Futures TESTNET, 1m DEMO bars. The breach is STAGED: the line is set above the mark so the 1m close lands below it. No G2 hardware.",
+  "staged": {
+    "stageAboveUsdt": 150,
+    "line": 59616,
+    "markAtStaging": 59466
+  },
+  "open": {
+    "orderId": 28700069951,
+    "avgPrice": 59466.1,
+    "executedQty": 0.002,
+    "exchangeTime": 1795933377272
+  },
+  "prefillState": {
+    "position": {
+      "amt": 0.002,
+      "entry": 59466.1,
+      "mark": 59466,
+      "uPnl": -0.0002,
+      "at": 1795933378200
+    },
+    "prefs": {
+      "interval": "1h",
+      "disasterPct": 1.5
+    },
+    "suggest": null
+  },
+  "armed": {
+    "rule": {
+      "id": "8115315011",
+      "side": "LONG",
+      "line": 59616,
+      "interval": "1m",
+      "label": "1m DEMO",
+      "armedAt": 1795933386817,
+      "stopPrice": 58721.7,
+      "stopEndpoint": "algoOrder",
+      "vetoes": []
+    },
+    "sec": "6.89"
+  },
+  "veto": {
+    "tapAt": 1795933429609,
+    "tapSecOfMinute": "49.62",
+    "log": [
+      {
+        "at": 1795933429625,
+        "kind": "veto",
+        "text": "Veto accepted | glasses",
+        "data": {
+          "barOpenTime": 1795933380000,
+          "at": 1795933429625,
+          "msBeforeCutoff": 11375,
+          "source": "glasses"
+        }
+      },
+      {
+        "at": 1795933441003,
+        "kind": "vetoed",
+        "text": "Vetoed | stop still on exchange",
+        "data": {
+          "close": 59466.2,
+          "line": 59616,
+          "breach": true,
+          "barOpenTime": 1795933380000,
+          "vetoSource": "glasses",
+          "vetoAt": 1795933429625,
+          "source": "ws"
+        }
+      }
+    ]
+  },
+  "outcome": "closed",
+  "serverLogMain": [
+    {
+      "at": 1795933382596,
+      "kind": "paired",
+      "text": "Lens paired",
+      "data": {}
+    },
+    {
+      "at": 1795933382866,
+      "kind": "paired",
+      "text": "Lens paired",
+      "data": {}
+    },
+    {
+      "at": 1795933386817,
+      "kind": "armed",
+      "text": "Armed | 1m DEMO < 59,616",
+      "data": {
+        "via": "long-press",
+        "ruleId": "8115315011",
+        "stopPrice": 58721.7,
+        "stopEndpoint": "algoOrder",
+        "stopId": 1000000307315038,
+        "attempts": [
+          {
+            "endpoint": "POST /fapi/v1/order",
+            "ok": false,
+            "code": -4120,
+            "msg": "Order type not supported for this endpoint. Please use the Algo Order API endpoints instead."
+          },
+          {
+            "endpoint": "POST /fapi/v1/algoOrder",
+            "ok": true,
+            "id": 1000000307315038
+          }
+        ]
+      }
+    },
+    {
+      "at": 1795933429625,
+      "kind": "veto",
+      "text": "Veto accepted | glasses",
+      "data": {
+        "barOpenTime": 1795933380000,
+        "at": 1795933429625,
+        "msBeforeCutoff": 11375,
+        "source": "glasses"
+      }
+    },
+    {
+      "at": 1795933441003,
+      "kind": "vetoed",
+      "text": "Vetoed | stop still on exchange",
+      "data": {
+        "close": 59466.2,
+        "line": 59616,
+        "breach": true,
+        "barOpenTime": 1795933380000,
+        "vetoSource": "glasses",
+        "vetoAt": 1795933429625,
+        "source": "ws"
+      }
+    },
+    {
+      "at": 1795933501003,
+      "kind": "closing",
+      "text": "Closing | 1m DEMO closed 59,466.1",
+      "data": {
+        "close": 59466.1,
+        "line": 59616,
+        "clientOrderId": "cc-8115315011-1795933440000",
+        "source": "ws",
+        "resumed": false
+      }
+    },
+    {
+      "at": 1795933501189,
+      "kind": "close:order-send",
+      "text": "order-send",
+      "data": {
+        "clientOrderId": "cc-8115315011-1795933440000",
+        "qty": "0.0020",
+        "attempt": 0
+      }
+    },
+    {
+      "at": 1795933501694,
+      "kind": "close:stop-cancelled",
+      "text": "stop-cancelled",
+      "data": {
+        "cancelled": false,
+        "alreadyGone": true,
+        "endpoint": "algoOrder"
+      }
+    },
+    {
+      "at": 1795933501695,
+      "kind": "closed",
+      "text": "Closed 0.002 BTC | fill 59,463.8",
+      "data": {
+        "kind": "closed",
+        "qty": 0.002,
+        "avgPrice": 59463.8,
+        "orderId": 28700071443,
+        "clientOrderId": "cc-8115315011-1795933440000",
+        "exchangeTime": 1795933501231,
+        "stopCancelled": true,
+        "close": 59466.1,
+        "line": 59616,
+        "boundary": 1795933500000,
+        "graceEnd": 1795933501000,
+        "kxSeenAt": 1795933500718,
+        "decisionSource": "ws",
+        "sendAt": 1795933501003,
+        "doneAt": 1795933501694,
+        "graceEndToOrderAcceptedMs": 231,
+        "boundaryToOrderAcceptedMs": 1231
+      }
+    },
+    {
+      "at": 1795933505091,
+      "kind": "audit",
+      "text": "audit | settled close agrees",
+      "data": {
+        "barOpenTime": 1795933380000,
+        "ruleId": "8115315011",
+        "side": "LONG",
+        "line": 59616,
+        "kxClose": 59466.2,
+        "settledClose": 59466.2,
+        "equal": true,
+        "sameDecision": true,
+        "action": "vetoed"
+      }
+    }
+  ],
+  "positionAfterClose": 0,
+  "openAlgoAfterClose": 0,
+  "kill": {
+    "open": {
+      "orderId": 28700071541,
+      "avgPrice": 59466.1,
+      "exchangeTime": 1795933508163
+    },
+    "rule": {
+      "id": "6e4775ef5e",
+      "side": "LONG",
+      "line": 59616,
+      "interval": "1m",
+      "label": "1m DEMO",
+      "armedAt": 1795933514950,
+      "stopPrice": 58721.7,
+      "stopEndpoint": "algoOrder",
+      "vetoes": []
+    },
+    "serverLogBeforeKill": [
+      {
+        "at": 1795933501003,
+        "kind": "closing",
+        "text": "Closing | 1m DEMO closed 59,466.1",
+        "data": {
+          "close": 59466.1,
+          "line": 59616,
+          "clientOrderId": "cc-8115315011-1795933440000",
+          "source": "ws",
+          "resumed": false
+        }
+      },
+      {
+        "at": 1795933501189,
+        "kind": "close:order-send",
+        "text": "order-send",
+        "data": {
+          "clientOrderId": "cc-8115315011-1795933440000",
+          "qty": "0.0020",
+          "attempt": 0
+        }
+      },
+      {
+        "at": 1795933501694,
+        "kind": "close:stop-cancelled",
+        "text": "stop-cancelled",
+        "data": {
+          "cancelled": false,
+          "alreadyGone": true,
+          "endpoint": "algoOrder"
+        }
+      },
+      {
+        "at": 1795933501695,
+        "kind": "closed",
+        "text": "Closed 0.002 BTC | fill 59,463.8",
+        "data": {
+          "kind": "closed",
+          "qty": 0.002,
+          "avgPrice": 59463.8,
+          "orderId": 28700071443,
+          "clientOrderId": "cc-8115315011-1795933440000",
+          "exchangeTime": 1795933501231,
+          "stopCancelled": true,
+          "close": 59466.1,
+          "line": 59616,
+          "boundary": 1795933500000,
+          "graceEnd": 1795933501000,
+          "kxSeenAt": 1795933500718,
+          "decisionSource": "ws",
+          "sendAt": 1795933501003,
+          "doneAt": 1795933501694,
+          "graceEndToOrderAcceptedMs": 231,
+          "boundaryToOrderAcceptedMs": 1231
+        }
+      },
+      {
+        "at": 1795933505091,
+        "kind": "audit",
+        "text": "audit | settled close agrees",
+        "data": {
+          "barOpenTime": 1795933380000,
+          "ruleId": "8115315011",
+          "side": "LONG",
+          "line": 59616,
+          "kxClose": 59466.2,
+          "settledClose": 59466.2,
+          "equal": true,
+          "sameDecision": true,
+          "action": "vetoed"
+        }
+      },
+      {
+        "at": 1795933514950,
+        "kind": "armed",
+        "text": "Armed | 1m DEMO < 59,616",
+        "data": {
+          "via": "long-press",
+          "ruleId": "6e4775ef5e",
+          "stopPrice": 58721.7,
+          "stopEndpoint": "algoOrder",
+          "stopId": 1000000307316930,
+          "attempts": [
+            {
+              "endpoint": "POST /fapi/v1/order",
+              "ok": false,
+              "code": -4120,
+              "msg": "Order type not supported for this endpoint. Please use the Algo Order API endpoints instead."
+            },
+            {
+              "endpoint": "POST /fapi/v1/algoOrder",
+              "ok": true,
+              "id": 1000000307316930
+            }
+          ]
+        }
+      }
+    ],
+    "killedAt": 1795933518066,
+    "afterKill": {
+      "readAt": 1795933522296,
+      "endpoint": "GET /fapi/v1/openAlgoOrders",
+      "exchangeDate": "Sun, 29 Nov 2026 06:25:22 GMT",
+      "stops": [
+        {
+          "algoId": 1000000307316930,
+          "clientAlgoId": "cc-6e4775ef5e-ds",
+          "algoType": "CONDITIONAL",
+          "orderType": "STOP_MARKET",
+          "side": "SELL",
+          "closePosition": true,
+          "triggerPrice": "58721.7",
+          "workingType": "MARK_PRICE",
+          "algoStatus": "NEW"
+        }
+      ]
+    }
+  },
+  "offsetMs": 12,
+  "inputs": [
+    {
+      "action": "long_press",
+      "sentAt": 1795933386105,
+      "status": 200
+    },
+    {
+      "action": "long_press_release",
+      "sentAt": 1795933386259,
+      "status": 200
+    },
+    {
+      "action": "click",
+      "sentAt": 1795933429609,
+      "status": 200
+    },
+    {
+      "action": "double_click",
+      "sentAt": 1795933508089,
+      "status": 200
+    },
+    {
+      "action": "long_press",
+      "sentAt": 1795933514536,
+      "status": 200
+    },
+    {
+      "action": "long_press_release",
+      "sentAt": 1795933514692,
+      "status": 200
+    }
+  ],
+  "recorder": {
+    "dir": "CC_FRAMES_DIR (local frames, not committed)",
+    "distinctFrames": 62,
+    "samples": 2166,
+    "maxGapMs": 87,
+    "frames": [
+      {
+        "t": 1795933379316,
+        "f": "g00001.png"
+      },
+      {
+        "t": 1795933379921,
+        "f": "g00002.png"
+      },
+      {
+        "t": 1795933382630,
+        "f": "g00003.png"
+      },
+      {
+        "t": 1795933384595,
+        "f": "g00004.png"
+      },
+      {
+        "t": 1795933386160,
+        "f": "g00005.png"
+      },
+      {
+        "t": 1795933386297,
+        "f": "g00006.png"
+      },
+      {
+        "t": 1795933386836,
+        "f": "g00007.png"
+      },
+      {
+        "t": 1795933386900,
+        "f": "g00008.png"
+      },
+      {
+        "t": 1795933420147,
+        "f": "g00009.png"
+      },
+      {
+        "t": 1795933420215,
+        "f": "g00010.png"
+      },
+      {
+        "t": 1795933421160,
+        "f": "g00011.png"
+      },
+      {
+        "t": 1795933422165,
+        "f": "g00012.png"
+      },
+      {
+        "t": 1795933423173,
+        "f": "g00013.png"
+      },
+      {
+        "t": 1795933424181,
+        "f": "g00014.png"
+      },
+      {
+        "t": 1795933425188,
+        "f": "g00015.png"
+      },
+      {
+        "t": 1795933426200,
+        "f": "g00016.png"
+      },
+      {
+        "t": 1795933427215,
+        "f": "g00017.png"
+      },
+      {
+        "t": 1795933428223,
+        "f": "g00018.png"
+      },
+      {
+        "t": 1795933429236,
+        "f": "g00019.png"
+      },
+      {
+        "t": 1795933429707,
+        "f": "g00020.png"
+      },
+      {
+        "t": 1795933430252,
+        "f": "g00021.png"
+      },
+      {
+        "t": 1795933431265,
+        "f": "g00022.png"
+      },
+      {
+        "t": 1795933432283,
+        "f": "g00023.png"
+      },
+      {
+        "t": 1795933433227,
+        "f": "g00024.png"
+      },
+      {
+        "t": 1795933433296,
+        "f": "g00025.png"
+      },
+      {
+        "t": 1795933434246,
+        "f": "g00026.png"
+      },
+      {
+        "t": 1795933435322,
+        "f": "g00027.png"
+      },
+      {
+        "t": 1795933436266,
+        "f": "g00028.png"
+      },
+      {
+        "t": 1795933437074,
+        "f": "g00029.png"
+      },
+      {
+        "t": 1795933438018,
+        "f": "g00030.png"
+      },
+      {
+        "t": 1795933439099,
+        "f": "g00031.png"
+      },
+      {
+        "t": 1795933440049,
+        "f": "g00032.png"
+      },
+      {
+        "t": 1795933441062,
+        "f": "g00033.png"
+      },
+      {
+        "t": 1795933480106,
+        "f": "g00034.png"
+      },
+      {
+        "t": 1795933481114,
+        "f": "g00035.png"
+      },
+      {
+        "t": 1795933482119,
+        "f": "g00036.png"
+      },
+      {
+        "t": 1795933483126,
+        "f": "g00037.png"
+      },
+      {
+        "t": 1795933484134,
+        "f": "g00038.png"
+      },
+      {
+        "t": 1795933485142,
+        "f": "g00039.png"
+      },
+      {
+        "t": 1795933486150,
+        "f": "g00040.png"
+      },
+      {
+        "t": 1795933487154,
+        "f": "g00041.png"
+      },
+      {
+        "t": 1795933488165,
+        "f": "g00042.png"
+      },
+      {
+        "t": 1795933489176,
+        "f": "g00043.png"
+      },
+      {
+        "t": 1795933490124,
+        "f": "g00044.png"
+      },
+      {
+        "t": 1795933491132,
+        "f": "g00045.png"
+      },
+      {
+        "t": 1795933492143,
+        "f": "g00046.png"
+      },
+      {
+        "t": 1795933493152,
+        "f": "g00047.png"
+      },
+      {
+        "t": 1795933494158,
+        "f": "g00048.png"
+      },
+      {
+        "t": 1795933495161,
+        "f": "g00049.png"
+      },
+      {
+        "t": 1795933496242,
+        "f": "g00050.png"
+      },
+      {
+        "t": 1795933497245,
+        "f": "g00051.png"
+      },
+      {
+        "t": 1795933498192,
+        "f": "g00052.png"
+      },
+      {
+        "t": 1795933499198,
+        "f": "g00053.png"
+      },
+      {
+        "t": 1795933500214,
+        "f": "g00054.png"
+      },
+      {
+        "t": 1795933501093,
+        "f": "g00055.png"
+      },
+      {
+        "t": 1795933501762,
+        "f": "g00056.png"
+      },
+      {
+        "t": 1795933508128,
+        "f": "g00057.png"
+      },
+      {
+        "t": 1795933513329,
+        "f": "g00058.png"
+      },
+      {
+        "t": 1795933514611,
+        "f": "g00059.png"
+      },
+      {
+        "t": 1795933515019,
+        "f": "g00060.png"
+      },
+      {
+        "t": 1795933515086,
+        "f": "g00061.png"
+      },
+      {
+        "t": 1795933518140,
+        "f": "g00062.png"
+      }
+    ]
+  },
+  "webshots": [
+    {
+      "label": "prefill",
+      "f": "w-01-prefill.png",
+      "t": 1795933384424
+    },
+    {
+      "label": "staged",
+      "f": "w-02-staged.png",
+      "t": 1795933386048
+    },
+    {
+      "label": "armed",
+      "f": "w-03-armed.png",
+      "t": 1795933387741
+    },
+    {
+      "label": "after-close",
+      "f": "w-04-after-close.png",
+      "t": 1795933507834
+    },
+    {
+      "label": "offline",
+      "f": "w-05-offline.png",
+      "t": 1795933525359
+    }
+  ],
+  "ordersEvidence": [
+    "2026-11-29T06-22-57-367Z-001-open-market.json",
+    "2026-11-29T06-22-57-457Z-002-order-query-fill-price.json",
+    "2026-11-29T06-23-06-694Z-001-disaster-stop-classic-refused.json",
+    "2026-11-29T06-23-06-803Z-002-disaster-stop-algo.json",
+    "2026-11-29T06-25-01-292Z-003-close-reduce-only.json",
+    "2026-11-29T06-25-01-400Z-004-order-query-fill-price.json",
+    "2026-11-29T06-25-01-680Z-005-disaster-stop-cancel-algoOrder-error.json",
+    "2026-11-29T06-25-08-218Z-003-open-market.json",
+    "2026-11-29T06-25-08-308Z-004-order-query-fill-price.json",
+    "2026-11-29T06-25-14-835Z-006-disaster-stop-classic-refused.json",
+    "2026-11-29T06-25-14-936Z-007-disaster-stop-algo.json"
+  ],
+  "firesEvidence": [
+    "2026-11-29T06-25-01-681Z-8115315011.json"
+  ],
+  "screens": [
+    {
+      "at": 1795933382842,
+      "text": "[closecall] ws open"
+    },
+    {
+      "at": 1795933382842,
+      "text": "[closecall] screen position [\"BTCUSDT LONG 0.002\",\"entry 59,466.1 | mark 59,466 | uPnL 0.00\",\"hold to arm | line 59,311.4 (1H)\"]"
+    },
+    {
+      "at": 1795933386261,
+      "text": "[closecall] screen position [\"BTCUSDT LONG 0.002\",\"entry 59,466.1 | mark 59,466 | uPnL 0.00\",\"hold to arm | line 59,616 (1m DEMO)\"]"
+    },
+    {
+      "at": 1795933386261,
+      "text": "[closecall] screen position [\"BTCUSDT LONG 0.002\",\"entry 59,466.1 | mark 59,466 | uPnL 0.00\",\"Arming | placing stop on Binance\"]"
+    },
+    {
+      "at": 1795933386385,
+      "text": "[closecall] screen position [\"BTCUSDT LONG 0.002\",\"entry 59,466.1 | mark 59,464.1 | uPnL 0.00\",\"Arming | placing stop on Binance\"]"
+    },
+    {
+      "at": 1795933386880,
+      "text": "[closecall] screen position [\"BTCUSDT LONG 0.002\",\"entry 59,466.1 | mark 59,464.1 | uPnL 0.00\",\"hold to arm | line 59,616 (1m DEMO)\"]"
+    },
+    {
+      "at": 1795933386880,
+      "text": "[closecall] screen armed [\"Armed | 1m DEMO < 59,616\",\"disaster stop 58,721.7 on Binance\",\"testnet | reduce-only | not advice\"]"
+    },
+    {
+      "at": 1795933420199,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:20\",\"59,466.1 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━━━━━━━━  tap = skip\"]"
+    },
+    {
+      "at": 1795933429611,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:19\",\"59,464.1 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━━━━━━━─  tap = skip\"]"
+    },
+    {
+      "at": 1795933429611,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:18\",\"59,464.1 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━━━━━━──  tap = skip\"]"
+    },
+    {
+      "at": 1795933429611,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:17\",\"59,466 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━━━━━───  tap = skip\"]"
+    },
+    {
+      "at": 1795933429611,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:16\",\"59,466 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━━━━────  tap = skip\"]"
+    },
+    {
+      "at": 1795933429611,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:15\",\"59,466 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━━━─────  tap = skip\"]"
+    },
+    {
+      "at": 1795933429611,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:14\",\"59,466.2 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━━──────  tap = skip\"]"
+    },
+    {
+      "at": 1795933429611,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:13\",\"59,466.2 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━───────  tap = skip\"]"
+    },
+    {
+      "at": 1795933429611,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:12\",\"59,466.2 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933429611,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:11\",\"59,466.2 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━─────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933429612,
+      "text": "[closecall] click 1795933429611 countdown"
+    },
+    {
+      "at": 1795933429733,
+      "text": "[closecall] veto-result {\"via\":\"ws\",\"rttMs\":3,\"ok\":true,\"reason\":null,\"tapAt\":1795933429611,\"serverAt\":1795933429625}"
+    },
+    {
+      "at": 1795933429733,
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:11\",\"59,466.2 BELOW 59,616 | skipped\",\"━━━━━━━━━━━─────────  skipped\"]"
+    },
+    {
+      "at": 1795933430229,
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:10\",\"59,466.2 BELOW 59,616 | skipped\",\"━━━━━━━━━━──────────  skipped\"]"
+    },
+    {
+      "at": 1795933431327,
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:09\",\"59,466.2 BELOW 59,616 | skipped\",\"━━━━━━━━━───────────  skipped\"]"
+    },
+    {
+      "at": 1795933432316,
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:08\",\"59,466.2 BELOW 59,616 | skipped\",\"━━━━━━━━────────────  skipped\"]"
+    },
+    {
+      "at": 1795933433302,
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:07\",\"59,466.2 BELOW 59,616 | skipped\",\"━━━━━━━─────────────  skipped\"]"
+    },
+    {
+      "at": 1795933434278,
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:06\",\"59,466.2 BELOW 59,616 | skipped\",\"━━━━━━──────────────  skipped\"]"
+    },
+    {
+      "at": 1795933435260,
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:05\",\"59,466.2 BELOW 59,616 | skipped\",\"━━━━━───────────────  skipped\"]"
+    },
+    {
+      "at": 1795933436358,
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:04\",\"59,466.2 BELOW 59,616 | skipped\",\"━━━━────────────────  skipped\"]"
+    },
+    {
+      "at": 1795933437098,
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:03\",\"59,466.2 BELOW 59,616 | skipped\",\"━━━─────────────────  skipped\"]"
+    },
+    {
+      "at": 1795933438079,
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:02\",\"59,466.2 BELOW 59,616 | skipped\",\"━━──────────────────  skipped\"]"
+    },
+    {
+      "at": 1795933439067,
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:01\",\"59,466.2 BELOW 59,616 | skipped\",\"━───────────────────  skipped\"]"
+    },
+    {
+      "at": 1795933440054,
+      "text": "[closecall] screen countdown-skipped [\"1m DEMO closes 0:00\",\"59,466.2 BELOW 59,616 | skipped\",\"────────────────────  skipped\"]"
+    },
+    {
+      "at": 1795933441041,
+      "text": "[closecall] screen vetoed [\"Vetoed | stop still on exchange\",\"still armed for next 1m DEMO close\",\"double-tap = back\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:20\",\"59,464 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━━━━━━━━  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:19\",\"59,463.9 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━━━━━━━─  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:18\",\"59,463.9 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━━━━━━──  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:17\",\"59,463.9 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━━━━━───  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:16\",\"59,463.9 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━━━━────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:15\",\"59,463.9 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━━━─────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:14\",\"59,463.8 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━━──────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:13\",\"59,463.8 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━━───────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:12\",\"59,463.8 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━━────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:11\",\"59,463.8 BELOW 59,616 | exits at close\",\"━━━━━━━━━━━─────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:10\",\"59,463.8 BELOW 59,616 | exits at close\",\"━━━━━━━━━━──────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:09\",\"59,463.8 BELOW 59,616 | exits at close\",\"━━━━━━━━━───────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:08\",\"59,463.8 BELOW 59,616 | exits at close\",\"━━━━━━━━────────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:07\",\"59,466.1 BELOW 59,616 | exits at close\",\"━━━━━━━─────────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:06\",\"59,466.1 BELOW 59,616 | exits at close\",\"━━━━━━──────────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:05\",\"59,466.1 BELOW 59,616 | exits at close\",\"━━━━━───────────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:04\",\"59,466.1 BELOW 59,616 | exits at close\",\"━━━━────────────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:03\",\"59,466.1 BELOW 59,616 | exits at close\",\"━━━─────────────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:02\",\"59,466.1 BELOW 59,616 | exits at close\",\"━━──────────────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933499422,
+      "text": "[closecall] screen countdown [\"1m DEMO closes 0:01\",\"59,466.1 BELOW 59,616 | exits at close\",\"━───────────────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933500251,
+      "text": "[closecall] screen grace [\"1m DEMO closes 0:00\",\"59,466.1 BELOW 59,616 | exits at close\",\"────────────────────  tap = skip\"]"
+    },
+    {
+      "at": 1795933501065,
+      "text": "[closecall] screen closing [\"Closing | 1m DEMO closed 59,466.1\",\"below 59,616 | sending reduce-only\",\"testnet\"]"
+    },
+    {
+      "at": 1795933501776,
+      "text": "[closecall] screen closed [\"Closed 0.002 BTC | fill 59,463.8\",\"1m DEMO closed 59,466.1 < 59,616\",\"testnet | stop cancelled | dbl-tap = back\"]"
+    },
+    {
+      "at": 1795933513334,
+      "text": "[closecall] screen no-position [\"No position | nothing to arm\",\"open one on Binance testnet\",\"double-tap = exit\"]"
+    },
+    {
+      "at": 1795933513334,
+      "text": "[closecall] screen position [\"BTCUSDT LONG 0.002\",\"entry 59,466.1 | mark 59,472 | uPnL +0.01\",\"hold to arm | line 59,616 (1m DEMO)\"]"
+    },
+    {
+      "at": 1795933514693,
+      "text": "[closecall] screen position [\"BTCUSDT LONG 0.002\",\"entry 59,466.1 | mark 59,472 | uPnL +0.01\",\"Arming | placing stop on Binance\"]"
+    },
+    {
+      "at": 1795933514940,
+      "text": "[closecall] screen position [\"BTCUSDT LONG 0.002\",\"entry 59,466.1 | mark 59,472 | uPnL +0.01\",\"hold to arm | line 59,616 (1m DEMO)\"]"
+    },
+    {
+      "at": 1795933515063,
+      "text": "[closecall] screen armed [\"Armed | 1m DEMO < 59,616\",\"disaster stop 58,721.7 on Binance\",\"testnet | reduce-only | not advice\"]"
+    },
+    {
+      "at": 1795933518189,
+      "text": "[closecall] ws closed"
+    },
+    {
+      "at": 1795933518189,
+      "text": "[closecall] screen offline [\"Offline | reconnecting\",\"disaster stop 58,721.7 on Binance\",\"stop was on Binance | skip unavailable\"]"
+    },
+    {
+      "at": 1795933525430,
+      "text": "[closecall] ws closed"
+    },
+    {
+      "at": 1795933525430,
+      "text": "[closecall] ws closed"
+    },
+    {
+      "at": 1795933525430,
+      "text": "[closecall] ws closed"
+    }
+  ],
+  "timeline": [
+    {
+      "t": 1795933377458,
+      "iso": "2026-11-29T06:22:57.458Z",
+      "what": "position-opened",
+      "orderId": 28700069951,
+      "avgPrice": 59466.1,
+      "executedQty": 0.002,
+      "exchangeTime": 1795933377272
+    },
+    {
+      "t": 1795933382843,
+      "iso": "2026-11-29T06:23:02.843Z",
+      "what": "lens-ready"
+    },
+    {
+      "t": 1795933382859,
+      "iso": "2026-11-29T06:23:02.859Z",
+      "what": "offset",
+      "offsetMs": 12
+    },
+    {
+      "t": 1795933382861,
+      "iso": "2026-11-29T06:23:02.861Z",
+      "what": "screen-seen",
+      "want": [
+        "position"
+      ],
+      "got": "position",
+      "sec": "2.87"
+    },
+    {
+      "t": 1795933384484,
+      "iso": "2026-11-29T06:23:04.484Z",
+      "what": "webshot:prefill",
+      "f": "w-01-prefill.png"
+    },
+    {
+      "t": 1795933384488,
+      "iso": "2026-11-29T06:23:04.488Z",
+      "what": "prefs-staged",
+      "line": 59616,
+      "interval": "1m",
+      "staged": "150 USDT above mark 59466"
+    },
+    {
+      "t": 1795933386105,
+      "iso": "2026-11-29T06:23:06.105Z",
+      "what": "webshot:staged",
+      "f": "w-02-staged.png"
+    },
+    {
+      "t": 1795933386106,
+      "iso": "2026-11-29T06:23:06.106Z",
+      "what": "input:long_press",
+      "status": 200,
+      "sentAt": 1795933386105
+    },
+    {
+      "t": 1795933386260,
+      "iso": "2026-11-29T06:23:06.260Z",
+      "what": "input:long_press_release",
+      "status": 200,
+      "sentAt": 1795933386259
+    },
+    {
+      "t": 1795933386881,
+      "iso": "2026-11-29T06:23:06.881Z",
+      "what": "screen-seen",
+      "want": [
+        "armed"
+      ],
+      "got": "armed",
+      "sec": "6.89"
+    },
+    {
+      "t": 1795933386883,
+      "iso": "2026-11-29T06:23:06.883Z",
+      "what": "armed",
+      "rule": {
+        "id": "8115315011",
+        "side": "LONG",
+        "line": 59616,
+        "interval": "1m",
+        "label": "1m DEMO",
+        "armedAt": 1795933386817,
+        "stopPrice": 58721.7,
+        "stopEndpoint": "algoOrder",
+        "vetoes": []
+      }
+    },
+    {
+      "t": 1795933387800,
+      "iso": "2026-11-29T06:23:07.800Z",
+      "what": "webshot:armed",
+      "f": "w-03-armed.png"
+    },
+    {
+      "t": 1795933420199,
+      "iso": "2026-11-29T06:23:40.199Z",
+      "what": "screen-seen",
+      "want": [
+        "countdown",
+        "countdown-skipped"
+      ],
+      "got": "countdown",
+      "sec": "40.21"
+    },
+    {
+      "t": 1795933429610,
+      "iso": "2026-11-29T06:23:49.610Z",
+      "what": "input:click",
+      "status": 200,
+      "sentAt": 1795933429609
+    },
+    {
+      "t": 1795933429734,
+      "iso": "2026-11-29T06:23:49.734Z",
+      "what": "screen-seen",
+      "want": [
+        "countdown-skipped"
+      ],
+      "got": "countdown-skipped",
+      "sec": "49.75"
+    },
+    {
+      "t": 1795933441042,
+      "iso": "2026-11-29T06:24:01.042Z",
+      "what": "screen-seen",
+      "want": [
+        "vetoed"
+      ],
+      "got": "vetoed",
+      "sec": "1.05"
+    },
+    {
+      "t": 1795933441045,
+      "iso": "2026-11-29T06:24:01.045Z",
+      "what": "vetoed",
+      "veto": {
+        "at": 1795933441003,
+        "kind": "vetoed",
+        "text": "Vetoed | stop still on exchange",
+        "data": {
+          "close": 59466.2,
+          "line": 59616,
+          "breach": true,
+          "barOpenTime": 1795933380000,
+          "vetoSource": "glasses",
+          "vetoAt": 1795933429625,
+          "source": "ws"
+        }
+      }
+    },
+    {
+      "t": 1795933501776,
+      "iso": "2026-11-29T06:25:01.776Z",
+      "what": "bar-2-result",
+      "screen": "closed",
+      "sec": "1.79"
+    },
+    {
+      "t": 1795933507890,
+      "iso": "2026-11-29T06:25:07.890Z",
+      "what": "webshot:after-close",
+      "f": "w-04-after-close.png"
+    },
+    {
+      "t": 1795933508089,
+      "iso": "2026-11-29T06:25:08.089Z",
+      "what": "after-close",
+      "position": 0,
+      "openAlgo": 0
+    },
+    {
+      "t": 1795933508091,
+      "iso": "2026-11-29T06:25:08.091Z",
+      "what": "input:double_click",
+      "status": 200,
+      "sentAt": 1795933508089
+    },
+    {
+      "t": 1795933508308,
+      "iso": "2026-11-29T06:25:08.308Z",
+      "what": "kill:position-opened",
+      "orderId": 28700071541,
+      "avgPrice": 59466.1,
+      "exchangeTime": 1795933508163
+    },
+    {
+      "t": 1795933513334,
+      "iso": "2026-11-29T06:25:13.334Z",
+      "what": "screen-seen",
+      "want": [
+        "position"
+      ],
+      "got": "position",
+      "sec": "13.35"
+    },
+    {
+      "t": 1795933514539,
+      "iso": "2026-11-29T06:25:14.539Z",
+      "what": "input:long_press",
+      "status": 200,
+      "sentAt": 1795933514536
+    },
+    {
+      "t": 1795933514693,
+      "iso": "2026-11-29T06:25:14.693Z",
+      "what": "input:long_press_release",
+      "status": 200,
+      "sentAt": 1795933514692
+    },
+    {
+      "t": 1795933515063,
+      "iso": "2026-11-29T06:25:15.063Z",
+      "what": "screen-seen",
+      "want": [
+        "armed"
+      ],
+      "got": "armed",
+      "sec": "15.07"
+    },
+    {
+      "t": 1795933518066,
+      "iso": "2026-11-29T06:25:18.066Z",
+      "what": "kill:server-SIGKILL"
+    },
+    {
+      "t": 1795933518189,
+      "iso": "2026-11-29T06:25:18.189Z",
+      "what": "screen-seen",
+      "want": [
+        "offline"
+      ],
+      "got": "offline",
+      "sec": "18.20"
+    },
+    {
+      "t": 1795933522297,
+      "iso": "2026-11-29T06:25:22.297Z",
+      "what": "kill:stop-still-on-exchange",
+      "readAt": 1795933522296,
+      "endpoint": "GET /fapi/v1/openAlgoOrders",
+      "exchangeDate": "Sun, 29 Nov 2026 06:25:22 GMT",
+      "stops": [
+        {
+          "algoId": 1000000307316930,
+          "clientAlgoId": "cc-6e4775ef5e-ds",
+          "algoType": "CONDITIONAL",
+          "orderType": "STOP_MARKET",
+          "side": "SELL",
+          "closePosition": true,
+          "triggerPrice": "58721.7",
+          "workingType": "MARK_PRICE",
+          "algoStatus": "NEW"
+        }
+      ]
+    },
+    {
+      "t": 1795933525421,
+      "iso": "2026-11-29T06:25:25.421Z",
+      "what": "webshot:offline",
+      "f": "w-05-offline.png"
+    }
+  ],
+  "cleanup": {
+    "cancel cc-6e4775ef5e-ds": true,
+    "close": {
+      "orderId": 28700071745,
+      "status": "FILLED",
+      "avgPrice": 59463.8
+    },
+    "positionAfter": 0,
+    "openAlgoAfter": 0
+  }
+}

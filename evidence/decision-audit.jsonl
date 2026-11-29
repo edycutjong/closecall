@@ -2,3 +2,4 @@
 {"at":"2026-11-29T01:37:05.078Z","barOpenTime":1795916100000,"ruleId":"fa595090a2","side":"LONG","line":59307.3,"kxClose":59157.3,"settledClose":59157.3,"equal":true,"sameDecision":true,"action":"vetoed"}
 {"at":"2026-11-29T01:48:05.073Z","barOpenTime":1795916760000,"ruleId":"1255ac002b","side":"LONG","line":59351.9,"kxClose":59201.9,"settledClose":59201.9,"equal":true,"sameDecision":true,"action":"fire"}
 {"at":"2026-11-29T01:51:05.079Z","barOpenTime":1795916940000,"ruleId":"76f5cb4085","side":"LONG","line":59359.6,"kxClose":59202,"settledClose":59202,"equal":true,"sameDecision":true,"action":"vetoed"}
+{"at":"2026-11-29T06:25:05.078Z","barOpenTime":1795933380000,"ruleId":"8115315011","side":"LONG","line":59616,"kxClose":59466.2,"settledClose":59466.2,"equal":true,"sameDecision":true,"action":"vetoed"}
