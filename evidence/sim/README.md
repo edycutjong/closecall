@@ -35,7 +35,7 @@ A real G2 adds its Bluetooth hop, which this run does not measure.
 The close itself is in `evidence/fires/2026-11-29T01-51-01-753Z-76f5cb4085.json`: decided on the kline WebSocket `k.x`, with the order accepted by the exchange 283 ms
 after the grace ended.
 
-`p1b-fb-lines.json` lists the lit text bands per frame (`scripts/fb-lines.py`). Every glasses card renders as exactly 3 lines with no wrap,
+`p1b-fb-lines.json` lists the lit text bands per frame (`scripts/fb-lines.py`). Every glasses card in this P1b run renders as exactly 3 lines with no wrap,
 and the widest line ends at x = 500 of 564. Menu-overlay frames and p1b-20 are excepted.
 
 Not shown here: the menu-gesture guard (a veto tap followed within 500 ms by the menu). The simulator's `context_menu` action opens
