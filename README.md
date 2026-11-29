@@ -36,7 +36,7 @@ Every glasses card, rendered in the simulator at its longest content, is in [`ev
 
 ### The Problem
 
-A price stop on the exchange is durable but it sells the **wick**. A mental rule, "if the candle closes below my line I am wrong", survives the wick but needs you at a screen at the close, which on a 1H or 4H chart is often mid-meeting or mid-commute. No exchange order type triggers on a candle **close**, so that rule has no home.
+A price stop on the exchange is durable but it sells the **wick**. A mental rule, "if the candle closes below my line I am wrong", survives the wick but needs you at a screen at the close, which on a 1H or 4H chart is often mid-meeting or mid-commute. No Binance Futures order type triggers on a candle **close** (`workingType` is `MARK_PRICE` or `CONTRACT_PRICE` only), so that rule has no home on the exchange. A charting tool's bar-close alert can drive a bot, but the bot acts without a glance from you; Close Call puts the last minute in front of your eyes with a one-tap veto, and refuses to arm until Binance holds a disaster stop underneath.
 
 ### The Solution
 
@@ -82,7 +82,7 @@ The lens app (`lens/`) only renders frames and forwards taps. Every decision liv
 
 Binance endpoints in use (all testnet): kline WebSocket `<symbol>@kline_<interval>` (`k.x` is the close signal), `GET /fapi/v2/positionRisk`, `POST|GET /fapi/v1/order` (reduce-only `MARKET` close, fill read-back), `POST /fapi/v1/algoOrder` + `GET /fapi/v1/openAlgoOrders` (the disaster stop: the classic stop endpoint is refused on testnet with `-4120`, measured, so the algo endpoint is the path in practice), `DELETE /fapi/v1/order` and `DELETE /fapi/v1/algoOrder` (cancel the stop), `GET /fapi/v1/openOrders`, `GET /fapi/v1/aggTrades` and `/fapi/v1/klines` (fallback and audit), `GET /fapi/v1/exchangeInfo`, `/fapi/v1/time`, `/fapi/v1/positionSide/dual`.
 
-Even Hub SDK in use: text containers (three short lines, ASCII ` | ` separators, no font-size dependence), touchpad `click` (veto), long press (open menu / arm), double tap (back / exit dialog), `localStorage` for the pairing token, and `evenhub pack` for the `.ehpk`.
+Even Hub SDK in use: text containers (three short lines, ASCII ` | ` separators, no font-size dependence), touchpad `click` (veto; the SDK sends R1 ring taps as the same click event with a different source and the lens never filters by source, so a ring tap should veto too, untested without a ring), long press (open menu / arm), double tap (back / exit dialog), `localStorage` for the pairing token, and `evenhub pack` for the `.ehpk`.
 
 ## 📊 Engineering Rigor
 
@@ -120,7 +120,7 @@ Samples are small and `n` is stated per row in `BENCH.md`; the "boundary → acc
 6. **The disaster stop is a normal price stop** and can fire on a deep wick. It is what bounds the loss from a mistaken veto or a dead backend, to roughly the stop distance plus slippage (untested here: no stop fired in the evidence).
 7. **The close rule needs our server, and the countdown needs the lens awake.** It decides on testnet candles, so a production version would run the rule on the same venue as the account. The lens is a WebView inside the Even Realities App: per the Even Hub docs, iOS keeps it running when the phone locks and Android may suspend it under memory pressure. A suspended lens shows no countdown and cannot veto; the server still closes at the close and the disaster stop stays on Binance. Untested on a phone.
 8. **One symbol (BTCUSDT), one rule.** Prices on the glasses use the BTC tick (0.1); formatting precision is BTC-only.
-9. **No voice on the money path, by choice.** A misheard phrase must not move money, so the only action at the close is one tap (or none); the line is set once on the phone with a smart default (`Last 1H low/high`). Microphone input is also unproven in the simulator.
+9. **No voice.** Microphone input is unproven in the simulator, so the only action at the close is one tap (or none) and nothing that moves money depends on speech recognition; the line is set once on the phone with a smart default (`Last 1H low/high`).
 10. **Menu-gesture guard is untested end to end.** The simulator's `context_menu` sends no lead-in click; the guard window (350 ms, under the 500 ms server cancel window) is unit-tested only. The simulator pairs through a dev-only `?pair=<code>` URL because its automation API cannot type into the WebView; the phone pairing form itself is not shown in the cycle frames.
 
 Credit: four outside AI reviewers read the money path before submission; fixes such as the two-read rule and the 67 s late cap above came from that review and have tests (see the `Arch review` commits in the git log).
@@ -194,7 +194,7 @@ Landing page and pitch deck: [closecall-g2.vercel.app](https://closecall-g2.verc
 
 ## 🗓️ What existed before Nov 23
 
-Nothing of Close Call. The first commit in this repository is dated 29 Nov 2026 (see `git log`). Reused, not written here: the Even Hub SDK, CLI and simulator (`@evenrealities/*` npm packages), the official minimal template layout, Vite, Vitest, and the public Binance Futures testnet API. Everything under `server/`, `lens/`, `evidence/` and `docs/` was written during the hackathon.
+Nothing of Close Call. The first commit in this repository is dated 29 Nov 2026 (see `git log`: every step is its own commit, nothing was imported). Independent timestamps: Binance's own order times in `evidence/orders/` run from 29 Nov 2026 00:30 to 03:01 UTC. Reused, not written here: the Even Hub SDK, CLI and simulator (`@evenrealities/*` npm packages), the official minimal template layout, Vite, Vitest, and the public Binance Futures testnet API. Everything under `server/`, `lens/`, `evidence/` and `docs/` was written during the hackathon.
 
 ## 📄 License
 
