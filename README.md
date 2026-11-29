@@ -8,15 +8,14 @@
 
   <br/>
 
+  [![Judge Guide](https://img.shields.io/badge/⚖️_Judge-Guide-3CFF8F?style=for-the-badge)](https://closecall.edycu.dev/judge/)
   [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://closecall.edycu.dev)
   [![Pitch Deck](https://img.shields.io/badge/📊_Pitch-Deck-f59e0b?style=for-the-badge)](https://closecall.edycu.dev/deck/)
-  [![Judge Guide](https://img.shields.io/badge/⚖️_Judge-Guide-3CFF8F?style=for-the-badge)](https://closecall.edycu.dev/judge/)
   [![Demo Video](https://img.shields.io/badge/🎬_Demo-Video-ef4444?style=for-the-badge)](https://youtu.be/wTgOq2-RvEU)
-  [![DoraHacks BUIDL](https://img.shields.io/badge/DoraHacks-BUIDL_52550-ff7a00?style=for-the-badge)](https://dorahacks.io/build/52550)
   [![Post on X](https://img.shields.io/badge/Post-on_X-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2127110480716276017)
   [![dev.to article](https://img.shields.io/badge/dev.to-article-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/edycutjong/no-exchange-order-fires-on-a-candle-close-so-i-put-the-rule-on-my-glasses-ek1)
   [![Built for Even Realities Heads Up](https://img.shields.io/badge/DoraHacks-Even_Realities_Heads_Up-8b5cf6?style=for-the-badge)](https://dorahacks.io/hackathon/even-realities/detail)
-  [![Architecture](https://img.shields.io/badge/🏗️_Architecture-diagram-06b6d4?style=for-the-badge)](docs/architecture.html)
+  [![DoraHacks BUIDL](https://img.shields.io/badge/DoraHacks-BUIDL_52550-ff7a00?style=for-the-badge)](https://dorahacks.io/build/52550)
 
   <br/>
 
