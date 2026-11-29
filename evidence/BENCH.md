@@ -6,10 +6,10 @@ Binance USDⓈ-M Futures **testnet**, BTCUSDT, 1m demo bars for the fires. Sampl
 | metric | n | p50 | p95 | max | source |
 |---|---|---|---|---|---|
 | k.x event received after bar boundary (ms) | 13 | 408 | 2051 | 2051 | `kx-timing-*.json` |
-| k.x seen by backend after boundary (ms, real fires) | 5 | 664 | 1016 | 1016 | `fires/*.json` timing.kxSeenAt |
-| reduce-only MARKET: send → response done (ms, real fires) | 6 | 687 | 750 | 750 | `fires/*.json` timing.doneAt − sendAt |
-| boundary → exchange order accepted (ms, real fires; includes the 1,000 ms grace) | 6 | 1248 | 5407 | 5407 | `fires/*.json` timing.boundaryToOrderAcceptedMs |
+| k.x seen by backend after boundary (ms, real fires) | 6 | 550 | 1016 | 1016 | `fires/*.json` timing.kxSeenAt |
+| reduce-only MARKET: send → response done (ms, real fires) | 7 | 689 | 750 | 750 | `fires/*.json` timing.doneAt − sendAt |
+| boundary → exchange order accepted (ms, real fires; includes the 1,000 ms grace) | 7 | 1248 | 5407 | 5407 | `fires/*.json` timing.boundaryToOrderAcceptedMs |
 
-1 of 6 fires were decided on the REST fallback instead of the WebSocket k.x (`decisionSource` ≠ ws): boundary → accepted 5407 ms; they have no `kxSeenAt`, so row 2 has n=5. k.x within the 2,000 ms target: 12 of 13 bars (max 2051 ms).
+1 of 7 fires were decided on the REST fallback instead of the WebSocket k.x (`decisionSource` ≠ ws): boundary → accepted 5407 ms; they have no `kxSeenAt`, so row 2 has n=6. k.x within the 2,000 ms target: 12 of 13 bars (max 2051 ms).
 
 Not benchmarked here: tap → backend offset (single simulator cycle: see `sim/p1b-cycle-*.json`, one tap, not enough samples for a percentile).
