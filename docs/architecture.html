@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Close Call: architecture, as built</title>
+  <meta name="description" content="How Close Call is wired: Even G2 glasses and the lens app, a local Node backend that decides on the candle close, and Binance Futures testnet holding the disaster stop.">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* Skin: Close Call tokens (assets/_tokens.css, design.md "Visual thesis"), mapped to diagram-design roles.
+       paper #0B0F0C · paper-2 #131A15 · ink #EAF5EE · muted #9DB3A6 · soft #6F887A · accent (closed past the line) #FFB347
+       link #7CC4FF · lens green #3CFF8F appears only inside the drawn lens, as the glasses show it. */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #0B0F0C;
+      --paper-2: #131A15;
+      --ink: #EAF5EE;
+      --muted: #9DB3A6;
+      --soft: #6F887A;
+      --accent: #FFB347;
+      --rule: rgba(234, 245, 238, 0.10);
+      --font-serif: 'Instrument Serif', 'Times New Roman', serif;
+      --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    html { background: var(--paper); }
+    body {
+      font-family: var(--font-sans);
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 3rem 2rem 4rem;
+      line-height: 1.5;
+    }
+    .frame { max-width: 1120px; width: 100%; min-width: 0; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 2.6vw + 0.9rem, 2.6rem);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      line-height: 1.1;
+      margin-bottom: 0.9rem;
+    }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { color: var(--muted); max-width: 46rem; font-size: 1rem; margin-bottom: 2rem; }
+    /* The SVG holds its readable width: min-width == viewBox width, so the type ramp is never
+       silently scaled down. The wrapper scrolls on a narrow screen instead of the page. */
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg.diagram { width: 100%; min-width: 1056px; display: block; }
+    .cards {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 0.9fr;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .card {
+      border: 1px solid var(--rule);
+      border-radius: 6px;
+      padding: 1.1rem 1.2rem 1.2rem;
+      background: rgba(234, 245, 238, 0.02);
+    }
+    .card.focal { border-color: rgba(255, 179, 71, 0.45); }
+    .card h2 {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card h2::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      border: 1px solid var(--muted);
+      flex: none;
+    }
+    .card.focal h2::before { border-color: var(--accent); background: rgba(255, 179, 71, 0.15); }
+    .card.safety h2::before { border: 1px dashed var(--accent); }
+    .card p { font-size: 0.9rem; color: var(--ink); }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .foot {
+      margin-top: 1.6rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--rule);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--soft);
+      letter-spacing: 0.02em;
+    }
+    .foot strong { color: var(--muted); font-weight: 500; }
+    @media (max-width: 860px) {
+      .cards { grid-template-columns: 1fr; }
+      body { padding: 2rem 1.1rem 3rem; }
+    }
+    /* Paper has no scrollbar: release the scroller and let the drawing scale to the sheet.
+       Must follow the svg rule above (a media query adds no specificity). */
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg.diagram { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <p class="eyebrow">Close Call · architecture, as built</p>
+    <h1>The candle close decides. <em>Binance holds the stop.</em></h1>
+    <p class="lede">Three places, one job each. The glasses show the countdown and take one tap. A backend on your machine,
+      holding your testnet key, decides when the candle closes. Binance Futures testnet keeps a disaster stop underneath that does not need either of them.</p>
+
+    <div class="diagram-container">
+      <svg class="diagram" viewBox="0 0 1056 616" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+        <title id="architecture-title">Close Call architecture, as built</title>
+        <desc id="architecture-desc">Even G2 glasses and the lens app talk to a Node backend on your machine, which reads closed bars from the Binance Futures testnet kline stream, decides on the candle close, sends a reduce-only close, and places an exchange-held disaster stop at arm.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#9DB3A6"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#FFB347"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#7CC4FF"/></marker>
+        </defs>
+
+        <!-- ═══ Background ═══ -->
+        <rect width="100%" height="100%" fill="#0B0F0C"/>
+
+        <!-- ═══ Zones (bg → zones → arrows → labels → nodes) ═══ -->
+        <rect x="40" y="40" width="248" height="460" rx="8" fill="rgba(234,245,238,0.02)" stroke="rgba(234,245,238,0.10)" stroke-width="0.8"/>
+        <rect x="56" y="44" width="176" height="12" rx="2" fill="#0B0F0C"/>
+        <text x="144" y="53" fill="#6F887A" font-size="8" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">YOUR PHONE + GLASSES · lens/</text>
+
+        <rect x="336" y="40" width="432" height="460" rx="8" fill="rgba(234,245,238,0.02)" stroke="rgba(234,245,238,0.10)" stroke-width="0.8"/>
+        <rect x="424" y="44" width="256" height="12" rx="2" fill="#0B0F0C"/>
+        <text x="552" y="53" fill="#6F887A" font-size="8" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">YOUR MACHINE · server/ · KEY STAYS HERE</text>
+
+        <rect x="824" y="40" width="192" height="460" rx="8" fill="rgba(234,245,238,0.02)" stroke="rgba(234,245,238,0.10)" stroke-width="0.8"/>
+        <rect x="848" y="44" width="144" height="12" rx="2" fill="#0B0F0C"/>
+        <text x="920" y="53" fill="#6F887A" font-size="8" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">BINANCE FUTURES TESTNET</text>
+
+        <!-- ═══ Arrows (drawn before nodes) ═══ -->
+        <!-- lens app → glasses: three text lines (textContainerUpgrade) -->
+        <line x1="128" y1="392" x2="128" y2="289" stroke="#9DB3A6" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- glasses → lens app: tap / long press (onEvenHubEvent) -->
+        <line x1="200" y1="288" x2="200" y2="391" stroke="#9DB3A6" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- API → lens app: countdown frames over /ws -->
+        <line x1="352" y1="412" x2="273" y2="412" stroke="#9DB3A6" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- lens app → API: veto (in-band WS, REST fallback) and arm -->
+        <line x1="272" y1="436" x2="351" y2="436" stroke="#9DB3A6" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- API → rule engine -->
+        <path d="M 424,392 V 292 Q 424,284 432,284 H 567" fill="none" stroke="#9DB3A6" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <!-- headline path: stream → watcher → engine → actions → position (heavier stroke) -->
+        <line x1="840" y1="118" x2="753" y2="118" stroke="#7CC4FF" stroke-width="1.6" marker-end="url(#arrow-link)"/>
+        <line x1="660" y1="148" x2="660" y2="235" stroke="#9DB3A6" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <line x1="660" y1="332" x2="660" y2="391" stroke="#9DB3A6" stroke-width="1.6" marker-end="url(#arrow)"/>
+        <path d="M 752,412 H 804 Q 812,412 812,404 V 308 Q 812,300 820,300 H 839" fill="none" stroke="#7CC4FF" stroke-width="1.6" marker-end="url(#arrow-link)"/>
+        <!-- actions → disaster stop, placed at arm -->
+        <line x1="752" y1="432" x2="839" y2="432" stroke="#7CC4FF" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+        <!-- disaster stop → position: fires on its own, on mark price -->
+        <line x1="952" y1="392" x2="952" y2="317" stroke="#9DB3A6" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <!-- position → engine: positionRisk poll every 15 s -->
+        <line x1="840" y1="272" x2="753" y2="272" stroke="#7CC4FF" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow-link)"/>
+
+        <!-- ═══ Arrow labels (opaque masks, 6–10px off the stroke) ═══ -->
+        <g font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8" letter-spacing="0.06em" text-anchor="middle" fill="#9DB3A6">
+          <rect x="76" y="334" width="45" height="12" rx="2" fill="#0B0F0C"/>
+          <text x="98.5" y="343">3 LINES</text>
+          <rect x="207" y="334" width="61" height="12" rx="2" fill="#0B0F0C"/>
+          <text x="237.5" y="343">TAP · HOLD</text>
+          <rect x="284" y="393" width="56" height="12" rx="2" fill="#0B0F0C"/>
+          <text x="312" y="402">COUNTDOWN</text>
+          <rect x="281" y="443" width="62" height="12" rx="2" fill="#0B0F0C"/>
+          <text x="312" y="452">VETO · ARM</text>
+          <rect x="768" y="99" width="56" height="12" rx="2" fill="#0B0F0C"/>
+          <text x="796" y="108" fill="#7CC4FF">@KLINE_1H</text>
+          <rect x="667" y="166" width="61" height="12" rx="2" fill="#0B0F0C"/>
+          <text x="697.5" y="175">CLOSED BAR</text>
+          <rect x="667" y="362" width="61" height="12" rx="2" fill="#0B0F0C"/>
+          <text x="697.5" y="371">ARM · FIRE</text>
+          <rect x="739" y="338" width="66" height="12" rx="2" fill="#0B0F0C"/>
+          <text x="772" y="347" fill="#7CC4FF">REDUCE-ONLY</text>
+          <rect x="776" y="439" width="40" height="12" rx="2" fill="#0B0F0C"/>
+          <text x="796" y="448" fill="#7CC4FF">AT ARM</text>
+          <rect x="874" y="348" width="71" height="12" rx="2" fill="#0B0F0C"/>
+          <text x="909.5" y="357">IF MARK HITS</text>
+          <rect x="768" y="253" width="56" height="12" rx="2" fill="#0B0F0C"/>
+          <text x="796" y="262" fill="#7CC4FF">POLL 15 S</text>
+        </g>
+
+        <!-- ═══ Nodes ═══ -->
+        <!-- Even G2 glasses (input / hardware) with the drawn lens: verbatim frame text from the P1b simulator run -->
+        <rect x="56" y="112" width="216" height="176" rx="6" fill="#0B0F0C"/>
+        <rect x="56" y="112" width="216" height="176" rx="6" fill="rgba(157,179,166,0.10)" stroke="#6F887A" stroke-width="1"/>
+        <rect x="64" y="118" width="24" height="12" rx="2" fill="none" stroke="rgba(111,136,122,0.60)" stroke-width="0.8"/>
+        <text x="76" y="127" fill="#9DB3A6" font-size="7" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">HUD</text>
+        <text x="164" y="141" fill="#EAF5EE" font-size="12" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif" text-anchor="middle">Even G2 glasses</text>
+        <text x="164" y="155" fill="#9DB3A6" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">576×288 · 3 text lines</text>
+        <rect x="64" y="164" width="200" height="100" rx="4" fill="#050806" stroke="rgba(60,255,143,0.22)" stroke-width="0.8"/>
+        <g font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="8">
+          <text x="68" y="187" fill="#3CFF8F">1m DEMO closes 0:04</text>
+          <text x="68" y="215" fill="#3CFF8F" fill-opacity="0.82">59,202 BELOW 59,359.6 | exits at close</text>
+          <line x1="68" y1="237" x2="82.2" y2="237" stroke="#3CFF8F" stroke-opacity="0.66" stroke-width="2.4"/>
+          <line x1="82.2" y1="237" x2="139" y2="237" stroke="#3CFF8F" stroke-opacity="0.40" stroke-width="1"/>
+          <text x="146" y="240" fill="#3CFF8F" fill-opacity="0.66">tap = skip</text>
+        </g>
+        <text x="164" y="278" fill="#6F887A" font-size="8" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">simulator frame, verbatim (1m DEMO)</text>
+
+        <!-- Lens app (backend treatment) -->
+        <rect x="56" y="392" width="216" height="60" rx="6" fill="#0B0F0C"/>
+        <rect x="56" y="392" width="216" height="60" rx="6" fill="#131A15" stroke="#EAF5EE" stroke-width="1"/>
+        <rect x="64" y="398" width="24" height="12" rx="2" fill="none" stroke="rgba(234,245,238,0.40)" stroke-width="0.8"/>
+        <text x="76" y="407" fill="#9DB3A6" font-size="7" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">APP</text>
+        <text x="164" y="417" fill="#EAF5EE" font-size="12" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif" text-anchor="middle">Lens app</text>
+        <text x="164" y="431" fill="#9DB3A6" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">no rule, no timer · SDK 0.0.16</text>
+        <text x="164" y="443" fill="#6F887A" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">main.ts · screens.ts · phone.ts</text>
+
+        <!-- API + pairing -->
+        <rect x="352" y="392" width="144" height="60" rx="6" fill="#0B0F0C"/>
+        <rect x="352" y="392" width="144" height="60" rx="6" fill="#131A15" stroke="#EAF5EE" stroke-width="1"/>
+        <rect x="360" y="398" width="24" height="12" rx="2" fill="none" stroke="rgba(234,245,238,0.40)" stroke-width="0.8"/>
+        <text x="372" y="407" fill="#9DB3A6" font-size="7" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">API</text>
+        <text x="424" y="417" fill="#EAF5EE" font-size="12" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif" text-anchor="middle">Backend API</text>
+        <text x="424" y="431" fill="#9DB3A6" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">/ws · /api/* · :8787</text>
+        <text x="424" y="443" fill="#6F887A" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">api.ts · pairing.ts</text>
+
+        <!-- Kline watcher -->
+        <rect x="568" y="88" width="184" height="60" rx="6" fill="#0B0F0C"/>
+        <rect x="568" y="88" width="184" height="60" rx="6" fill="#131A15" stroke="#EAF5EE" stroke-width="1"/>
+        <rect x="576" y="94" width="20" height="12" rx="2" fill="none" stroke="rgba(234,245,238,0.40)" stroke-width="0.8"/>
+        <text x="586" y="103" fill="#9DB3A6" font-size="7" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">WS</text>
+        <text x="660" y="113" fill="#EAF5EE" font-size="12" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif" text-anchor="middle">Kline watcher</text>
+        <text x="660" y="127" fill="#9DB3A6" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">k.x · REST fallback at +3 s</text>
+        <text x="660" y="139" fill="#6F887A" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">klines.ts</text>
+
+        <!-- Rule engine (FOCAL 1 of 2: layer 1, decides on the close) -->
+        <rect x="568" y="236" width="184" height="96" rx="6" fill="#0B0F0C"/>
+        <rect x="568" y="236" width="184" height="96" rx="6" fill="rgba(255,179,71,0.08)" stroke="#FFB347" stroke-width="1.2"/>
+        <rect x="576" y="242" width="28" height="12" rx="2" fill="none" stroke="rgba(255,179,71,0.55)" stroke-width="0.8"/>
+        <text x="590" y="251" fill="#FFB347" font-size="7" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">RULE</text>
+        <text x="660" y="270" fill="#EAF5EE" font-size="12" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif" text-anchor="middle">Rule engine</text>
+        <text x="660" y="287" fill="#9DB3A6" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">decide() on each closed bar</text>
+        <text x="660" y="301" fill="#9DB3A6" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">1 s veto grace · 67 s late cap</text>
+        <text x="660" y="319" fill="#6F887A" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">service.ts · engine.ts</text>
+
+        <!-- Order actions -->
+        <rect x="568" y="392" width="184" height="60" rx="6" fill="#0B0F0C"/>
+        <rect x="568" y="392" width="184" height="60" rx="6" fill="#131A15" stroke="#EAF5EE" stroke-width="1"/>
+        <rect x="576" y="398" width="32" height="12" rx="2" fill="none" stroke="rgba(234,245,238,0.40)" stroke-width="0.8"/>
+        <text x="592" y="407" fill="#9DB3A6" font-size="7" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ORDER</text>
+        <text x="660" y="417" fill="#EAF5EE" font-size="12" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif" text-anchor="middle">Order actions</text>
+        <text x="660" y="431" fill="#9DB3A6" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">armRule · executeClose</text>
+        <text x="660" y="443" fill="#6F887A" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">actions.ts · binance.ts</text>
+
+        <!-- Kline stream (external) -->
+        <rect x="840" y="88" width="160" height="60" rx="6" fill="#0B0F0C"/>
+        <rect x="840" y="88" width="160" height="60" rx="6" fill="rgba(234,245,238,0.03)" stroke="rgba(234,245,238,0.30)" stroke-width="1"/>
+        <rect x="848" y="94" width="24" height="12" rx="2" fill="none" stroke="rgba(234,245,238,0.30)" stroke-width="0.8"/>
+        <text x="860" y="103" fill="#9DB3A6" font-size="7" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">WSS</text>
+        <text x="920" y="113" fill="#EAF5EE" font-size="12" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif" text-anchor="middle">Kline stream</text>
+        <text x="920" y="127" fill="#9DB3A6" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">btcusdt@kline_1h</text>
+        <text x="920" y="139" fill="#6F887A" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">stream.binancefuture.com</text>
+
+        <!-- Your position (external) -->
+        <rect x="840" y="256" width="160" height="60" rx="6" fill="#0B0F0C"/>
+        <rect x="840" y="256" width="160" height="60" rx="6" fill="rgba(234,245,238,0.03)" stroke="rgba(234,245,238,0.30)" stroke-width="1"/>
+        <rect x="848" y="262" width="28" height="12" rx="2" fill="none" stroke="rgba(234,245,238,0.30)" stroke-width="0.8"/>
+        <text x="862" y="271" fill="#9DB3A6" font-size="7" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">REST</text>
+        <text x="920" y="281" fill="#EAF5EE" font-size="12" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif" text-anchor="middle">Your position</text>
+        <text x="920" y="295" fill="#9DB3A6" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">POST /fapi/v1/order</text>
+        <text x="920" y="307" fill="#6F887A" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">GET /fapi/v2/positionRisk</text>
+
+        <!-- Disaster stop (FOCAL 2 of 2: layer 2, exchange-held; security treatment) -->
+        <rect x="840" y="392" width="160" height="60" rx="6" fill="#0B0F0C"/>
+        <rect x="840" y="392" width="160" height="60" rx="6" fill="rgba(255,179,71,0.05)" stroke="rgba(255,179,71,0.75)" stroke-width="1.2" stroke-dasharray="4,4"/>
+        <rect x="848" y="398" width="28" height="12" rx="2" fill="none" stroke="rgba(255,179,71,0.55)" stroke-width="0.8"/>
+        <text x="862" y="407" fill="#FFB347" font-size="7" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">STOP</text>
+        <text x="920" y="417" fill="#EAF5EE" font-size="12" font-weight="600" font-family="'IBM Plex Sans', system-ui, sans-serif" text-anchor="middle">Disaster stop</text>
+        <text x="920" y="431" fill="#9DB3A6" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">STOP_MARKET closePosition</text>
+        <text x="920" y="443" fill="#6F887A" font-size="9" font-family="'IBM Plex Mono', ui-monospace, monospace" text-anchor="middle">POST /fapi/v1/algoOrder</text>
+
+        <!-- ═══ Callouts (italic serif, dashed leaders, max 2) ═══ -->
+        <text x="548" y="195" fill="#EAF5EE" font-size="14" font-style="italic" font-family="'Instrument Serif', serif" text-anchor="end">Your line ignores the wick:</text>
+        <text x="548" y="214" fill="#EAF5EE" font-size="14" font-style="italic" font-family="'Instrument Serif', serif" text-anchor="end">only the closed bar decides.</text>
+        <path d="M 556,209 H 655" fill="none" stroke="rgba(234,245,238,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+        <circle cx="660" cy="209" r="2" fill="#EAF5EE"/>
+
+        <text x="1000" y="532" fill="#EAF5EE" font-size="14" font-style="italic" font-family="'Instrument Serif', serif" text-anchor="end">If this machine dies, the disaster stop is still on Binance.</text>
+        <path d="M 920,516 V 457" fill="none" stroke="rgba(234,245,238,0.40)" stroke-width="1" stroke-dasharray="4,3"/>
+        <circle cx="920" cy="452" r="2" fill="#EAF5EE"/>
+
+        <!-- ═══ Legend (horizontal strip, bottom) ═══ -->
+        <line x1="40" y1="556" x2="1016" y2="556" stroke="rgba(234,245,238,0.10)" stroke-width="0.8"/>
+        <text x="40" y="580" fill="#9DB3A6" font-size="8" font-family="'IBM Plex Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+        <g font-family="'IBM Plex Sans', system-ui, sans-serif" font-size="8.5" fill="#9DB3A6">
+          <rect x="104" y="571" width="14" height="10" rx="2" fill="rgba(255,179,71,0.08)" stroke="#FFB347" stroke-width="1"/>
+          <text x="124" y="579">decides at the close</text>
+          <rect x="228" y="571" width="14" height="10" rx="2" fill="rgba(255,179,71,0.05)" stroke="rgba(255,179,71,0.75)" stroke-width="1" stroke-dasharray="3,2"/>
+          <text x="248" y="579">stop held by Binance</text>
+          <rect x="356" y="571" width="14" height="10" rx="2" fill="#131A15" stroke="#EAF5EE" stroke-width="1"/>
+          <text x="376" y="579">our code</text>
+          <rect x="428" y="571" width="14" height="10" rx="2" fill="rgba(234,245,238,0.03)" stroke="rgba(234,245,238,0.30)" stroke-width="1"/>
+          <text x="448" y="579">Binance testnet</text>
+          <rect x="532" y="571" width="14" height="10" rx="2" fill="rgba(157,179,166,0.10)" stroke="#6F887A" stroke-width="1"/>
+          <text x="552" y="579">glasses</text>
+          <line x1="604" y1="576" x2="632" y2="576" stroke="#7CC4FF" stroke-width="1.2" marker-end="url(#arrow-link)"/>
+          <text x="640" y="579">testnet call</text>
+          <line x1="712" y1="576" x2="740" y2="576" stroke="#9DB3A6" stroke-width="1.2" marker-end="url(#arrow)"/>
+          <text x="748" y="579">local call</text>
+          <line x1="808" y1="576" x2="836" y2="576" stroke="#9DB3A6" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+          <text x="844" y="579">periodic, or on its own</text>
+        </g>
+      </svg>
+    </div>
+
+    <section class="cards" aria-label="How the three paths work">
+      <article class="card focal">
+        <h2>1 · The close path</h2>
+        <p>The watcher subscribes to <code>btcusdt@kline_1h</code> on the testnet stream; a message with <code>k.x</code> set is a closed bar.
+          No <code>k.x</code> 3&nbsp;s after the boundary: it reads the last trade before the boundary over REST and accepts it when two consecutive reads agree.
+          <code>decide()</code> waits out the 1&nbsp;s veto grace; a close past your line writes the intent to <code>server/.data/state.json</code>,
+          then sends a reduce-only <code>MARKET</code> close; a reply without a fill price is read back by client order id.</p>
+      </article>
+      <article class="card">
+        <h2>2 · The lens and the veto</h2>
+        <p>The lens holds no rule and no timer. The server pushes the countdown over <code>/ws</code>; the lens draws three text lines and forwards gestures.
+          One tap skips this close only (sent on the WebSocket, REST as fallback); a long press arms. A close decided more than 67&nbsp;s after the boundary
+          is reported, never sent.</p>
+      </article>
+      <article class="card safety">
+        <h2>3 · The safety net</h2>
+        <p>At arm, a <code>STOP_MARKET closePosition</code> stop goes to Binance (testnet refuses the classic endpoint with <code>-4120</code>, so it lands on
+          <code>/fapi/v1/algoOrder</code>). It triggers on mark price even if this machine is off. After a close it is cancelled only once the position reads flat; disarm removes it.
+          The client refuses any host but <code>testnet.binancefuture.com</code>.</p>
+      </article>
+    </section>
+
+    <p class="foot"><strong>Testnet only · reduce-only · not financial advice · no custody.</strong> Your key stays in <code>~/.config/binance/testnet.env</code>;
+      the lens pairs with a single-use 6-digit code. Every box names the file it lives in (code at <code>4838518</code>). Run in the Even Hub simulator; no G2 hardware was used.</p>
+  </main>
+</body>
+</html>
