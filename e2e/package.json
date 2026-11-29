@@ -1,0 +1,12 @@
+{
+  "name": "closecall-e2e",
+  "private": true,
+  "description": "Playwright E2E over the judge-facing static site (site/): landing, deck, architecture, judge.",
+  "scripts": {
+    "serve": "node serve.mjs",
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.1"
+  }
+}
