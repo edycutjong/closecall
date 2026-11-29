@@ -1,0 +1,54 @@
+{
+  "rule": {
+    "id": "1255ac002b",
+    "symbol": "BTCUSDT",
+    "side": "LONG",
+    "line": 59351.9,
+    "interval": "1m",
+    "stop": {
+      "endpoint": "algoOrder",
+      "id": 1000000307042510,
+      "clientId": "cc-1255ac002b-ds",
+      "stopPrice": 58461.6,
+      "attempts": [
+        {
+          "endpoint": "POST /fapi/v1/order",
+          "ok": false,
+          "code": -4120,
+          "msg": "Order type not supported for this endpoint. Please use the Algo Order API endpoints instead."
+        },
+        {
+          "endpoint": "POST /fapi/v1/algoOrder",
+          "ok": true,
+          "id": 1000000307042510
+        }
+      ]
+    }
+  },
+  "decision": {
+    "action": "fire",
+    "clientOrderId": "cc-1255ac002b-1795916760000",
+    "close": 59201.9,
+    "barOpenTime": 1795916760000
+  },
+  "outcome": {
+    "kind": "closed",
+    "qty": 0.002,
+    "avgPrice": 59200.1,
+    "orderId": 28699821699,
+    "clientOrderId": "cc-1255ac002b-1795916760000",
+    "exchangeTime": 1795916821244,
+    "stopCancelled": true
+  },
+  "timing": {
+    "boundary": 1795916820000,
+    "graceEnd": 1795916821000,
+    "kxSeenAt": 1795916820550,
+    "decisionSource": "ws",
+    "sendAt": 1795916821003,
+    "doneAt": 1795916821692,
+    "exchangeTime": 1795916821244,
+    "graceEndToOrderAcceptedMs": 244,
+    "boundaryToOrderAcceptedMs": 1244
+  }
+}

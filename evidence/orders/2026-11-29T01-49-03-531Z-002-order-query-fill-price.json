@@ -1,0 +1,35 @@
+{
+  "endpoint": "GET /fapi/v1/order",
+  "host": "https://testnet.binancefuture.com",
+  "request": {
+    "symbol": "BTCUSDT",
+    "origClientOrderId": "cc-sim-open-1795916943292"
+  },
+  "response": {
+    "orderId": 28699823401,
+    "symbol": "BTCUSDT",
+    "status": "FILLED",
+    "clientOrderId": "cc-sim-open-1795916943292",
+    "price": "0.00",
+    "avgPrice": "59201.900000",
+    "origQty": "0.0020",
+    "executedQty": "0.0020",
+    "cumQuote": "118.403800",
+    "timeInForce": "GTC",
+    "type": "MARKET",
+    "reduceOnly": false,
+    "closePosition": false,
+    "side": "BUY",
+    "positionSide": "BOTH",
+    "stopPrice": "0.00",
+    "workingType": "CONTRACT_PRICE",
+    "priceProtect": false,
+    "origType": "MARKET",
+    "priceMatch": "NONE",
+    "selfTradePreventionMode": "EXPIRE_MAKER",
+    "goodTillDate": 0,
+    "time": 1795916943343,
+    "updateTime": 1795916943359
+  },
+  "exchangeDate": "Sun, 29 Nov 2026 01:49:03 GMT"
+}

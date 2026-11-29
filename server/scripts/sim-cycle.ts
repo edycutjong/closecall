@@ -90,6 +90,12 @@ let consoleSince = 0;
 const consoleAll: any[] = [];
 const seenIds = new Set<unknown>();
 async function pullConsole() {
+  // Drain: keep pulling until a call adds nothing new (a single call may not return the whole backlog).
+  for (let i = 0; i < 20 && (await pullOnce()) > 0; i++);
+  return consoleAll;
+}
+async function pullOnce(): Promise<number> {
+  const before = consoleAll.length;
   const r = await fetch(`${SIM}/api/console?since_id=${consoleSince}`).then((x) => x.json() as Promise<{ entries: any[] }>);
   // since_id is exclusive on simulator 0.9.x: pass the last id seen (an earlier +1 silently dropped one entry per pull).
   for (const e of r.entries ?? []) {
@@ -98,7 +104,7 @@ async function pullConsole() {
     consoleAll.push(e);
     consoleSince = Math.max(consoleSince, Number(e.id ?? 0));
   }
-  return consoleAll;
+  return consoleAll.length - before;
 }
 const consoleText = (e: any) => String(e.message ?? e.text ?? (Array.isArray(e.args) ? e.args.join(' ') : JSON.stringify(e)));
 async function lastScreen(): Promise<string | null> {
@@ -129,10 +135,14 @@ async function webShot(label: string) {
     mark(`webshot:${label}:failed`, { error: String(e) });
   }
 }
-const waitScreen = (ids: string[], timeoutMs: number) => waitFor(`screen ${ids.join('|')}`, async () => {
-  const s = await lastScreen();
-  return s && ids.includes(s) ? s : null;
-}, timeoutMs, 150);
+const waitScreen = async (ids: string[], timeoutMs: number) => {
+  const got = await waitFor(`screen ${ids.join('|')}`, async () => {
+    const s = await lastScreen();
+    return s && ids.includes(s) ? s : null;
+  }, timeoutMs, 150);
+  mark('screen-seen', { want: ids, got, sec: secOfMinute() });
+  return got;
+};
 
 // ---- backend ----
 let token = '';
@@ -394,9 +404,17 @@ async function finish(): Promise<void> {
 }
 
 main()
-  .catch((e) => {
+  .catch(async (e) => {
     console.error('sim-cycle failed:', e);
     process.exitCode = 1;
+    try {
+      await pullConsole();
+    } catch {
+      /* simulator gone */
+    }
+    const dump = `/tmp/closecall-sim-failed-${RUN}.json`;
+    writeFileSync(dump, JSON.stringify({ error: String(e), timeline, lensConsole: consoleAll.map((x) => ({ id: x.id, text: consoleText(x) })) }, null, 1));
+    console.error('failure dump:', dump);
   })
   .finally(async () => {
     await (finishing ??= finish());

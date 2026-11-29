@@ -1,0 +1,14 @@
+{
+  "endpoint": "DELETE /fapi/v1/algoOrder",
+  "host": "https://testnet.binancefuture.com",
+  "request": {
+    "clientAlgoId": "cc-a17f35b922-ds"
+  },
+  "response": {
+    "algoId": 1000000307045302,
+    "clientAlgoId": "cc-a17f35b922-ds",
+    "code": "200",
+    "msg": "success"
+  },
+  "exchangeDate": "Sun, 29 Nov 2026 01:49:09 GMT"
+}
