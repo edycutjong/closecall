@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Close Call · pitch deck</title>
+<meta name="description" content="Close Call pitch deck: a stop that waits for the candle to close, counted down on Even G2 with a one-tap veto; reduce-only close on Binance USDⓈ-M Futures testnet.">
+<meta name="theme-color" content="#0B0F0C">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://closecall-g2.vercel.app/deck/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Close Call">
+<meta property="og:title" content="Close Call · pitch deck">
+<meta property="og:description" content="Your stop-loss finally waits for the candle to close. Even G2 countdown, one tap to skip, reduce-only close on Binance Futures testnet.">
+<meta property="og:url" content="https://closecall-g2.vercel.app/deck/">
+<meta property="og:image" content="https://closecall-g2.vercel.app/assets/og-image.png?v=ee42eec">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://closecall-g2.vercel.app/assets/og-image.png?v=ee42eec">
+<link rel="preload" href="../assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/instrument-serif-400-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Instrument Serif';src:url(../assets/fonts/instrument-serif-400-latin.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url(../assets/fonts/instrument-serif-400-italic-latin.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(../assets/fonts/ibm-plex-mono-400-latin.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(../assets/fonts/ibm-plex-mono-500-latin.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(../assets/fonts/ibm-plex-mono-600-latin.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+:root{
+  /* "The Last Minute" (design.md): one axis, bar open -> candle closed past the line */
+  --primary:#3CFF8F; --accent:#FFB347;
+  --bar-open:var(--primary); --closed-past:var(--accent);
+  --phosphor-dim:#1F7A4A;
+  --primary-glow:color-mix(in srgb,var(--primary) 35%,transparent);
+  --accent-glow:color-mix(in srgb,var(--accent) 35%,transparent);
+  --bg-base:#0B0F0C; --bg-lens:#050806;
+  --bg-raised:#101612; --bg-amber:#15120B;
+  --text-hi:#EAF5EE; --text-mid:#9DB3A6; --text-low:#6F887A;
+  --border-subtle:rgba(255,255,255,.08); --border-default:rgba(255,255,255,.15);
+  --font-display:'Instrument Serif','Times New Roman',serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --state:var(--closed-past);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050806;overflow:hidden;color-scheme:dark}
+body{color:var(--text-hi);font-family:var(--font-display);-webkit-font-smoothing:antialiased;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+::selection{background:var(--primary);color:var(--bg-base)}
+:focus-visible{outline:3px solid var(--primary);outline-offset:4px;border-radius:6px}
+a{color:inherit;text-underline-offset:6px;text-decoration-color:color-mix(in srgb,var(--primary) 45%,transparent);transition:color .2s var(--ease-out)}
+a:hover{color:var(--primary)}
+img{display:block;max-width:100%;height:auto}
+code,.mono{font-family:var(--font-mono);font-variant-ligatures:none;font-variant-numeric:tabular-nums}
+
+.viewport{position:fixed;inset:0;overflow:hidden;touch-action:pan-y}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s,.5));transform-origin:center center;overflow:hidden;background:var(--bg-base);box-shadow:0 0 0 1px rgba(255,255,255,.04)}
+
+/* slide wrapper */
+.sl{position:absolute;inset:0;padding:84px 120px 116px;opacity:0;visibility:hidden;transition:opacity .38s var(--ease-out),visibility 0s .38s;overflow:hidden;isolation:isolate;background:var(--bg-base)}
+.sl.on{opacity:1;visibility:visible;transition:opacity .38s var(--ease-out)}
+.sl::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(48% 62% at 82% 30%,color-mix(in srgb,var(--primary) 9%,transparent) 0%,transparent 70%),
+  radial-gradient(56% 70% at 0% 0%,color-mix(in srgb,var(--phosphor-dim) 14%,transparent) 0%,transparent 70%),
+  repeating-linear-gradient(to bottom,rgba(60,255,143,.02) 0 1px,transparent 1px 4px)}
+.sl.amber::before{background:
+  radial-gradient(50% 70% at 50% 100%,color-mix(in srgb,var(--accent) 12%,transparent) 0%,transparent 70%),
+  radial-gradient(40% 60% at 50% 0%,color-mix(in srgb,var(--primary) 7%,transparent) 0%,transparent 70%),
+  repeating-linear-gradient(to bottom,rgba(255,179,71,.016) 0 1px,transparent 1px 4px)}
+.sl-notes{display:none}
+.sl-foot{position:absolute;left:120px;right:120px;bottom:40px;display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:19px;letter-spacing:.06em;color:var(--text-low)}
+.sl-foot .wm{font-family:var(--font-display);font-size:28px;letter-spacing:0;color:var(--text-mid)}
+.sl-foot .wm em{color:var(--primary)}
+.sl-foot .ct{color:var(--text-mid)}
+
+/* shared type */
+.eyebrow{font-family:var(--font-mono);font-size:22px;letter-spacing:.16em;text-transform:uppercase;color:var(--primary);margin:0 0 26px;display:flex;align-items:center;gap:16px}
+.eyebrow::before{content:"";width:44px;height:2px;background:currentColor;opacity:.7}
+.amber .eyebrow{color:var(--accent)}
+h1,h2{font-weight:400;margin:0;letter-spacing:-.015em}
+h2{font-size:104px;line-height:.98}
+h2 em,h1 em{font-style:italic}
+h2 em{color:var(--primary)}
+.amber h2 em{color:var(--accent)}
+.state-word{font-style:italic;color:var(--state);text-shadow:0 0 50px color-mix(in srgb,var(--state) 40%,transparent);transition:color .35s var(--ease-out),text-shadow .35s var(--ease-out)}
+.open{--state:var(--bar-open)}
+
+/* lens: real framebuffer (transparent PNG), glow only on lit pixels */
+.lens{position:relative;aspect-ratio:2/1;border-radius:30px;background:radial-gradient(120% 90% at 50% 0%,rgba(60,255,143,.05),transparent 60%),var(--bg-lens);border:1.5px solid rgba(60,255,143,.18);box-shadow:inset 0 0 0 8px rgba(255,255,255,.015),inset 0 1px 0 rgba(255,255,255,.06),0 40px 100px -40px rgba(0,0,0,.95),0 0 120px -50px var(--primary-glow);overflow:hidden}
+.lens::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;opacity:.5}
+.lens img{position:absolute;inset:4% 3.2%;width:93.6%;height:92%;object-fit:contain;filter:drop-shadow(0 0 6px rgba(60,255,143,.55)) drop-shadow(0 0 20px rgba(60,255,143,.22))}
+.lens.sm{border-radius:20px}
+.lens-cap{display:flex;justify-content:space-between;gap:16px;margin-top:14px;font-family:var(--font-mono);font-size:19px;color:var(--text-low);letter-spacing:.03em}
+.lens-cap b{font-weight:500;color:var(--text-hi)}
+
+/* 1 cover */
+.s-cover{height:100%;display:grid;grid-template-columns:900px 1fr;grid-template-rows:1fr auto;column-gap:56px}
+.s-cover .brand{display:flex;align-items:center;gap:18px;font-size:46px;margin-bottom:46px}
+.s-cover .brand img{width:66px;height:66px;border-radius:15px}
+.s-cover .brand em{color:var(--primary);font-style:italic}
+.s-cover h1{font-size:138px;line-height:.93;letter-spacing:-.022em}
+.s-cover h1 span{display:block;white-space:nowrap}
+.s-cover .left{align-self:center}
+.s-cover .right{align-self:center}
+.s-cover .ruler-row{grid-column:1 / -1;margin-top:28px}
+.ruler{position:relative;height:56px;display:grid;grid-template-columns:repeat(60,1fr);align-items:end}
+.tick{height:16px;width:2px;justify-self:center;background:rgba(157,179,166,.28);transition:background .25s}
+.tick:nth-child(5n+1){height:28px}
+.tick.win{background:rgba(60,255,143,.32)}
+.tick.on{background:var(--primary);box-shadow:0 0 10px var(--primary-glow)}
+.ruler-line{position:absolute;left:0;right:0;bottom:-8px;height:3px;border-radius:3px;background:var(--state);box-shadow:0 0 22px color-mix(in srgb,var(--state) 55%,transparent);transition:background .35s,box-shadow .35s}
+.ruler-win{position:absolute;bottom:34px;left:66.67%;right:0;border-top:1.5px dashed rgba(60,255,143,.45);font-family:var(--font-mono);font-size:17px;color:var(--primary);padding-top:4px;text-align:center}
+.ruler-cap{display:flex;justify-content:space-between;margin-top:20px;font-family:var(--font-mono);font-size:19px;color:var(--text-low)}
+
+/* 2 hook */
+.s-hook{height:100%;display:grid;grid-template-columns:1fr 760px;column-gap:80px;align-items:center}
+.s-hook .big{font-family:var(--font-mono);font-weight:500;font-size:300px;line-height:.86;letter-spacing:-.06em;color:var(--primary);text-shadow:0 0 80px var(--primary-glow);white-space:nowrap}
+.s-hook .big small{font-size:.36em;letter-spacing:0;margin-left:.08em}
+.s-hook .line{font-size:78px;line-height:1.02;margin:34px 0 34px;max-width:13em}
+.s-hook .prov{font-family:var(--font-mono);font-size:24px;line-height:1.55;color:var(--text-mid)}
+.s-hook .prov b{font-weight:500;color:var(--text-hi)}
+.waffle{display:grid;grid-template-columns:repeat(20,1fr);gap:7px}
+.waffle i{aspect-ratio:1;border-radius:3px;background:var(--accent);opacity:.9}
+.waffle i.w{background:var(--primary);box-shadow:0 0 12px -2px var(--primary-glow);opacity:1}
+.waffle-cap{margin-top:22px;font-family:var(--font-mono);font-size:19px;color:var(--text-low);line-height:1.5}
+.waffle-cap span{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-1px;margin:0 8px 0 0}
+
+/* 3 problem */
+.s-problem{height:100%;display:grid;grid-template-columns:1fr 620px;column-gap:90px;align-items:center}
+.beats{list-style:none;margin:64px 0 0;padding:0;border-top:1.5px solid var(--border-subtle)}
+.beats li{display:grid;grid-template-columns:420px 1fr;gap:30px;align-items:baseline;padding:30px 0;border-bottom:1.5px solid var(--border-subtle);font-size:50px;line-height:1.1}
+.beats li b{font-weight:500;font-family:var(--font-mono);font-size:26px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mid)}
+.beats li:last-child b{color:var(--accent)}
+.wick-fig{margin:0;position:relative}
+.wick-fig svg{display:block;width:100%;height:760px;overflow:visible}
+.wf-line{stroke:var(--text-hi);stroke-width:3;stroke-dasharray:10 9;opacity:.7}
+.wf-stroke{stroke:var(--primary);stroke-width:14;stroke-linecap:round;filter:drop-shadow(0 0 14px rgba(60,255,143,.5))}
+.wf-under{stroke:var(--accent);stroke-width:14;stroke-linecap:round;opacity:.0}
+.wf-dot{fill:var(--bg-base);stroke:var(--text-hi);stroke-width:4}
+.wf-t{font-family:var(--font-mono);font-size:24px;fill:var(--text-hi)}
+.wf-t.dim{fill:var(--text-mid)}
+.wf-t.g{fill:var(--primary)}
+.wick-fig figcaption{font-family:var(--font-mono);font-size:19px;color:var(--text-low);margin-top:10px}
+
+/* 4 moment */
+.s-moment{height:100%;display:grid;grid-template-rows:auto 1fr}
+.s-moment .row{display:grid;grid-template-columns:1160px 1fr;column-gap:56px;align-items:center;align-self:center}
+.callouts{position:relative;height:580px;list-style:none;margin:0;padding:0}
+.callouts li{position:absolute;left:0;right:0;transform:translateY(-50%);display:grid;grid-template-columns:62px 1fr;gap:18px;align-items:center;font-size:40px;line-height:1.08}
+.callouts li::before{content:"";position:absolute;left:-56px;top:50%;width:46px;height:2px;background:rgba(60,255,143,.55)}
+.callouts .n{width:54px;height:54px;border-radius:12px;border:2px solid var(--primary);color:var(--primary);display:grid;place-items:center;font-family:var(--font-mono);font-size:26px;font-weight:500}
+.callouts li.c3 .n{border-color:var(--accent);color:var(--accent)}
+
+/* 5 tap vs no tap */
+.s-tap{height:100%;display:grid;grid-template-rows:auto 1fr}
+.s-tap .cols{display:grid;grid-template-columns:1fr 1fr;column-gap:90px;align-self:center}
+.s-tap .col{display:grid;grid-template-columns:420px 1fr;column-gap:28px;row-gap:16px;align-items:center}
+.s-tap .tag{grid-column:1 / -1;font-family:var(--font-mono);font-size:24px;letter-spacing:.1em;text-transform:uppercase;color:var(--primary);display:flex;align-items:center;gap:14px}
+.s-tap .tag::before{content:"";width:12px;height:12px;border-radius:2px;background:currentColor;box-shadow:0 0 12px currentColor}
+.s-tap .col.b .tag{color:var(--accent)}
+.s-tap .step{font-size:40px;line-height:1.1;color:var(--text-mid)}
+.s-tap .step::before{content:"↓ ";font-family:var(--font-mono);color:var(--text-low)}
+.s-tap .big{grid-column:1 / -1}
+.s-tap .res{grid-column:1 / -1;font-family:var(--font-mono);font-size:24px;line-height:1.4;color:var(--text-hi)}
+.s-tap .col.b .lens.big{border-color:rgba(255,179,71,.34);box-shadow:inset 0 0 0 8px rgba(255,255,255,.015),0 40px 100px -40px rgba(0,0,0,.95),0 0 120px -50px var(--accent-glow)}
+
+/* 6 two layers */
+.s-layers{height:100%;display:grid;grid-template-columns:1fr 760px;column-gap:70px;align-items:center}
+.band{border:2px solid rgba(60,255,143,.35);border-radius:26px;padding:34px 40px 30px;background:linear-gradient(180deg,rgba(60,255,143,.06),transparent 80%)}
+.band+.band{margin-top:26px;border:2px dashed rgba(255,179,71,.6);background:linear-gradient(180deg,rgba(255,179,71,.07),transparent 80%)}
+.band .k{font-family:var(--font-mono);font-size:21px;letter-spacing:.14em;text-transform:uppercase;color:var(--primary)}
+.band+.band .k{color:var(--accent)}
+.band .t{font-size:58px;line-height:1.04;margin:12px 0 20px}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chips span{font-family:var(--font-mono);font-size:22px;border:1.5px solid var(--border-default);border-radius:999px;padding:7px 16px;color:var(--text-hi)}
+.band+.band .chips span:last-child{border-color:rgba(255,179,71,.6);color:var(--accent)}
+.s-layers .lens-cap{font-size:19px}
+
+/* 7 chart */
+.s-chart{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+.s-chart .head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+.stats{display:flex;gap:56px}
+.st{display:flex;flex-direction:column;gap:6px}
+.st b{font-family:var(--font-mono);font-weight:500;font-size:72px;line-height:1;letter-spacing:-.04em}
+.st span{font-family:var(--font-mono);font-size:19px;color:var(--text-mid)}
+.st.c b{color:var(--accent)} .st.w b{color:var(--primary)}
+.chart{position:relative;margin-top:34px;align-self:center;border:1.5px solid var(--border-subtle);border-radius:24px;padding:30px 30px 18px;background:linear-gradient(180deg,rgba(60,255,143,.025),transparent 60%),#090D0A}
+.chart svg{display:block;width:100%;height:540px;overflow:visible}
+.chart .wedge-week{display:none}
+.w-line{stroke:var(--text-hi);stroke-width:2;stroke-dasharray:5 5;vector-effect:non-scaling-stroke;opacity:.6}
+.w-calm{stroke:rgba(157,179,166,.28);stroke-width:2;vector-effect:non-scaling-stroke;fill:none}
+.w-wick{stroke:var(--primary);stroke-width:2.4;vector-effect:non-scaling-stroke;fill:none}
+.w-close{stroke:var(--accent);stroke-width:2.4;vector-effect:non-scaling-stroke;fill:none}
+.chart .axis{display:flex;justify-content:space-between;margin-top:14px;font-family:var(--font-mono);font-size:18px;color:var(--text-low)}
+.chart .yl{position:absolute;left:30px;top:50%;transform:translateY(-150%);font-family:var(--font-mono);font-size:18px;color:var(--text-hi);background:#090D0A;padding:0 8px}
+.s-chart .cav{margin-top:20px;font-size:28px;font-style:italic;color:var(--text-mid)}
+
+/* 8 architecture */
+.s-arch{height:100%;display:grid;grid-template-columns:1fr 958px;column-gap:64px;align-items:center}
+.s-arch .tiers{list-style:none;margin:56px 0 0;padding:0;border-top:1.5px solid var(--border-subtle)}
+.s-arch .tiers li{padding:26px 0;border-bottom:1.5px solid var(--border-subtle);font-size:40px;line-height:1.12}
+.s-arch .tiers li b{display:block;font-family:var(--font-mono);font-weight:500;font-size:21px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-mid);margin-bottom:8px}
+.s-arch .tiers li:last-child b{color:var(--accent)}
+.s-arch figure{margin:0;height:870px;border:1.5px solid var(--border-subtle);border-radius:22px;overflow:hidden;background:var(--bg-base)}
+.s-arch figure img{width:100%;height:100%;object-fit:contain}
+
+/* 9 wall */
+.s-wall{height:100%;display:grid;grid-template-rows:auto 1fr}
+.s-wall .head{display:flex;justify-content:space-between;align-items:flex-end}
+.s-wall .head p{margin:0;font-family:var(--font-mono);font-size:22px;color:var(--text-mid);text-align:right;line-height:1.5}
+.s-wall-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 26px;margin-top:36px;align-content:start}
+.s-wall-item{margin:0}
+.s-wall-lens{aspect-ratio:2/1;border-radius:16px;background:var(--bg-lens);border:1.5px solid rgba(60,255,143,.14);display:grid;place-items:center;overflow:hidden}
+.s-wall-lens img{width:94%;filter:drop-shadow(0 0 4px rgba(60,255,143,.5))}
+.s-wall-item figcaption{margin-top:8px;font-family:var(--font-mono);font-size:19px;color:var(--text-mid)}
+
+/* 10 rigor */
+.s-rigor{height:100%;display:grid;grid-template-rows:auto 1fr auto}
+.rc-row{display:grid;grid-template-columns:repeat(3,1fr);align-self:center;border-top:1.5px solid var(--border-subtle);border-bottom:1.5px solid var(--border-subtle)}
+.rc{padding:40px 40px 36px;border-left:1.5px solid var(--border-subtle)}
+.rc:first-child{border-left:0;padding-left:0}
+.rc b{display:block;font-family:var(--font-mono);font-weight:500;font-size:140px;line-height:1;letter-spacing:-.05em;color:var(--text-hi)}
+.rc b small{font-size:.38em;letter-spacing:0;color:var(--text-mid);margin-left:.12em}
+.rc span{display:block;margin-top:16px;font-family:var(--font-mono);font-size:22px;color:var(--text-mid);line-height:1.45}
+.att{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:30px;align-items:start}
+.att li{border-left:3px solid var(--primary);padding:10px 0 10px 28px;font-size:46px;line-height:1.1}
+.att li:last-child{border-color:var(--accent)}
+
+/* 11 ask */
+.s-ask{height:100%;display:grid;grid-template-columns:470px 1fr;column-gap:96px;align-items:center}
+.qr-tile{background:#EAF5EE;border-radius:28px;padding:34px;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 120px -40px var(--primary-glow)}
+.qr{display:block;width:100%;height:auto}
+.qr path{fill:#0B0F0C}
+.qr-cap{margin-top:18px;text-align:center;font-family:var(--font-mono);font-size:20px;color:var(--text-mid)}
+.s-ask h2{font-size:136px}
+.links{list-style:none;margin:44px 0 0;padding:0;font-family:var(--font-mono);font-size:32px;line-height:1.7}
+.links a{text-decoration:none;border-bottom:1.5px solid rgba(60,255,143,.35)}
+.links .dim{color:var(--text-mid);font-size:24px}
+.safety{margin-top:40px;font-family:var(--font-mono);font-size:22px;color:var(--accent);line-height:1.6}
+
+/* chrome outside the stage */
+.notes-panel{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(860px,calc(100vw - 24px));max-height:40vh;overflow:auto;background:rgba(13,18,14,.96);border:1px solid var(--border-default);border-radius:14px;padding:16px 20px;font-family:var(--font-mono);font-size:14px;line-height:1.6;color:var(--text-mid);display:none;z-index:20}
+.notes-on .notes-panel{display:block}
+.notes-panel b{color:var(--primary);font-weight:500}
+.hint{position:fixed;right:12px;bottom:10px;z-index:21;font-family:var(--font-mono);font-size:12px;color:var(--text-low);background:rgba(11,15,12,.8);border:1px solid var(--border-subtle);border-radius:999px;padding:5px 11px;cursor:pointer}
+.hint:hover{color:var(--primary);border-color:var(--primary)}
+
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{height:auto;overflow:visible;background:var(--bg-base)}
+  .viewport{position:static;overflow:visible}
+  .stage{position:static;transform:none!important;width:1920px;height:auto;overflow:visible;background:none;box-shadow:none}
+  .sl{position:relative;opacity:1!important;visibility:visible!important;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .notes-panel,.hint{display:none!important}
+  *{animation:none!important;transition:none!important}
+}
+@media (prefers-reduced-motion:reduce){.sl{transition:none}}
+</style>
+</head>
+<body>
+<div class="viewport" id="vp">
+<main class="stage" id="stage" aria-label="Close Call pitch deck">
+
+<!-- 1 cover -->
+<section class="sl" data-n="1" aria-label="Slide 1: cover">
+  <div class="s-cover" id="cover">
+    <div class="left">
+      <div class="brand"><img src="../assets/icon.svg" width="66" height="66" alt="">Close <em>Call</em></div>
+      <p class="eyebrow">Even Realities · Heads Up · Exchanges &amp; Stocks</p>
+      <h1><span>Your stop-loss finally</span><span>waits for the candle</span><span>to <em class="state-word">close.</em></span></h1>
+    </div>
+    <div class="right">
+      <div class="lens"><img id="c-frame" src="../assets/frames/b2-closed.png" width="576" height="288" alt="Closed 0.002 BTC | fill 59,200.1 / 1m DEMO closed 59,202 &lt; 59,359.6 / disaster stop cancelled"></div>
+      <div class="lens-cap"><span>Even G2 simulator frame</span><b id="c-tc">T+02.33s</b></div>
+    </div>
+    <div class="ruler-row" aria-hidden="true">
+      <div class="ruler" id="c-ruler"><span class="ruler-win">last 20 s</span><span class="ruler-line"></span></div>
+      <div class="ruler-cap"><span>bar 2 · real testnet run · 1m DEMO</span><span>frames at capture time</span></div>
+    </div>
+  </div>
+  <aside class="sl-notes">Open on the glasses, not the chart. This is bar 2 of one real run on Binance Futures testnet, replayed at the second each simulator frame was captured: the countdown drains, nobody taps, the candle closes under the line and the word turns amber. The line was staged 150 USDT above the mark so the close lands below it.</aside>
+  <footer class="sl-foot"><span class="wm">v0.1.0 · build ee42eec</span><span>testnet only · not financial advice</span><span class="ct">01 / 11</span></footer>
+</section>
+
+<!-- 2 hook -->
+<section class="sl" data-n="2" aria-label="Slide 2: hook">
+  <div class="s-hook">
+    <div>
+      <div class="big">41.3<small>%</small></div>
+      <p class="line">of plain-stop hits were only wicks.</p>
+      <p class="prov"><b>107 of 259</b> · 500 BTCUSDT 1H testnet bars<br>descriptive replay, not P&amp;L</p>
+    </div>
+    <div>
+      <div class="waffle" id="waffle" role="img" aria-label="259 squares, one per bar where a plain stop fired, in time order: 107 green wick-only bars, 152 amber bars that closed below the line"></div>
+      <p class="waffle-cap"><span style="background:var(--primary)"></span>wick only <span style="background:var(--accent);margin-left:22px"></span>closed below · one square per hit</p>
+    </div>
+  </div>
+  <aside class="sl-notes">Replay of 500 testnet 1H bars with the line at the previous bar's low. A plain stop fires 259 times; the close rule fires 152. Caveat, verbatim: Descriptive replay, not a stop-out rate and not P&amp;L: the line re-arms every bar (a real rule holds one fixed line and ends the position once it fires) and bars are counted independently. Testnet candles: wick frequency is likely higher than on mainnet. Price basis is the raw bar low/close, not mark price.</aside>
+  <footer class="sl-foot"><span class="wm">Close <em>Call</em></span><span>testnet only · not financial advice</span><span class="ct">02 / 11</span></footer>
+</section>
+
+<!-- 3 problem -->
+<section class="sl" data-n="3" aria-label="Slide 3: problem">
+  <div class="s-problem">
+    <div>
+      <h2>A price stop sells the <em>wick.</em></h2>
+      <ul class="beats">
+        <li><b>Exchange stop</b><span>sells the touch.</span></li>
+        <li><b>Mental rule</b><span>needs you at the close.</span></li>
+        <li><b>Close trigger</b><span>no exchange order type has one.</span></li>
+      </ul>
+    </div>
+    <figure class="wick-fig">
+      <svg viewBox="0 0 620 760" role="img" aria-label="One real testnet 1H bar from the replay, 2026-11-27 15:00 UTC: low 58,948.3, 1.44 percent under its line 59,812.0, close 60,068.0 back above the line">
+        <line class="wf-line" x1="0" x2="620" y1="249.8" y2="249.8"/>
+        <line class="wf-stroke" x1="250" x2="250" y1="134.4" y2="639.1"/>
+        <circle class="wf-dot" cx="250" cy="134.4" r="12"/>
+        <circle class="wf-dot" cx="250" cy="639.1" r="12"/>
+        <text class="wf-t" x="284" y="134.4" dy="-14">close 60,068.0</text>
+        <text class="wf-t dim" x="620" y="249.8" dy="-16" text-anchor="end">your line 59,812.0</text>
+        <text class="wf-t g" x="284" y="639.1" dy="9">low 58,948.3 · −1.44 %</text>
+      </svg>
+      <figcaption>deepest wick-only bar · testnet · 2026-11-27 15:00 UTC</figcaption>
+    </figure>
+  </div>
+  <aside class="sl-notes">On a 1H chart the close often lands mid-meeting. An exchange stop is durable but fills on the touch; the rule "if it closes below my line I'm out" needs a screen at the close. The bar on the right is real: the deepest wick in the replay, 1.44 % under the line, closed back above it. Only low and close are drawn.</aside>
+  <footer class="sl-foot"><span class="wm">Close <em>Call</em></span><span>testnet only · not financial advice</span><span class="ct">03 / 11</span></footer>
+</section>
+
+<!-- 4 moment -->
+<section class="sl" data-n="4" aria-label="Slide 4: the moment on G2">
+  <div class="s-moment">
+    <h2>Three lines. <em>One glance.</em></h2>
+    <div class="row">
+      <div>
+        <div class="lens"><img src="../assets/frames/b2-0-04.png" width="576" height="288" alt="1m DEMO closes 0:04 / 59,202 BELOW 59,359.6 | exits at close / draining bar, tap = skip"></div>
+        <div class="lens-cap"><span>real simulator frame · bar 2 · 1m DEMO · testnet</span></div>
+      </div>
+      <ol class="callouts">
+        <li style="top:111px"><span class="n">1</span><span>time to the close</span></li>
+        <li style="top:255px"><span class="n">2</span><span>price vs your line, and what happens</span></li>
+        <li class="c3" style="top:396px"><span class="n">3</span><span>draining bar · tap = skip</span></li>
+      </ol>
+    </div>
+  </div>
+  <aside class="sl-notes">576 by 288, one font, no size control: everything the wearer needs fits three lines. The countdown only appears in the bar's last 60 seconds (20 in the demo), so the glasses stay quiet the rest of the hour. One tap is the whole interaction.</aside>
+  <footer class="sl-foot"><span class="wm">Close <em>Call</em></span><span>testnet only · not financial advice</span><span class="ct">04 / 11</span></footer>
+</section>
+
+<!-- 5 tap vs no tap -->
+<section class="sl" data-n="5" aria-label="Slide 5: tap or no tap">
+  <div class="s-tap">
+    <h2>Tap, or let it <em class="state-word">close.</em></h2>
+    <div class="cols">
+      <div class="col a">
+        <div class="tag">Bar 1 · tap</div>
+        <div class="lens sm"><img src="../assets/frames/b1-skipped.png" width="576" height="288" alt="1m DEMO closes 0:07 / 59,202 BELOW 59,359.6 | skipped / skipped"></div>
+        <div class="step">skipped at 0:07</div>
+        <div class="lens sm big"><img src="../assets/frames/b1-vetoed.png" width="576" height="288" alt="Vetoed | stop still on exchange / still armed for next 1m DEMO close / double-tap = back"></div>
+        <div class="res">veto accepted 7,770 ms before the cutoff</div>
+      </div>
+      <div class="col b">
+        <div class="tag">Bar 2 · no tap</div>
+        <div class="lens sm"><img src="../assets/frames/b2-closing.png" width="576" height="288" alt="Closing | 1m DEMO closed 59,202 / below 59,359.6 | sending reduce-only / testnet"></div>
+        <div class="step">closes below the line</div>
+        <div class="lens sm big"><img src="../assets/frames/b2-closed.png" width="576" height="288" alt="Closed 0.002 BTC | fill 59,200.1 / 1m DEMO closed 59,202 &lt; 59,359.6 / disaster stop cancelled"></div>
+        <div class="res">FILLED 0.002 @ 59,200.1 · testnet order 28699824914</div>
+      </div>
+    </div>
+  </div>
+  <aside class="sl-notes">Same run, two bars. Bar 1: one tap at 0:07, the backend accepts the veto for that bar only and the disaster stop stays on Binance. Bar 2: nobody taps, the 1m candle closes under the line, the server waits out the 1,000 ms grace and sends a reduce-only MARKET sell; Binance fills it and the stop is cancelled.</aside>
+  <footer class="sl-foot"><span class="wm">Close <em>Call</em></span><span>testnet only · not financial advice</span><span class="ct">05 / 11</span></footer>
+</section>
+
+<!-- 6 two layers -->
+<section class="sl" data-n="6" aria-label="Slide 6: two layers">
+  <div class="s-layers">
+    <div>
+      <h2>Two layers, said <em>together.</em></h2>
+      <div style="margin-top:46px">
+        <div class="band"><div class="k">Layer 1</div><div class="t">Your line decides at the close.</div><div class="chips"><span>k.x = true</span><span>one-tap veto</span><span>reduce-only MARKET</span></div></div>
+        <div class="band"><div class="k">Layer 2 · held by Binance</div><div class="t">A disaster stop, placed before arming.</div><div class="chips"><span>algoOrder STOP_MARKET</span><span>no stop, no arm</span><span>can fire on a deep wick</span></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="lens"><img src="../assets/frames/armed.png" width="576" height="288" alt="Armed | 1m DEMO &lt; 59,359.6 / disaster stop 58,469.2 on Binance / testnet | reduce-only | not advice"></div>
+      <div class="lens-cap"><span>the armed card names both</span></div>
+    </div>
+  </div>
+  <aside class="sl-notes">Your line decides at the close; a wider stop held by Binance itself catches the disaster, in case our server, the phone or the glasses die. Arming is refused unless Binance accepted that stop. It is a normal price stop, so it can fire on a deep wick: we never say wick-proof.</aside>
+  <footer class="sl-foot"><span class="wm">Close <em>Call</em></span><span>testnet only · not financial advice</span><span class="ct">06 / 11</span></footer>
+</section>
+
+<!-- 7 chart -->
+<section class="sl" data-n="7" aria-label="Slide 7: evidence chart">
+  <div class="s-chart">
+    <div class="head">
+      <h2>Four in ten were <em>wicks.</em></h2>
+      <div class="stats">
+        <div class="st"><b>259</b><span>plain-stop fires</span></div>
+        <div class="st c"><b>152</b><span>Close Call fires</span></div>
+        <div class="st w"><b>107</b><span>wick only</span></div>
+      </div>
+    </div>
+    <div class="chart">
+      <span class="yl">your line</span>
+      <svg class="wedge-all" viewBox="0 0 1000 240" preserveAspectRatio="none" role="img" aria-labelledby="wedge-title"><title id="wedge-title-wedge-all">500 BTCUSDT 1H testnet bars, each drawn from its close to its low relative to that bar's line</title><line class="w-line" x1="0" x2="1000" y1="120.0" y2="120.0"/><path class="w-calm" d="M5.00 113.3V114.3M11.00 107.2V114.1M13.00 114.3V116.8M19.00 109.0V113.5M25.00 101.3V112.9M27.00 108.0V114.6M35.00 80.2V105.3M37.00 62.6V109.8M39.00 78.1V105.3M41.00 85.4V95.4M55.00 85.4V90.7M61.00 57.5V98.1M63.00 91.9V99.3M67.00 37.4V99.7M69.00 93.8V107.3M75.00 89.9V111.8M77.00 97.0V112.5M79.00 95.7V109.5M81.00 90.4V110.4M83.00 92.0V107.9M93.00 93.1V111.1M95.00 97.9V104.3M99.00 96.9V115.5M107.00 100.1V115.3M109.00 105.5V118.9M121.00 71.1V92.8M123.00 98.8V107.7M127.00 81.6V88.2M139.00 87.2V98.7M143.00 91.7V107.1M147.00 80.9V118.5M149.00 110.0V110.8M153.00 85.9V114.1M155.00 91.7V96.7M165.00 64.0V87.3M167.00 78.7V105.4M169.00 94.6V100.1M173.00 84.8V107.9M175.00 113.9V113.9M181.00 77.3V94.1M185.00 106.8V118.6M187.00 109.3V114.8M197.00 116.5V117.1M201.00 111.1V114.9M205.00 110.3V119.8M211.00 96.5V120.0M213.00 80.9V111.5M215.00 80.8V97.3M243.00 84.7V85.3M245.00 108.5V120.0M247.00 80.6V109.3M249.00 66.0V93.0M251.00 99.2V109.1M253.00 119.1V119.5M261.00 78.0V97.9M263.00 78.3V110.2M265.00 83.7V99.2M267.00 100.0V113.3M269.00 118.7V119.7M277.00 87.5V97.3M279.00 111.7V119.1M287.00 71.0V98.7M289.00 76.1V97.0M295.00 89.0V120.0M297.00 97.4V102.8M313.00 83.9V84.9M325.00 115.8V119.4M329.00 8.0V99.3M331.00 8.0V8.0M341.00 32.1V113.7M343.00 8.0V40.6M345.00 52.2V73.6M351.00 101.0V108.0M359.00 105.7V109.7M361.00 101.0V117.2M363.00 78.0V104.5M365.00 80.5V114.7M367.00 95.4V103.2M369.00 95.0V118.2M377.00 81.6V119.9M379.00 84.1V101.5M387.00 62.2V109.2M389.00 115.4V115.4M393.00 91.9V111.7M395.00 107.6V107.6M399.00 92.2V103.0M403.00 80.3V116.0M405.00 60.5V109.4M407.00 67.8V75.6M409.00 96.9V117.6M413.00 96.0V106.6M415.00 89.6V117.8M417.00 87.3V92.5M423.00 98.1V110.2M427.00 65.1V113.0M429.00 71.4V80.4M435.00 89.2V103.2M443.00 55.5V120.0M445.00 41.3V61.1M447.00 103.3V112.4M455.00 91.9V113.4M457.00 101.2V108.1M459.00 112.8V120.0M461.00 98.9V120.0M463.00 62.6V100.1M465.00 48.3V94.0M467.00 57.5V75.3M475.00 100.5V111.9M477.00 112.4V119.0M479.00 91.3V118.6M481.00 95.1V101.4M485.00 108.6V112.8M503.00 51.3V97.9M505.00 64.0V74.0M515.00 43.4V116.5M517.00 35.1V80.5M521.00 114.3V114.3M525.00 21.1V63.6M527.00 98.5V100.4M529.00 92.3V120.0M531.00 84.0V97.1M533.00 109.2V118.1M535.00 97.1V113.0M537.00 108.1V108.5M553.00 61.6V83.4M561.00 52.6V115.7M563.00 78.2V98.2M565.00 95.4V102.7M571.00 48.0V76.5M575.00 80.1V117.4M577.00 73.5V90.5M581.00 99.0V103.2M585.00 78.9V114.4M587.00 105.4V109.3M605.00 82.4V97.4M609.00 29.9V50.1M613.00 105.0V119.9M615.00 108.6V113.1M621.00 8.0V120.0M623.00 8.0V8.0M627.00 8.0V8.0M631.00 59.8V76.6M633.00 108.4V118.7M635.00 86.5V119.0M637.00 25.4V92.6M639.00 8.0V53.7M641.00 8.0V8.0M647.00 96.5V103.0M649.00 107.8V113.7M651.00 91.8V114.1M653.00 92.1V103.7M655.00 105.8V112.7M661.00 112.4V113.3M669.00 106.5V115.7M673.00 85.5V106.4M675.00 98.9V110.0M677.00 50.4V115.0M679.00 8.0V63.2M681.00 8.0V74.5M683.00 37.0V56.9M687.00 106.8V115.5M689.00 89.1V119.6M691.00 96.9V107.9M693.00 74.7V109.0M699.00 112.1V119.1M703.00 87.2V93.9M707.00 80.1V115.2M709.00 78.8V90.7M715.00 44.1V108.0M717.00 57.8V74.9M719.00 65.8V113.1M721.00 89.1V94.8M723.00 116.8V117.0M727.00 98.5V109.2M729.00 108.9V117.6M735.00 64.8V119.6M739.00 8.0V8.0M745.00 100.5V104.0M751.00 100.7V116.4M755.00 103.7V113.3M759.00 112.4V112.4M765.00 39.1V46.4M767.00 94.1V115.6M769.00 103.8V117.3M779.00 29.4V105.4M781.00 45.4V64.1M785.00 67.8V105.7M793.00 68.6V72.1M799.00 84.8V100.6M801.00 93.9V105.5M811.00 86.3V107.1M817.00 99.4V119.8M821.00 52.7V113.4M823.00 90.7V111.6M829.00 97.1V119.5M835.00 35.4V92.6M837.00 52.3V82.0M839.00 8.0V98.8M841.00 8.0V8.7M843.00 84.3V102.7M845.00 64.7V104.5M847.00 84.0V89.5M853.00 72.4V84.7M855.00 77.1V108.4M857.00 99.7V99.7M861.00 94.1V110.9M863.00 117.0V117.6M867.00 111.3V115.9M869.00 78.4V115.4M871.00 84.8V98.3M877.00 85.0V110.0M879.00 96.0V101.1M885.00 92.1V103.5M887.00 109.5V117.5M889.00 112.2V113.4M893.00 95.0V102.3M895.00 106.4V112.6M901.00 96.1V112.1M903.00 102.6V107.9M905.00 57.7V114.8M907.00 54.8V63.1M909.00 108.6V115.0M911.00 88.6V113.6M913.00 95.6V96.8M917.00 105.1V112.4M933.00 22.0V27.8M937.00 86.6V101.7M939.00 105.3V111.3M943.00 115.4V116.4M947.00 99.0V114.4M949.00 102.9V109.0M953.00 108.5V109.7M957.00 114.0V114.5M965.00 112.9V116.2M967.00 115.5V119.8M973.00 115.6V115.6M977.00 90.7V111.3M979.00 84.3V106.9M981.00 86.2V103.4M993.00 98.2V113.6M995.00 109.0V109.0"/><path class="w-wick-up" d="M1.00 119.3V120.0M3.00 108.1V120.0M7.00 115.3V120.0M9.00 118.9V120.0M17.00 110.3V120.0M53.00 65.3V120.0M59.00 97.1V120.0M65.00 101.4V120.0M87.00 114.4V120.0M101.00 114.1V120.0M113.00 82.5V120.0M119.00 86.5V120.0M125.00 87.5V120.0M131.00 108.5V120.0M135.00 115.1V120.0M137.00 100.8V120.0M141.00 111.4V120.0M151.00 117.5V120.0M163.00 86.3V120.0M179.00 114.9V120.0M189.00 117.2V120.0M195.00 113.2V120.0M217.00 115.0V120.0M219.00 119.3V120.0M223.00 110.5V120.0M225.00 119.2V120.0M231.00 114.5V120.0M241.00 47.5V120.0M255.00 90.2V120.0M273.00 104.9V120.0M275.00 107.4V120.0M285.00 95.6V120.0M291.00 118.2V120.0M299.00 115.2V120.0M307.00 105.9V120.0M309.00 99.7V120.0M311.00 60.2V120.0M315.00 106.0V120.0M323.00 59.4V120.0M333.00 107.0V120.0M347.00 110.7V120.0M349.00 101.4V120.0M355.00 110.8V120.0M357.00 108.0V120.0M371.00 95.8V120.0M373.00 119.2V120.0M385.00 99.9V120.0M401.00 24.1V120.0M411.00 99.1V120.0M439.00 115.7V120.0M449.00 113.5V120.0M453.00 111.0V120.0M469.00 113.2V120.0M483.00 97.6V120.0M487.00 117.1V120.0M491.00 113.8V120.0M499.00 119.2V120.0M519.00 105.3V120.0M523.00 70.6V120.0M539.00 106.6V120.0M541.00 107.4V120.0M543.00 93.3V120.0M545.00 119.3V120.0M569.00 69.8V120.0M579.00 116.1V120.0M591.00 82.1V120.0M593.00 97.8V120.0M603.00 102.7V120.0M607.00 44.0V120.0M625.00 8.0V120.0M629.00 105.0V120.0M645.00 100.9V120.0M659.00 113.0V120.0M701.00 96.4V120.0M705.00 106.3V120.0M725.00 118.0V120.0M731.00 111.9V120.0M737.00 8.0V120.0M749.00 103.8V120.0M753.00 110.3V120.0M757.00 110.7V120.0M763.00 98.8V120.0M771.00 117.5V120.0M791.00 65.9V120.0M797.00 111.5V120.0M809.00 119.5V120.0M813.00 114.6V120.0M815.00 104.9V120.0M825.00 108.8V120.0M851.00 83.2V120.0M859.00 116.8V120.0M875.00 101.7V120.0M891.00 101.9V120.0M899.00 115.1V120.0M921.00 116.3V120.0M923.00 114.8V120.0M925.00 115.7V120.0M927.00 116.4V120.0M931.00 96.0V120.0M951.00 90.1V120.0M955.00 113.2V120.0M961.00 117.8V120.0M963.00 105.6V120.0M971.00 118.6V120.0M985.00 113.0V120.0M989.00 117.6V120.0M999.00 116.5V120.0"/><path class="w-wick" d="M1.00 120.0V120.3M3.00 120.0V120.0M7.00 120.0V120.1M9.00 120.0V124.8M17.00 120.0V120.0M53.00 120.0V120.2M59.00 120.0V120.2M65.00 120.0V137.2M87.00 120.0V122.6M101.00 120.0V124.6M113.00 120.0V125.2M119.00 120.0V120.7M125.00 120.0V120.1M131.00 120.0V125.1M135.00 120.0V132.6M137.00 120.0V124.7M141.00 120.0V124.9M151.00 120.0V129.2M163.00 120.0V120.0M179.00 120.0V151.8M189.00 120.0V122.6M195.00 120.0V122.0M217.00 120.0V120.9M219.00 120.0V131.9M223.00 120.0V122.1M225.00 120.0V122.3M231.00 120.0V124.9M241.00 120.0V120.7M255.00 120.0V125.8M273.00 120.0V121.8M275.00 120.0V134.8M285.00 120.0V135.3M291.00 120.0V127.7M299.00 120.0V125.5M307.00 120.0V150.1M309.00 120.0V122.8M311.00 120.0V120.5M315.00 120.0V126.5M323.00 120.0V122.8M333.00 120.0V129.5M347.00 120.0V124.4M349.00 120.0V121.2M355.00 120.0V126.5M357.00 120.0V138.9M371.00 120.0V120.0M373.00 120.0V137.2M385.00 120.0V132.9M401.00 120.0V121.4M411.00 120.0V122.9M439.00 120.0V126.7M449.00 120.0V121.8M453.00 120.0V132.3M469.00 120.0V121.2M483.00 120.0V126.4M487.00 120.0V120.6M491.00 120.0V123.0M499.00 120.0V130.0M519.00 120.0V133.0M523.00 120.0V132.4M539.00 120.0V126.2M541.00 120.0V122.8M543.00 120.0V121.3M545.00 120.0V128.6M569.00 120.0V152.9M579.00 120.0V139.4M591.00 120.0V122.5M593.00 120.0V120.8M603.00 120.0V162.0M607.00 120.0V120.6M625.00 120.0V150.8M629.00 120.0V149.1M645.00 120.0V121.0M659.00 120.0V120.9M701.00 120.0V125.5M705.00 120.0V127.7M725.00 120.0V145.4M731.00 120.0V121.2M737.00 120.0V121.7M749.00 120.0V121.3M753.00 120.0V120.6M757.00 120.0V126.7M763.00 120.0V174.2M771.00 120.0V121.3M791.00 120.0V124.4M797.00 120.0V137.0M809.00 120.0V138.9M813.00 120.0V133.4M815.00 120.0V120.5M825.00 120.0V121.0M851.00 120.0V123.8M859.00 120.0V126.1M875.00 120.0V121.2M891.00 120.0V121.0M899.00 120.0V126.9M921.00 120.0V121.3M923.00 120.0V129.5M925.00 120.0V123.6M927.00 120.0V127.2M931.00 120.0V200.9M951.00 120.0V122.0M955.00 120.0V122.2M961.00 120.0V123.9M963.00 120.0V138.5M971.00 120.0V123.7M985.00 120.0V122.0M989.00 120.0V123.2M999.00 120.0V124.4"/><path class="w-close" d="M15.00 121.3V122.2M21.00 133.5V133.5M23.00 123.8V130.9M29.00 125.6V125.6M31.00 198.1V198.1M33.00 136.6V151.2M43.00 138.4V138.4M45.00 122.2V127.9M47.00 142.1V152.2M49.00 123.5V143.7M51.00 135.4V135.4M57.00 123.1V129.7M71.00 126.2V134.2M73.00 121.1V133.6M85.00 125.5V128.2M89.00 128.9V131.5M91.00 140.4V150.5M97.00 127.7V133.3M103.00 124.8V140.2M105.00 125.2V133.2M111.00 146.8V149.3M115.00 159.2V175.3M117.00 129.3V134.1M129.00 125.3V129.5M133.00 120.6V120.6M145.00 127.9V131.0M157.00 125.8V126.3M159.00 126.5V131.8M161.00 132.8V135.7M171.00 122.1V134.5M177.00 159.2V159.2M183.00 134.3V137.3M191.00 126.5V131.4M193.00 120.5V120.5M199.00 124.8V136.5M203.00 155.7V163.8M207.00 140.6V141.1M209.00 194.7V217.5M221.00 122.0V124.2M227.00 121.2V133.4M229.00 129.1V149.3M233.00 159.4V184.1M235.00 173.8V216.9M237.00 135.1V135.1M239.00 154.2V154.2M257.00 130.1V133.9M259.00 132.2V184.3M271.00 160.7V179.1M281.00 167.1V207.0M283.00 153.2V153.6M293.00 121.0V121.6M301.00 129.4V129.4M303.00 141.9V156.5M305.00 178.8V213.4M317.00 133.0V157.8M319.00 165.4V181.4M321.00 187.7V190.5M327.00 190.0V219.3M335.00 135.4V136.0M337.00 121.8V148.1M339.00 131.5V153.7M353.00 164.3V186.6M375.00 123.1V123.3M381.00 130.4V131.1M383.00 146.4V146.7M391.00 136.6V145.7M397.00 148.6V165.5M419.00 151.8V158.6M421.00 137.2V148.7M425.00 129.9V137.1M431.00 130.2V133.8M433.00 141.0V158.1M437.00 140.5V141.0M441.00 125.6V126.3M451.00 204.5V229.0M471.00 154.1V154.1M473.00 120.1V128.2M489.00 138.1V152.6M493.00 126.2V133.6M495.00 126.4V126.4M497.00 147.3V185.2M501.00 164.7V186.7M507.00 147.9V159.1M509.00 126.8V132.7M511.00 135.6V135.6M513.00 125.2V130.9M547.00 164.4V182.1M549.00 122.5V122.5M551.00 128.3V170.7M555.00 147.5V152.7M557.00 142.0V150.0M559.00 161.0V165.7M567.00 142.4V142.4M573.00 146.8V155.2M583.00 128.7V136.1M589.00 137.0V148.8M595.00 232.0V232.0M597.00 123.3V158.2M599.00 123.1V133.3M601.00 171.3V172.6M611.00 124.8V126.0M617.00 151.1V151.1M619.00 232.0V232.0M643.00 151.4V158.4M657.00 143.1V143.6M663.00 127.4V135.7M665.00 160.5V165.2M667.00 136.8V154.1M671.00 146.8V160.4M685.00 122.3V146.0M695.00 124.9V127.6M697.00 122.6V134.3M711.00 145.2V145.2M713.00 147.0V158.9M733.00 123.1V132.2M741.00 165.7V180.4M743.00 153.0V199.1M747.00 128.1V143.1M761.00 218.9V220.1M773.00 131.4V142.3M775.00 130.1V145.9M777.00 131.2V155.0M783.00 139.1V153.3M787.00 139.0V143.6M789.00 142.4V149.2M795.00 141.3V141.3M803.00 124.6V128.1M805.00 133.8V145.6M807.00 140.6V146.4M819.00 140.9V152.3M827.00 137.4V150.7M831.00 154.9V154.9M833.00 123.5V183.2M849.00 129.6V134.4M865.00 141.3V153.2M873.00 142.4V143.2M881.00 124.7V126.5M883.00 131.1V167.2M897.00 140.2V143.9M915.00 122.8V131.0M919.00 123.0V124.2M929.00 232.0V232.0M935.00 132.0V155.9M941.00 121.8V129.4M945.00 123.4V129.1M959.00 143.2V143.2M969.00 146.1V151.0M975.00 131.4V140.6M983.00 120.1V120.2M987.00 123.9V129.0M991.00 120.2V126.6M997.00 133.3V137.0"/></svg>
+      <div class="axis"><span>2026-11-08 06:00 UTC</span><span>close → low per bar · ±2 %</span><span>2026-11-29 01:00 UTC</span></div>
+    </div>
+    <p class="cav">Descriptive replay, not a stop-out rate and not P&amp;L.</p>
+  </div>
+  <aside class="sl-notes">Each stroke is one testnet hour, drawn from its close to its low relative to that bar's line. Green dipped through and closed back above: a plain stop sells, Close Call holds. Amber closed below: both exit. Full caveat: Descriptive replay, not a stop-out rate and not P&amp;L: the line re-arms every bar (a real rule holds one fixed line and ends the position once it fires) and bars are counted independently. Testnet candles: wick frequency is likely higher than on mainnet. Price basis is the raw bar low/close, not mark price.</aside>
+  <footer class="sl-foot"><span class="wm">Close <em>Call</em></span><span>testnet only · not financial advice</span><span class="ct">07 / 11</span></footer>
+</section>
+
+<!-- 8 architecture -->
+<section class="sl" data-n="8" aria-label="Slide 8: how it works">
+  <div class="s-arch">
+    <div>
+      <h2>Where each decision <em>lives.</em></h2>
+      <ul class="tiers">
+        <li><b>Lens app</b>renders frames, forwards taps.</li>
+        <li><b>Backend on your machine</b>decides at the close, sends the order.</li>
+        <li><b>Binance Futures testnet</b>fills the close, holds the stop.</li>
+      </ul>
+    </div>
+    <figure><img src="../assets/architecture.png" width="1920" height="1744" alt="Close Call architecture: Even G2 glasses and lens app, a backend on your machine that decides at the candle close, Binance Futures testnet with the disaster stop"></figure>
+  </div>
+  <aside class="sl-notes">The lens never holds an exchange key: it pairs with a single-use code and a bearer token. The backend watches the kline stream, decides at k.x, sends the reduce-only close and manages the disaster stop. Your API key stays on the machine that runs the server; the order client refuses any non-testnet host.</aside>
+  <footer class="sl-foot"><span class="wm">Close <em>Call</em></span><span>testnet only · not financial advice</span><span class="ct">08 / 11</span></footer>
+</section>
+
+<!-- 9 wall -->
+<section class="sl" data-n="9" aria-label="Slide 9: every state">
+  <div class="s-wall">
+    <div class="head">
+      <h2>Every state, <em>three lines.</em></h2>
+      <p>12 of 30 cards · 576 × 288<br>layout fixtures, no orders</p>
+    </div>
+    <div class="s-wall-grid">
+<figure class="s-wall-item"><div class="s-wall-lens"><img src="../assets/frames/p1c-05-armed.png" width="576" height="288" alt="Armed | 1m DEMO &lt; 109,999.9 / disaster stop 104,499.9 on Binance / testnet | reduce-only | not advice"></div><figcaption>Armed</figcaption></figure>
+<figure class="s-wall-item"><div class="s-wall-lens"><img src="../assets/frames/p1c-06-countdown-wrong-side.png" width="576" height="288" alt="1m DEMO closes 0:14 / 109,888.8 BELOW 109,999.9 | exits at close / ━━━━━━━━━━━━━━──────  tap = skip"></div><figcaption>Wrong side</figcaption></figure>
+<figure class="s-wall-item"><div class="s-wall-lens"><img src="../assets/frames/p1c-08-countdown-skipped.png" width="576" height="288" alt="1m DEMO closes 0:09 / 109,888.8 BELOW 109,999.9 | skipped / ━━━━━━━━━───────────  skipped"></div><figcaption>Skipped</figcaption></figure>
+<figure class="s-wall-item"><div class="s-wall-lens"><img src="../assets/frames/p1c-09-grace.png" width="576" height="288" alt="1m DEMO closes 0:00 / 109,888.8 BELOW 109,999.9 | exits at close / ────────────────────  tap = skip"></div><figcaption>Grace</figcaption></figure>
+<figure class="s-wall-item"><div class="s-wall-lens"><img src="../assets/frames/p1c-10-reading.png" width="576" height="288" alt="1m DEMO closed | reading close / waiting for the exchange"></div><figcaption>Reading</figcaption></figure>
+<figure class="s-wall-item"><div class="s-wall-lens"><img src="../assets/frames/p1c-11-closing.png" width="576" height="288" alt="Closing | 1m DEMO closed 109,888.8 / below 109,999.9 | sending reduce-only / testnet"></div><figcaption>Closing</figcaption></figure>
+<figure class="s-wall-item"><div class="s-wall-lens"><img src="../assets/frames/p1c-13-closed.png" width="576" height="288" alt="Closed 0.12345 BTC @ 109,876.5 / 1m DEMO closed 109,888.8 &lt; 109,999.9 / testnet | stop cancelled | dbl-tap = back"></div><figcaption>Closed</figcaption></figure>
+<figure class="s-wall-item"><div class="s-wall-lens"><img src="../assets/frames/p1c-14-vetoed.png" width="576" height="288" alt="Vetoed | stop still on exchange / still armed for next 1m DEMO close / double-tap = back"></div><figcaption>Vetoed</figcaption></figure>
+<figure class="s-wall-item"><div class="s-wall-lens"><img src="../assets/frames/p1c-15-held.png" width="576" height="288" alt="Bar closed above | holding / still armed for next 1m DEMO close / double-tap = back"></div><figcaption>Held</figcaption></figure>
+<figure class="s-wall-item"><div class="s-wall-lens"><img src="../assets/frames/p1c-12-too-late.png" width="576" height="288" alt="too late | closing / 1m DEMO closed 109,888.8 / testnet"></div><figcaption>Too late</figcaption></figure>
+<figure class="s-wall-item"><div class="s-wall-lens"><img src="../assets/frames/p1c-21-stop-missing.png" width="576" height="288" alt="Stop missing on Binance / disarm, then arm again / code -2013 | dbl-tap = back"></div><figcaption>Stop missing</figcaption></figure>
+<figure class="s-wall-item"><div class="s-wall-lens"><img src="../assets/frames/p1c-28-offline.png" width="576" height="288" alt="Offline | reconnecting / disaster stop 104,499.9 on Binance / stop was on Binance | skip unavailable"></div><figcaption>Offline</figcaption></figure>
+    </div>
+  </div>
+  <aside class="sl-notes">Every card the lens can draw was rendered in the simulator at its longest realistic content. These are layout fixtures, not fills. Failure states get the same care as the happy path: too late, stop missing, offline each say what is still protecting the position.</aside>
+  <footer class="sl-foot"><span class="wm">Close <em>Call</em></span><span>testnet only · not financial advice</span><span class="ct">09 / 11</span></footer>
+</section>
+
+<!-- 10 rigor -->
+<section class="sl" data-n="10" aria-label="Slide 10: rigor">
+  <div class="s-rigor">
+    <h2>Measured, not <em>claimed.</em></h2>
+    <div class="rc-row">
+      <div class="rc"><b>408<small>ms</small></b><span>p50 to close event, n 13</span></div>
+      <div class="rc"><b>689<small>ms</small></b><span>p50 send → response, n 7</span></div>
+      <div class="rc"><b>194</b><span>tests: 149 server + 45 lens</span></div>
+    </div>
+    <ul class="att">
+      <li>Stop removed after two flat reads.</li>
+      <li>Closes decided 67 s late: never sent.</li>
+      <li>Non-testnet hosts refused.</li>
+    </ul>
+  </div>
+  <aside class="sl-notes">Numbers come from raw files: BENCH.md is generated from the fire and timing records; samples are small and n is stated. Every file in evidence/orders comes from the testnet host with an exchange id (gate: 88 pass, 0 fail). The three controls each have tests, and came out of outside review of the money path.</aside>
+  <footer class="sl-foot"><span class="wm">Close <em>Call</em></span><span>testnet only · not financial advice</span><span class="ct">10 / 11</span></footer>
+</section>
+
+<!-- 11 ask -->
+<section class="sl amber" data-n="11" aria-label="Slide 11: the ask">
+  <div class="s-ask">
+    <div>
+      <div class="qr-tile"><svg class="qr" viewBox="0 0 29 29" role="img" aria-label="QR code for https://closecall-g2.vercel.app" shape-rendering="crispEdges"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM8 0h1v1h-1zM10 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM14 0h1v1h-1zM15 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h1v1h-1zM9 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM11 2h1v1h-1zM16 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM17 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM10 4h1v1h-1zM12 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM9 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM15 7h1v1h-1zM16 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM10 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM18 8h1v1h-1zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM0 9h1v1h-1zM2 9h1v1h-1zM5 9h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM18 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM28 9h1v1h-1zM3 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM16 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM24 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM8 11h1v1h-1zM9 11h1v1h-1zM12 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM28 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM17 12h1v1h-1zM20 12h1v1h-1zM23 12h1v1h-1zM25 12h1v1h-1zM26 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM7 13h1v1h-1zM8 13h1v1h-1zM10 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM28 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM13 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM18 14h1v1h-1zM19 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM23 14h1v1h-1zM24 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM0 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM9 15h1v1h-1zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM23 15h1v1h-1zM27 15h1v1h-1zM0 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM18 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM23 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM5 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM17 17h1v1h-1zM20 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM3 18h1v1h-1zM6 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM16 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM24 18h1v1h-1zM26 18h1v1h-1zM2 19h1v1h-1zM12 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM21 19h1v1h-1zM24 19h1v1h-1zM26 19h1v1h-1zM1 20h1v1h-1zM2 20h1v1h-1zM4 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM8 20h1v1h-1zM13 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM26 20h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM17 21h1v1h-1zM18 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM14 22h1v1h-1zM18 22h1v1h-1zM19 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM19 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM12 24h1v1h-1zM15 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM13 26h1v1h-1zM16 26h1v1h-1zM20 26h1v1h-1zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM23 27h1v1h-1zM25 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM16 28h1v1h-1zM18 28h1v1h-1zM19 28h1v1h-1zM20 28h1v1h-1zM23 28h1v1h-1zM27 28h1v1h-1z"/></svg></div>
+      <p class="qr-cap">scan for the live page</p>
+    </div>
+    <div>
+      <h2>Arm it on <em>testnet.</em></h2>
+      <ul class="links">
+        <li><a href="https://closecall-g2.vercel.app/">https://closecall-g2.vercel.app</a></li>
+        <li><a href="https://github.com/edycutjong/closecall">https://github.com/edycutjong/closecall</a></li>
+        <li class="dim">Even Realities Heads Up · Exchanges &amp; Stocks</li>
+      </ul>
+      <p class="safety">testnet only · not financial advice<br>your API key stays on the machine that runs the server</p>
+    </div>
+  </div>
+  <aside class="sl-notes">Bring your own Binance Futures testnet key, run the server, pair the simulator: setup is in the README. We are asking for the Exchanges and Stocks prize and feedback from the Even team on running this on real G2 hardware, which we did not have.</aside>
+  <footer class="sl-foot"><span class="wm">Close <em>Call</em></span><span>testnet only · not financial advice</span><span class="ct">11 / 11</span></footer>
+</section>
+
+</main>
+</div>
+<div class="notes-panel" id="notes" aria-live="polite"></div>
+<button class="hint" id="hint" type="button">N · notes</button>
+
+<script>
+(() => {
+  const D = {"bar1":{"id":"bar1","boundary":1795917000000,"start":-18.0,"end":4.5,"frames":[{"t":-15.997,"src":"../assets/frames/b1-0-17.png","id":"b1-0-17","lines":["1m DEMO closes 0:17","59,202 BELOW 59,359.6 | exits at close","\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2500\u2500\u2500  tap = skip"],"at":"01:49:44.003"},{"t":-6.786,"src":"../assets/frames/b1-0-08.png","id":"b1-0-08","lines":["1m DEMO closes 0:08","59,202 BELOW 59,359.6 | exits at close","\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500  tap = skip"],"at":"01:49:53.214"},{"t":-6.274,"src":"../assets/frames/b1-skipped.png","id":"b1-skipped","lines":["1m DEMO closes 0:07","59,202 BELOW 59,359.6 | skipped","\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500  skipped"],"at":"01:49:53.726"},{"t":1.606,"src":"../assets/frames/b1-vetoed.png","id":"b1-vetoed","lines":["Vetoed | stop still on exchange","still armed for next 1m DEMO close","double-tap = back"],"at":"01:50:01.606"}],"events":[{"t":-18.0,"at":"01:49:11.116","kind":"armed","text":"Armed | 1m DEMO < 59,359.6 (disaster stop accepted)","cls":""},{"t":-6.786,"at":"01:49:53.214","kind":"tap","text":"touchpad click (simulator automation)","cls":"tap"},{"t":-6.77,"at":"01:49:53.230","kind":"veto","text":"Veto accepted | glasses (7,770 ms before the cutoff)","cls":"veto"},{"t":1.002,"at":"01:50:01.002","kind":"vetoed","text":"Vetoed | stop still on exchange","cls":"veto"}]},"bar2":{"id":"bar2","boundary":1795917060000,"start":-20.0,"end":6.0,"frames":[{"t":-18.999,"src":"../assets/frames/b2-0-20.png","id":"b2-0-20","lines":["1m DEMO closes 0:20","59,202 BELOW 59,359.6 | exits at close","\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501  tap = skip"],"at":"01:50:41.001"},{"t":-13.089,"src":"../assets/frames/b2-menu.png","id":"b2-menu","lines":["menu: Arm close rule / Disarm","countdown keeps running behind it","tap = skip"],"at":"01:50:46.911"},{"t":-12.175,"src":"../assets/frames/b2-0-13.png","id":"b2-0-13","lines":["1m DEMO closes 0:13","59,202 BELOW 59,359.6 | exits at close","\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2500\u2500\u2500\u2500\u2500\u2500\u2500  tap = skip"],"at":"01:50:47.825"},{"t":-3.483,"src":"../assets/frames/b2-0-04.png","id":"b2-0-04","lines":["1m DEMO closes 0:04","59,202 BELOW 59,359.6 | exits at close","\u2501\u2501\u2501\u2501\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500  tap = skip"],"at":"01:50:56.517"},{"t":0.213,"src":"../assets/frames/b2-0-00.png","id":"b2-0-00","lines":["1m DEMO closes 0:00","59,202 BELOW 59,359.6 | exits at close","\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500  tap = skip"],"at":"01:51:00.213"},{"t":1.087,"src":"../assets/frames/b2-closing.png","id":"b2-closing","lines":["Closing | 1m DEMO closed 59,202","below 59,359.6 | sending reduce-only","testnet"],"at":"01:51:01.087"},{"t":2.334,"src":"../assets/frames/b2-closed.png","id":"b2-closed","lines":["Closed 0.002 BTC | fill 59,200.1","1m DEMO closed 59,202 < 59,359.6","disaster stop cancelled"],"at":"01:51:02.334"}],"events":[{"t":-13.089,"at":"01:50:46.911","kind":"menu","text":"menu opened mid-countdown: clock kept, WebSocket kept","cls":""},{"t":1.017,"at":"01:51:01.017","kind":"closing","text":"Closing | 1m DEMO closed 59,202","cls":"close"},{"t":1.218,"at":"01:51:01.218","kind":"order-send","text":"POST /fapi/v1/order  SELL 0.0020 MARKET reduceOnly","cls":"close"},{"t":1.283,"at":"01:51:01.283","kind":"binance","text":"orderId 28699824914  status FILLED  executedQty 0.0020","cls":"close"},{"t":1.766,"at":"01:51:01.766","kind":"stop-cancelled","text":"disaster stop cancelled (algoOrder)","cls":""},{"t":1.767,"at":"01:51:01.767","kind":"closed","text":"Closed 0.002 BTC | fill 59,200.1","cls":"close"},{"t":5.092,"at":"01:51:05.092","kind":"audit","text":"audit | settled close agrees","cls":""}]},"chart":[["11-08 06:00",75782.3,75778.8,75792.1,1],["11-08 07:00",75778.8,75778.6,75939.4,1],["11-08 08:00",75778.6,75856.2,75869.3,0],["11-08 09:00",75856.2,75854.7,75920.2,1],["11-08 10:00",75854.7,75790.1,75870,1],["11-08 11:00",75790.1,75870,75963.1,0],["11-08 12:00",75870,75913.6,75947.9,0],["11-08 13:00",75913.6,75883.4,75895.8,2],["11-08 14:00",75883.4,75883.3,76015,1],["11-08 15:00",75883.3,75970.9,76032.9,0],["11-08 16:00",75970.9,75787.5,75787.5,2],["11-08 17:00",75787.5,75640,75736.4,2],["11-08 18:00",75640,75736.1,75893,0],["11-08 19:00",75736.1,75808.6,75898.2,0],["11-08 20:00",75808.6,75732.9,75732.9,2],["11-08 21:00",75732.9,74677.2,74677.2,2],["11-08 22:00",74677.2,74260.9,74456.4,2],["11-08 23:00",74260.9,74456.4,74789,0],["11-09 00:00",74456.4,74591.4,75220.2,0],["11-09 01:00",74591.4,74787,75150,0],["11-09 02:00",74787,75115.6,75248.8,0],["11-09 03:00",75115.6,74869.1,74869.1,2],["11-09 04:00",74869.1,74763.8,74839.8,2],["11-09 05:00",74763.8,74334.2,74469.1,2],["11-09 06:00",74334.2,74019.7,74287.4,2],["11-09 07:00",74019.7,73816.2,73816.7,2],["11-09 08:00",73816.2,73814,74536.8,1],["11-09 09:00",73814,74200,74270.1,0],["11-09 10:00",74200,74072,74158.7,2],["11-09 11:00",74072,74068.8,74375.2,1],["11-09 12:00",74068.8,74358,74895.9,0],["11-09 13:00",74358,74632.3,74730.9,0],["11-09 14:00",74632.3,74403.1,74879.9,1],["11-09 15:00",74403.1,74672.5,75500.1,0],["11-09 16:00",74672.5,74841.4,75021.6,0],["11-09 17:00",74841.4,74651.3,74758.5,2],["11-09 18:00",74651.3,74469.9,74636.5,2],["11-09 19:00",74469.9,74579.6,74870.4,0],["11-09 20:00",74579.6,74680.1,74886,0],["11-09 21:00",74680.1,74819.6,75004.1,0],["11-09 22:00",74819.6,74947.3,75214.7,0],["11-09 23:00",74947.3,75108.8,75321.6,0],["11-10 00:00",75108.8,74998.7,75035.5,2],["11-10 01:00",74998.7,74963.3,75073.5,1],["11-10 02:00",74963.3,74809.9,74843.6,2],["11-10 03:00",74809.9,74403.1,74537.5,2],["11-10 04:00",74403.1,74521.7,74760.5,0],["11-10 05:00",74521.7,74730,74815.5,0],["11-10 06:00",74730,74552.6,74627.1,2],["11-10 07:00",74552.6,74612.3,74860.4,0],["11-10 08:00",74612.3,74551.5,74691.4,1],["11-10 09:00",74551.5,74282.7,74487.9,2],["11-10 10:00",74282.7,74107.5,74213.1,2],["11-10 11:00",74107.5,74170,74370.2,0],["11-10 12:00",74170,74184.4,74362,0],["11-10 13:00",74184.4,73796.8,73830,2],["11-10 14:00",73796.8,73728.1,74291.3,1],["11-10 15:00",73728.1,73000,73211.8,2],["11-10 16:00",73000,72816.3,72879,2],["11-10 17:00",72816.3,72807,73252,1],["11-10 18:00",72807,73160.6,73442.8,0],["11-10 19:00",73160.6,73320.8,73437.6,0],["11-10 20:00",73320.8,73319.9,73746.7,1],["11-10 21:00",73319.9,73736.2,73823,0],["11-10 22:00",73736.2,73611.1,73666.4,2],["11-10 23:00",73611.1,73544.7,73762.9,1],["11-11 00:00",73544.7,73536.7,73536.7,2],["11-11 01:00",73536.7,73371.5,73601.1,1],["11-11 02:00",73371.5,73310.2,73623.3,1],["11-11 03:00",73310.2,73588.5,73740.2,0],["11-11 04:00",73588.5,73524.5,73700.9,1],["11-11 05:00",73524.5,73693.5,73895.5,0],["11-11 06:00",73693.5,73549.2,73590,2],["11-11 07:00",73549.2,73568.5,74062.8,0],["11-11 08:00",73568.5,73690,73699.6,0],["11-11 09:00",73690,73568.5,73722.7,1],["11-11 10:00",73568.5,73646.4,74016.8,0],["11-11 11:00",73646.4,73952.9,74019,0],["11-11 12:00",73952.9,73869.9,73876.1,2],["11-11 13:00",73869.9,73714.3,73784,2],["11-11 14:00",73714.3,73507.8,73545.2,2],["11-11 15:00",73507.8,73507.2,73950.3,1],["11-11 16:00",73507.2,73936.2,74242.9,0],["11-11 17:00",73936.2,74128.6,74482,0],["11-11 18:00",74128.6,74391.5,74465.1,0],["11-11 19:00",74391.5,74199.2,74364.2,2],["11-11 20:00",74199.2,74360.1,74666,0],["11-11 21:00",74360.1,74441,74441,0],["11-11 22:00",74441,73920.1,73920.1,2],["11-11 23:00",73920.1,73500.1,73987.6,1],["11-12 00:00",73500.1,73840.4,74060.2,0],["11-12 01:00",73840.4,73612.7,73652,2],["11-12 02:00",73612.7,73631.2,73785.7,0],["11-12 03:00",73631.2,73700,73771.4,0],["11-12 04:00",73700,73665.9,73736.4,1],["11-12 05:00",73665.9,73515.7,73580.5,2],["11-12 06:00",73515.7,73509,73509,2],["11-12 07:00",73509,73483,73598.4,1],["11-12 08:00",73483,73521.2,73529.5,0],["11-12 09:00",73521.2,73304.2,73458,2],["11-12 10:00",73304.2,73371.4,73420.6,0],["11-12 11:00",73371.4,72797.8,72903.3,2],["11-12 12:00",72797.8,72801,72923.9,0],["11-12 13:00",72801,72527,72533.2,2],["11-12 14:00",72527,71264.4,71559.5,2],["11-12 15:00",71264.4,71264.4,71563.4,0],["11-12 16:00",71264.4,71372,71762.6,0],["11-12 17:00",71372,71661.5,71871.7,0],["11-12 18:00",71661.5,71650.5,71725,1],["11-12 19:00",71650.5,71497.8,71659.3,1],["11-12 20:00",71497.8,71444.8,71472.7,2],["11-12 21:00",71444.8,71417.4,71566.3,1],["11-12 22:00",71417.4,71388.1,71428,1],["11-12 23:00",71388.1,71217.9,71372.7,2],["11-13 00:00",71217.9,70845.9,71101.8,2],["11-13 01:00",70845.9,70783.8,70915.1,1],["11-13 02:00",70783.8,69973.6,70285.2,2],["11-13 03:00",69973.6,68762.6,69301.2,2],["11-13 04:00",68762.6,68576.9,68576.9,2],["11-13 05:00",68576.9,68158.6,68158.7,2],["11-13 06:00",68158.6,68150.2,69041.6,1],["11-13 07:00",68150.2,68572.2,68579.4,0],["11-13 08:00",68572.2,68572.2,68712.5,0],["11-13 09:00",68572.2,68703.2,69055,0],["11-13 10:00",68703.2,69034.4,69365.8,0],["11-13 11:00",69034.4,69168.9,69290.2,0],["11-13 12:00",69168.9,69174.6,69180.4,0],["11-13 13:00",69174.6,69102.8,69542.4,1],["11-13 14:00",69102.8,68931.7,68978,2],["11-13 15:00",68931.7,68140,68781.9,2],["11-13 16:00",68140,68409.5,68650.9,0],["11-13 17:00",68409.5,68529.2,68918.3,0],["11-13 18:00",68529.2,68783.2,68972.9,0],["11-13 19:00",68783.2,68866.1,69028.7,0],["11-13 20:00",68866.1,68869.2,68881.7,0],["11-13 21:00",68869.2,68142.5,68368.4,2],["11-13 22:00",68142.5,68121,68326.7,1],["11-13 23:00",68121,67940.6,68274.3,1],["11-14 00:00",67940.6,68216.3,68335,0],["11-14 01:00",68216.3,68227.5,68316.8,0],["11-14 02:00",68227.5,67167.1,67653.8,2],["11-14 03:00",67167.1,66764.4,66769.3,2],["11-14 04:00",66764.4,66582.1,67055.8,1],["11-14 05:00",66582.1,66834.8,67165.2,0],["11-14 06:00",66834.8,67109.2,67358.8,0],["11-14 07:00",67109.2,67017.3,67131,1],["11-14 08:00",67017.3,66998.3,67005,2],["11-14 09:00",66998.3,66998.3,67369.6,0],["11-14 10:00",66998.3,67204.6,67268.7,0],["11-14 11:00",67204.6,67138.6,67262,1],["11-14 12:00",67138.6,67025.7,67025.7,2],["11-14 13:00",67025.7,66589.1,66763,2],["11-14 14:00",66589.1,65478.1,65889.8,2],["11-14 15:00",65478.1,65125.7,65642.7,1],["11-14 16:00",65125.7,65092.6,65362,1],["11-14 17:00",65092.6,65087.2,65787.6,1],["11-14 18:00",65087.2,65495.6,65506.4,0],["11-14 19:00",65495.6,65419.6,65659.9,1],["11-14 20:00",65419.6,64977.6,65267.5,2],["11-14 21:00",64977.6,64264.9,64450.3,2],["11-14 22:00",64264.9,63455.6,63487.7,2],["11-14 23:00",63455.6,63423.7,64142,1],["11-15 00:00",63423.7,63430,63471.5,0],["11-15 01:00",63430,62304.9,62636.6,2],["11-15 02:00",62304.9,62535.4,64856.2,0],["11-15 03:00",62535.4,64804.6,64852.2,0],["11-15 04:00",64804.6,64694.4,64955,1],["11-15 05:00",64694.4,64509.6,64516.9,2],["11-15 06:00",64509.6,64186,64488.6,2],["11-15 07:00",64186,63800.1,64053.8,2],["11-15 08:00",63800.1,63871.9,64801,0],["11-15 09:00",63871.9,64778,65321.2,0],["11-15 10:00",64778,65314.3,65561.7,0],["11-15 11:00",65314.3,65262.5,65422.8,1],["11-15 12:00",65262.5,65248.5,65479.3,1],["11-15 13:00",65248.5,65388.7,65470,0],["11-15 14:00",65388.7,64611.3,64871.6,2],["11-15 15:00",64611.3,64536,64717.1,1],["11-15 16:00",64536,64318.3,64674.3,1],["11-15 17:00",64318.3,64436.4,64482.7,0],["11-15 18:00",64436.4,64469,64655,0],["11-15 19:00",64469,64647.5,64952.9,0],["11-15 20:00",64647.5,64708.7,65104,0],["11-15 21:00",64708.7,64902.4,64992.6,0],["11-15 22:00",64902.4,64922.9,65192.3,0],["11-15 23:00",64922.9,64922.8,65203.2,1],["11-16 00:00",64922.8,64723.6,64931.9,1],["11-16 01:00",64723.6,64685.3,64688.2,2],["11-16 02:00",64685.3,64686.5,65128.7,0],["11-16 03:00",64686.5,64900.1,65101.1,0],["11-16 04:00",64900.1,64771.8,64779.9,2],["11-16 05:00",64771.8,64463.3,64466.1,2],["11-16 06:00",64463.3,64315.1,64694.2,1],["11-16 07:00",64315.1,64439.3,64978.7,0],["11-16 08:00",64439.3,64492.3,64492.3,0],["11-16 09:00",64492.3,64196.5,64300.9,2],["11-16 10:00",64196.5,64292.2,64518.6,0],["11-16 11:00",64292.2,64434.3,64434.3,0],["11-16 12:00",64434.3,63911.1,64105.8,2],["11-16 13:00",63911.1,64105.3,64228.8,0],["11-16 14:00",64105.3,64089.6,65203.4,1],["11-16 15:00",64089.6,64134.9,64543.6,0],["11-16 16:00",64134.9,64256.1,64816.4,0],["11-16 17:00",64256.1,64765.4,64855.6,0],["11-16 18:00",64765.4,64793.6,65032.4,0],["11-16 19:00",64793.6,64760.5,65035.9,1],["11-16 20:00",64760.5,64915.9,65038.2,0],["11-16 21:00",64915.9,64941,65268.6,0],["11-16 22:00",64941,65259.4,65320.2,0],["11-16 23:00",65259.4,64809.9,64889.4,2],["11-17 00:00",64809.9,64477.4,64611.2,2],["11-17 01:00",64477.4,64590.5,64729.1,0],["11-17 02:00",64590.5,64393.5,64476,2],["11-17 03:00",64393.5,64474,65025.2,0],["11-17 04:00",64474,64930,65033.5,0],["11-17 05:00",64930,64770,64811.2,2],["11-17 06:00",64770,64329.4,64527.3,2],["11-17 07:00",64329.4,64522.9,64683.6,0],["11-17 08:00",64522.9,64281.5,64286.6,2],["11-17 09:00",64281.5,64204.9,64330.7,1],["11-17 10:00",64204.9,64132.8,64140.5,2],["11-17 11:00",64132.8,64132.8,64871,0],["11-17 12:00",64132.8,64807.8,65033.8,0],["11-17 13:00",64807.8,64896.2,65001.1,0],["11-17 14:00",64896.2,64874.8,64971.3,1],["11-17 15:00",64874.8,63612.1,63896,2],["11-17 16:00",63612.1,63472.6,63714.8,1],["11-17 17:00",63472.6,63546.9,63790.9,0],["11-17 18:00",63546.9,63681.9,63760.8,0],["11-17 19:00",63681.9,63681.9,63764,0],["11-17 20:00",63681.9,63682,63921.8,0],["11-17 21:00",63682,63908.3,64335,0],["11-17 22:00",63908.3,64205,64726,0],["11-17 23:00",64205,64717.2,64921.1,0],["11-18 00:00",64717.2,64703.5,64795.9,1],["11-18 01:00",64703.5,64309.8,64309.8,2],["11-18 02:00",64309.8,64215.1,64308.3,2],["11-18 03:00",64215.1,64308.3,64438.8,0],["11-18 04:00",64308.3,64319.8,64395.2,0],["11-18 05:00",64319.8,64336.1,64649.2,0],["11-18 06:00",64336.1,64550.1,64621.8,0],["11-18 07:00",64550.1,64476.1,64808.8,1],["11-18 08:00",64476.1,64558.7,64607.9,0],["11-18 09:00",64558.7,64551.3,64592,1],["11-18 10:00",64551.3,64175.4,64342.3,2],["11-18 11:00",64175.4,64140.9,64246,1],["11-18 12:00",64140.9,63984.7,64069.6,2],["11-18 13:00",63984.7,63911.9,63911.9,2],["11-18 14:00",63911.9,63168,63600.1,2],["11-18 15:00",63168,63055.5,63176.8,1],["11-18 16:00",63055.5,62304.3,62552.4,2],["11-18 17:00",62304.3,62550.3,63068.1,0],["11-18 18:00",62550.3,63064.2,63176.2,0],["11-18 19:00",63064.2,62624.1,62750.1,2],["11-18 20:00",62624.1,62481.6,62547.9,2],["11-18 21:00",62481.6,62308,62308,2],["11-18 22:00",62308,62187,62250,2],["11-18 23:00",62187,62225.9,63037.3,0],["11-19 00:00",62225.9,62665.3,63169.3,0],["11-19 01:00",62665.3,62519.7,62829.9,1],["11-19 02:00",62519.7,62583.1,62583.1,0],["11-19 03:00",62583.1,62444.7,63134.8,1],["11-19 04:00",62444.7,63073.7,63547,0],["11-19 05:00",63073.7,63295,63315.9,0],["11-19 06:00",63295,63295,63608,0],["11-19 07:00",63295,63553.5,63702.4,0],["11-19 08:00",63553.5,63574.8,63675.6,0],["11-19 09:00",63574.8,63654,63835,0],["11-19 10:00",63654,63785.1,63789.8,0],["11-19 11:00",63785.1,63714.2,63937.3,1],["11-19 12:00",63714.2,63682.9,63858,1],["11-19 13:00",63682.9,63668.4,63987,1],["11-19 14:00",63668.4,63570.9,63676.9,1],["11-19 15:00",63570.9,62865.7,63066.5,2],["11-19 16:00",62865.7,62838,62838,2],["11-19 17:00",62838,62269,62744.5,2],["11-19 18:00",62269,62675.6,62918.5,0],["11-19 19:00",62675.6,62309.5,62367.5,2],["11-19 20:00",62309.5,61975.5,62065,2],["11-19 21:00",61975.5,61469.9,61522,2],["11-19 22:00",61469.9,61517.3,62210,0],["11-19 23:00",61517.3,61757.2,61976.8,0],["11-20 00:00",61757.2,61947.9,62028.4,0],["11-20 01:00",61947.9,61700,61700,2],["11-20 02:00",61700,61337.6,62253.5,1],["11-20 03:00",61337.6,61814.4,62126.2,0],["11-20 04:00",61814.4,61426.4,61518.7,2],["11-20 05:00",61426.4,61455.3,61864.2,0],["11-20 06:00",61455.3,61779.2,61965.7,0],["11-20 07:00",61779.2,61565,61822.4,1],["11-20 08:00",61565,61750,61796.2,0],["11-20 09:00",61750,61572.8,61653.7,2],["11-20 10:00",61572.8,61634,62025.1,0],["11-20 11:00",61634,61751.3,61795.1,0],["11-20 12:00",61751.3,61433.2,61563.7,2],["11-20 13:00",61433.2,61405.4,61848.9,1],["11-20 14:00",61405.4,61396.8,61648.9,1],["11-20 15:00",61396.8,59506.2,59564.2,2],["11-20 16:00",59506.2,59100.1,59471,2],["11-20 17:00",59100.1,58959.8,59067.8,2],["11-20 18:00",58959.8,58405.7,58420.1,2],["11-20 19:00",58405.7,57967.3,58586.5,1],["11-20 20:00",57967.3,58201.6,58356.3,0],["11-20 21:00",58201.6,58195.2,58991.1,1],["11-20 22:00",58195.2,58922.1,59131.8,0],["11-20 23:00",58922.1,58858.9,58871.2,2],["11-21 00:00",58858.9,58860,59016.2,0],["11-21 01:00",58860,58932.1,58979.9,0],["11-21 02:00",58932.1,58604.4,58604.4,2],["11-21 03:00",58604.4,50000,56682.2,2],["11-21 04:00",50000,50000,56273.7,0],["11-21 05:00",50000,55769.9,55770.7,0],["11-21 06:00",55769.9,55463.6,57938.4,1],["11-21 07:00",55463.6,57673.8,57964.9,0],["11-21 08:00",57673.8,57374.6,57828.2,1],["11-21 09:00",57374.6,57818.9,57991.5,0],["11-21 10:00",57818.9,57832.1,57938.2,0],["11-21 11:00",57832.1,57842.8,58177.6,0],["11-21 12:00",57842.8,58125.7,58819.5,0],["11-21 13:00",58125.7,58814,60460.7,0],["11-21 14:00",58814,60224.4,60317.2,0],["11-21 15:00",60224.4,59811.8,59887.2,2],["11-21 16:00",59811.8,59801.6,60015.3,1],["11-21 17:00",59801.6,59983.3,60052.2,0],["11-21 18:00",59983.3,60050.6,60114,0],["11-21 19:00",60050.6,60114,60353.3,0],["11-21 20:00",60114,60289.2,60413,0],["11-21 21:00",60289.2,60368.3,60442.3,0],["11-21 22:00",60368.3,60114,60119.6,2],["11-21 23:00",60114,60104.2,60188.7,1],["11-22 00:00",60104.2,60176.3,60186.1,0],["11-22 01:00",60176.3,60008.1,60096.6,2],["11-22 02:00",60008.1,59524,59573.8,2],["11-22 03:00",59524,59161.9,59345.7,2],["11-22 04:00",59161.9,59207.4,59304.6,0],["11-22 05:00",59207.4,58780.1,58924.2,2],["11-22 06:00",58780.1,58923.3,59141.8,0],["11-22 07:00",58923.3,59028,59145.1,0],["11-22 08:00",59028,59080.4,59761.8,0],["11-22 09:00",59080.4,59680,60487.5,0],["11-22 10:00",59680,60165,60897.3,0],["11-22 11:00",60165,60842.5,61057,0],["11-22 12:00",60842.5,60559.9,60817.2,2],["11-22 13:00",60559.9,60608.7,60702.5,0],["11-22 14:00",60608.7,60613.2,60943.2,0],["11-22 15:00",60613.2,60744.2,60863.6,0],["11-22 16:00",60744.2,60863.3,61236,0],["11-22 17:00",60863.3,60781.1,60810.4,2],["11-22 18:00",60781.1,60625.5,60752.9,2],["11-22 19:00",60625.5,60635.1,60710.6,0],["11-22 20:00",60635.1,60576,60890.3,1],["11-22 21:00",60576,60858.5,60930.4,0],["11-22 22:00",60858.5,60774.5,61007.6,1],["11-22 23:00",60774.5,60826.9,61208,0],["11-23 00:00",60826.9,61145.6,61273.9,0],["11-23 01:00",61145.6,60870.7,60870.7,2],["11-23 02:00",60870.7,60447.5,60577.3,2],["11-23 03:00",60447.5,60577.2,61266.9,0],["11-23 04:00",60577.2,61065.3,61249.5,0],["11-23 05:00",61065.3,61140.4,61656.4,0],["11-23 06:00",61140.4,61415.1,61478.1,0],["11-23 07:00",61415.1,61447.6,61450.7,0],["11-23 08:00",61447.6,61168.8,61469,1],["11-23 09:00",61168.8,61287.3,61403.2,0],["11-23 10:00",61287.3,61313.4,61408.9,0],["11-23 11:00",61313.4,61299.9,61402.2,1],["11-23 12:00",61299.9,61166.1,61266.2,2],["11-23 13:00",61166.1,61170.2,61768.7,0],["11-23 14:00",61170.2,61151.7,62886.8,1],["11-23 15:00",61151.7,62703.9,62829.5,0],["11-23 16:00",62703.9,62027.8,62192.4,2],["11-23 17:00",62027.8,61151.7,61662.1,2],["11-23 18:00",61151.7,61326.2,61364.6,0],["11-23 19:00",61326.2,61072.8,61238,2],["11-23 20:00",61072.8,61058.1,61249.3,1],["11-23 21:00",61058.1,61097.2,61268.3,0],["11-23 22:00",61097.2,61091,61203,1],["11-23 23:00",61091,61164.1,61269.2,0],["11-24 00:00",61164.1,61091,61265.8,1],["11-24 01:00",61091,61174.1,61174.1,0],["11-24 02:00",61174.1,60080.7,60093.2,2],["11-24 03:00",60080.7,59498.9,60308.3,1],["11-24 04:00",59498.9,60281.4,60358.1,0],["11-24 05:00",60281.4,60329.3,60560,0],["11-24 06:00",60329.3,60358.1,60503.7,0],["11-24 07:00",60358.1,60343.9,60385.3,1],["11-24 08:00",60343.9,60103.1,60221.3,2],["11-24 09:00",60103.1,59825.1,59994.9,2],["11-24 10:00",59825.1,59451,59705.6,2],["11-24 11:00",59451,59606,60412.9,0],["11-24 12:00",59606,60201,60400,0],["11-24 13:00",60201,59842.7,59995.9,2],["11-24 14:00",59842.7,59995.9,60400,0],["11-24 15:00",59995.9,59742.6,59792.7,2],["11-24 16:00",59742.6,59431,59504.1,2],["11-24 17:00",59431,59383.8,60005.3,1],["11-24 18:00",59383.8,59891.5,59929,0],["11-24 19:00",59891.5,59663.5,59663.5,2],["11-24 20:00",59663.5,59482.5,59753.8,1],["11-24 21:00",59482.5,59688.4,59856.4,0],["11-24 22:00",59688.4,59842.9,59966.6,0],["11-24 23:00",59842.9,59755.9,59794,2],["11-25 00:00",59755.9,59482.5,59608.8,2],["11-25 01:00",59482.5,59202.1,59263.4,2],["11-25 02:00",59202.1,59002.1,59207.2,1],["11-25 03:00",59002.1,59138.1,59357.3,0],["11-25 04:00",59138.1,58996.6,59195,1],["11-25 05:00",58996.6,58991.2,59155.2,1],["11-25 06:00",58991.2,58993.4,59208.6,0],["11-25 07:00",58993.4,58652.9,58773.7,2],["11-25 08:00",58652.9,58722.1,59358,0],["11-25 09:00",58722.1,58810.7,59029.8,0],["11-25 10:00",58810.7,58800,58928.1,1],["11-25 11:00",58800,58477.5,58617.6,2],["11-25 12:00",58477.5,58482.4,58716.3,0],["11-25 13:00",58482.4,58117.6,58117.6,2],["11-25 14:00",58117.6,57461.2,58081.4,2],["11-25 15:00",57461.2,57742.4,58329.4,0],["11-25 16:00",57742.4,58134.3,58440.7,0],["11-25 17:00",58134.3,58354.8,59586.7,0],["11-25 18:00",58354.8,59514.2,59722.8,0],["11-25 19:00",59514.2,59698.5,59893.8,0],["11-25 20:00",59698.5,59863.8,60288.4,0],["11-25 21:00",59863.8,60190.1,60249.1,0],["11-25 22:00",60190.1,60035,60086.9,2],["11-25 23:00",60035,59994.1,60429.9,1],["11-26 00:00",59994.1,60371.8,60504,0],["11-26 01:00",60371.8,60497.2,60834,0],["11-26 02:00",60497.2,60716.2,60716.2,0],["11-26 03:00",60716.2,60650.3,60751,1],["11-26 04:00",60650.3,60748.7,60931,0],["11-26 05:00",60748.7,60775.1,60781.3,0],["11-26 06:00",60775.1,60415.2,60544.4,2],["11-26 07:00",60415.2,60459.1,60509.3,0],["11-26 08:00",60459.1,60509.3,60907.7,0],["11-26 09:00",60509.3,60743.3,60890.1,0],["11-26 10:00",60743.3,60491.5,60500.2,2],["11-26 11:00",60491.5,60478.3,60689.1,1],["11-26 12:00",60478.3,60586.5,60855.9,0],["11-26 13:00",60586.5,60790.9,60846.1,0],["11-26 14:00",60790.9,60719.8,60739.5,2],["11-26 15:00",60719.8,60207.7,60599,2],["11-26 16:00",60207.7,60385.5,60508,0],["11-26 17:00",60385.5,60412.4,60499.2,0],["11-26 18:00",60412.4,60483.1,60496.9,0],["11-26 19:00",60483.1,60472,60678.7,1],["11-26 20:00",60472,60662.6,60742.3,0],["11-26 21:00",60662.6,60742.3,60810,0],["11-26 22:00",60742.3,60483.3,60523.5,2],["11-26 23:00",60483.3,60408.7,60535.8,1],["11-27 00:00",60408.7,60494.1,60667,0],["11-27 01:00",60494.1,60625.3,60682.1,0],["11-27 02:00",60625.3,60681.1,61299.9,0],["11-27 03:00",60681.1,61297.8,61388.1,0],["11-27 04:00",61297.8,61352.6,61422.7,0],["11-27 05:00",61352.6,61422.7,61697,0],["11-27 06:00",61422.7,61676.9,61690.4,0],["11-27 07:00",61676.9,61556,61645.9,2],["11-27 08:00",61556,61639.4,61720.3,0],["11-27 09:00",61639.4,61593.7,61606.1,2],["11-27 10:00",61593.7,61579.4,61634.1,1],["11-27 11:00",61579.4,61474.5,61636.5,1],["11-27 12:00",61474.5,61435.4,61522.1,1],["11-27 13:00",61435.4,61356.9,61474.6,1],["11-27 14:00",61356.9,59812,60107,2],["11-27 15:00",59812,58948.3,60068,1],["11-27 16:00",58948.3,59918.4,59980.1,0],["11-27 17:00",59918.4,59533.8,59789.6,2],["11-27 18:00",59533.8,59728.2,59889.2,0],["11-27 19:00",59728.2,59820.8,59884.5,0],["11-27 20:00",59820.8,59720.6,59802,2],["11-27 21:00",59720.6,59758.8,59769.3,0],["11-27 22:00",59758.8,59661.9,59722,2],["11-27 23:00",59661.9,59722,59886,0],["11-28 00:00",59722,59839.3,59904.5,0],["11-28 01:00",59839.3,59817.5,60158.7,1],["11-28 02:00",59817.5,59927,59940.1,0],["11-28 03:00",59927,59903.8,60000.1,1],["11-28 04:00",59903.8,59962.3,59968,0],["11-28 05:00",59962.3,59714,59714,2],["11-28 06:00",59714,59671.9,59737.6,1],["11-28 07:00",59671.9,59475.1,59825.5,1],["11-28 08:00",59475.1,59515.2,59550.8,0],["11-28 09:00",59515.2,59517,59563,0],["11-28 10:00",59517,59187.7,59239.1,2],["11-28 11:00",59187.7,59149.1,59202.9,1],["11-28 12:00",59149.1,59196.1,59196.1,0],["11-28 13:00",59196.1,58978.5,59075.1,2],["11-28 14:00",58978.5,59070,59287.2,0],["11-28 15:00",59070,59207.9,59446.1,0],["11-28 16:00",59207.9,59382.9,59565,0],["11-28 17:00",59382.9,59381.2,59381.7,2],["11-28 18:00",59381.2,59359.8,59455.2,1],["11-28 19:00",59359.8,59264.6,59318.5,2],["11-28 20:00",59264.6,59230.5,59290.3,1],["11-28 21:00",59230.5,59161.2,59228.4,2],["11-28 22:00",59161.2,59228.4,59391.9,0],["11-28 23:00",59228.4,59345.1,59345.1,0],["11-29 00:00",59345.1,59164.7,59204.2,2],["11-29 01:00",59164.7,59118.6,59202,1]]};
+  const BASE = '../assets/';
+  const P = s => s.startsWith('../') ? s : BASE + s; // the generator may already have rewritten frame paths
+  const root = document.documentElement;
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.sl')];
+  const notes = document.getElementById('notes');
+  let cur = 0;
+
+  function fit() {
+    const cw = root.clientWidth, ch = root.clientHeight;
+    stage.style.setProperty('--s', Math.min(cw / 1920, ch / 1080));
+  }
+  addEventListener('resize', fit); fit();
+
+  function go(i, push) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => { s.classList.toggle('on', k === cur); s.setAttribute('aria-hidden', String(k !== cur)); });
+    notes.innerHTML = '<b>' + String(cur + 1).padStart(2, '0') + '</b> · ' + slides[cur].querySelector('.sl-notes').innerHTML;
+    if (push !== false) history.replaceState(null, '', '#' + (cur + 1));
+    if (cur === 0) coverStart(); else coverStop();
+  }
+  const fromHash = () => { const n = parseInt(location.hash.slice(1), 10); return Number.isFinite(n) ? n - 1 : 0; };
+  addEventListener('hashchange', () => go(fromHash(), false));
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+    else if (e.key === 'n' || e.key === 'N') document.body.classList.toggle('notes-on');
+  });
+  document.getElementById('hint').addEventListener('click', () => document.body.classList.toggle('notes-on'));
+  document.getElementById('vp').addEventListener('click', e => {
+    if (e.target.closest('a,button')) return;
+    if (e.clientX < root.clientWidth * 0.33) go(cur - 1); else go(cur + 1);
+  });
+  let tx = null;
+  addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+  addEventListener('touchend', e => {
+    if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 40) { go(cur + (dx < 0 ? 1 : -1)); }
+  }, { passive: true });
+
+  /* hook: one square per plain-stop hit, in time order (real rows) */
+  const waffle = document.getElementById('waffle');
+  waffle.innerHTML = D.chart.filter(r => r[4] > 0).map(r => '<i class="' + (r[4] === 1 ? 'w' : '') + '" title="' + r[0] + ' UTC"></i>').join('');
+
+  /* cover: bar 2 replayed at the real capture offsets */
+  const B2 = D.bar2, img = document.getElementById('c-frame'), tc = document.getElementById('c-tc'), cover = document.getElementById('cover');
+  const ruler = document.getElementById('c-ruler');
+  for (let i = 0; i < 60; i++) { const s = document.createElement('span'); s.className = 'tick' + (i >= 40 ? ' win' : ''); ruler.appendChild(s); }
+  const ticks = ruler.querySelectorAll('.tick');
+  for (const f of B2.frames) { const im = new Image(); im.src = P(f.src); }
+  const frameAt = t => { let c = B2.frames[0]; for (const f of B2.frames) if (f.t <= t) c = f; return c; };
+  const start = B2.frames[0].t, end = B2.end, hold = 2.6;
+  let src = '', raf = 0, t0 = 0;
+  function render(t) {
+    const f = frameAt(t);
+    if (f.src !== src) { img.src = P(f.src); img.alt = f.lines.join(' / '); src = f.src; }
+    tc.textContent = (t < 0 ? 'T−' : 'T+') + Math.abs(t).toFixed(2).padStart(5, '0') + 's';
+    const sec = 60 + t;
+    ticks.forEach((k, i) => k.classList.toggle('on', i >= 40 && i < sec));
+    cover.classList.toggle('open', t < 0);
+  }
+  function coverStart() {
+    if (RM) { render(end); return; }
+    if (raf) return;
+    t0 = performance.now();
+    const loop = now => {
+      let t = start + ((now - t0) / 1000) % (end - start + hold);
+      if (t > end) t = end;
+      render(t); raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+  function coverStop() { cancelAnimationFrame(raf); raf = 0; render(end); }
+  addEventListener('beforeprint', () => { coverStop(); });
+
+  go(fromHash(), false);
+})();
+</script>
+</body>
+</html>

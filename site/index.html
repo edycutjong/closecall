@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Close Call: your stop-loss finally waits for the candle to close</title>
+<meta name="description" content="A stop that fires only on the candle close, counted down on Even G2 with a one-tap veto. Reduce-only close on Binance USDⓈ-M Futures testnet, with a disaster stop held by Binance underneath.">
+<meta name="theme-color" content="#0B0F0C">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-512.png">
+<link rel="canonical" href="https://closecall-g2.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Close Call">
+<meta property="og:title" content="Close Call: your stop-loss finally waits for the candle to close">
+<meta property="og:description" content="Counted down on Even G2, one tap to skip, a reduce-only close on Binance Futures testnet only if the candle closes past your line.">
+<meta property="og:url" content="https://closecall-g2.vercel.app/">
+<meta property="og:image" content="https://closecall-g2.vercel.app/assets/og-image.png?v=ee42eec">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Close Call: a stop that waits for the candle to close, shown as a real Even G2 simulator frame counting down to the close.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://closecall-g2.vercel.app/assets/og-image.png?v=ee42eec">
+<link rel="preload" href="assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-serif-400-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Instrument Serif';src:url(assets/fonts/instrument-serif-400-latin.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Instrument Serif';src:url(assets/fonts/instrument-serif-400-italic-latin.woff2) format('woff2');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(assets/fonts/ibm-plex-mono-400-latin.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(assets/fonts/ibm-plex-mono-500-latin.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url(assets/fonts/ibm-plex-mono-600-latin.woff2) format('woff2');font-weight:600;font-style:normal;font-display:swap}
+:root{
+  /* "The Last Minute" (design.md): one axis, bar open -> candle closed past the line */
+  --primary:#3CFF8F; --accent:#FFB347;
+  --bar-open:var(--primary); --closed-past:var(--accent);
+  --phosphor-dim:#1F7A4A;
+  --primary-glow:color-mix(in srgb,var(--primary) 35%,transparent);
+  --accent-glow:color-mix(in srgb,var(--accent) 35%,transparent);
+  --bg-base:#0B0F0C; --bg-lens:#050806;
+  --bg-raised:#101612; --bg-amber:#15120B;
+  --text-hi:#EAF5EE; --text-mid:#9DB3A6; --text-low:#6F887A;
+  --border-subtle:rgba(255,255,255,.08); --border-default:rgba(255,255,255,.15);
+  --color-error:#FF6B5A;
+  --font-display:'Instrument Serif','Times New Roman',serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --wrap:1200px;
+  --state:var(--closed-past);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;color-scheme:dark;scrollbar-color:var(--phosphor-dim) var(--bg-base);-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg-base);color:var(--text-hi);font-family:var(--font-display);font-size:20px;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--primary);color:var(--bg-base)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:4px}
+a{color:inherit;text-decoration-color:color-mix(in srgb,var(--primary) 45%,transparent);text-underline-offset:3px;transition:color .2s var(--ease-out),text-decoration-color .2s var(--ease-out)}
+a:hover{color:var(--primary);text-decoration-color:var(--primary)}
+img{max-width:100%;height:auto;display:block}
+code,.mono,pre,kbd{font-family:var(--font-mono);font-variant-ligatures:none;font-variant-numeric:tabular-nums}
+code{font-size:.78em;color:var(--text-hi);background:rgba(60,255,143,.07);border:1px solid rgba(60,255,143,.14);padding:.06em .36em;border-radius:5px;white-space:nowrap}
+strong{font-weight:400;color:var(--text-hi);font-style:italic}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 clamp(20px,4vw,40px)}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--primary);color:var(--bg-base);padding:8px 14px;border-radius:6px;font-family:var(--font-mono);font-size:14px}
+.skip:focus{left:12px}
+
+/* ---------- nav */
+.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg-base) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border-subtle)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:25px;letter-spacing:-.01em;white-space:nowrap}
+.brand img{width:28px;height:28px;border-radius:7px}
+.brand em{color:var(--primary);font-style:italic}
+.nav-links{display:flex;gap:22px;font-family:var(--font-mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-mid)}
+.nav-links a{text-decoration:none}
+.nav-cta{display:flex;gap:8px}
+@media (max-width:900px){.nav-links{display:none}}
+@media (max-width:420px){.nav-cta .btn-ghost{display:none}}
+
+/* ---------- buttons */
+.btn{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-mono);font-size:14px;font-weight:500;letter-spacing:.02em;text-decoration:none;padding:11px 18px;border-radius:999px;border:1px solid var(--border-default);color:var(--text-hi);background:transparent;cursor:pointer;transition:transform .18s var(--ease-out),background .2s var(--ease-out),border-color .2s var(--ease-out),color .2s var(--ease-out),box-shadow .2s var(--ease-out);white-space:nowrap}
+.btn svg{width:16px;height:16px;flex:none}
+.btn:hover{border-color:var(--primary);color:var(--primary);background:rgba(60,255,143,.06);transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn-solid{background:var(--primary);color:#05140B;border-color:var(--primary);box-shadow:0 0 0 0 var(--primary-glow)}
+.btn-solid:hover{background:#6BFFAD;color:#05140B;border-color:#6BFFAD;box-shadow:0 0 28px -4px var(--primary-glow)}
+.btn-sm{padding:7px 13px;font-size:12.5px}
+
+/* ---------- hero */
+.hero{position:relative;overflow:hidden;padding:clamp(40px,7vw,88px) 0 28px;isolation:isolate}
+.hero-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+   radial-gradient(52% 60% at 76% 38%,color-mix(in srgb,var(--primary) 13%,transparent) 0%,transparent 70%),
+   radial-gradient(60% 70% at 0% 0%,color-mix(in srgb,var(--phosphor-dim) 18%,transparent) 0%,transparent 70%),
+   repeating-linear-gradient(to bottom,rgba(60,255,143,.022) 0 1px,transparent 1px 4px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-areas:"head lens" "body lens";column-gap:clamp(28px,4vw,60px);align-items:center}
+.hero-head{grid-area:head;align-self:end}
+.hero-body{grid-area:body;align-self:start}
+.hero .lens-fig{grid-area:lens}
+.eyebrow{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--primary);margin:0 0 18px;display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor;opacity:.7}
+h1{font-weight:400;font-size:clamp(2.9rem,5.55vw,5rem);line-height:.95;letter-spacing:-.018em;margin:0 0 26px}
+h1 .l{display:block}
+h1 .nb{white-space:nowrap}
+@media (min-width:981px){h1 .l{white-space:nowrap}}
+.state-word{font-style:italic;color:var(--state);text-shadow:0 0 34px color-mix(in srgb,var(--state) 40%,transparent);transition:color .35s var(--ease-out),text-shadow .35s var(--ease-out)}
+.sub{font-size:clamp(19px,1.6vw,22px);line-height:1.5;color:var(--text-mid);margin:0 0 28px;max-width:34em}
+.sub b{font-weight:400;color:var(--text-hi);font-family:var(--font-mono);font-size:.8em;letter-spacing:-.02em}
+.sub i{color:var(--text-hi)}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.proof{font-family:var(--font-mono);font-size:12.5px;color:var(--text-low);letter-spacing:.04em;margin:0}
+.proof span{color:var(--text-mid)}
+
+/* the lens (real framebuffer, transparent PNG, glow from the lit pixels only) */
+.lens-fig{margin:0}
+.lens-head,.lens-foot{display:flex;justify-content:space-between;gap:12px;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-low)}
+.lens-head{margin-bottom:10px}
+.lens-head .live{color:var(--primary);display:inline-flex;align-items:center;gap:7px}
+.lens-head .live::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.lens{position:relative;aspect-ratio:2/1;border-radius:22px;background:
+   radial-gradient(120% 90% at 50% 0%,rgba(60,255,143,.05),transparent 60%),var(--bg-lens);
+  border:1px solid rgba(60,255,143,.16);box-shadow:inset 0 0 0 6px rgba(255,255,255,.015),inset 0 1px 0 rgba(255,255,255,.06),0 30px 80px -30px rgba(0,0,0,.9),0 0 90px -40px var(--primary-glow);overflow:hidden}
+.lens::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;opacity:.55}
+.lens img{position:absolute;inset:4% 3.2%;width:93.6%;height:92%;object-fit:contain;filter:drop-shadow(0 0 5px rgba(60,255,143,.55)) drop-shadow(0 0 16px rgba(60,255,143,.22))}
+.lens-foot{margin-top:10px;text-transform:none;letter-spacing:.02em;font-size:12.5px}
+.lens-foot .tc{color:var(--text-hi);font-weight:500;min-width:7.2em}
+.lens-foot .ev{color:var(--text-mid);text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lens-lines{display:none;margin:10px 0 0;padding:0;list-style:none;font-family:var(--font-mono);font-size:12.5px;color:var(--primary)}
+
+/* minute ruler: bar 2's sixty seconds; the line under it turns amber at the close */
+.ruler-wrap{margin-top:clamp(28px,4vw,46px)}
+.ruler{position:relative;height:54px;display:grid;grid-template-columns:repeat(60,1fr);align-items:end;gap:0}
+.tick{height:14px;width:2px;border-radius:1px;justify-self:center;background:rgba(157,179,166,.22);transition:background .25s,height .25s,box-shadow .25s}
+.tick:nth-child(5n+1){height:24px}
+.tick.win{background:rgba(60,255,143,.34)}
+.tick.on{background:var(--primary);box-shadow:0 0 10px var(--primary-glow)}
+.hero:not(.open) .tick.win{background:color-mix(in srgb,var(--accent) 70%,transparent)}
+.ruler-line{position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:2px;background:var(--state);box-shadow:0 0 18px color-mix(in srgb,var(--state) 55%,transparent);transition:background .35s,box-shadow .35s}
+.ruler-win{position:absolute;bottom:32px;left:66.67%;right:0;border-top:1px dashed color-mix(in srgb,var(--state) 60%,transparent);font-family:var(--font-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--state);padding-top:5px;text-align:center;transition:color .35s,border-color .35s}
+.ruler-end{position:absolute;right:-1px;bottom:-6px;top:0;width:2px;background:var(--state)}
+.ruler-cap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 18px;margin:16px 0 0;font-family:var(--font-mono);font-size:12px;color:var(--text-low)}
+.hero.open{--state:var(--bar-open)}
+
+/* orchestrated load, from a visible default (no-JS, print and captures see content) */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes lensOn{from{opacity:0;filter:brightness(2.2) blur(2px)}to{opacity:1;filter:none}}
+.js .hero:not(.settled) .rv{animation:rise .8s var(--ease-out) both}
+.js .hero:not(.settled) h1 .l:nth-child(1){animation-delay:.08s}
+.js .hero:not(.settled) .l:nth-child(2){animation-delay:.16s}
+.js .hero:not(.settled) .l:nth-child(3){animation-delay:.24s}
+.js .hero:not(.settled) .sub{animation-delay:.34s}
+.js .hero:not(.settled) .ctas{animation-delay:.44s}
+.js .hero:not(.settled) .proof{animation-delay:.52s}
+.js .hero:not(.settled) .lens{animation:lensOn 1.1s .3s var(--ease-out) both}
+@media (prefers-reduced-motion:reduce){.js .hero .rv,.js .hero .lens{animation:none!important}}
+
+/* ---------- receipts */
+.receipts{background:var(--bg-raised);border-block:1px solid var(--border-subtle)}
+.rc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.rc{padding:34px 26px 30px;border-left:1px solid var(--border-subtle)}
+.rc:first-child{border-left:0;padding-left:0}
+.rc-n{font-family:var(--font-mono);font-weight:500;font-size:clamp(40px,4.2vw,58px);line-height:1;letter-spacing:-.04em;color:var(--text-hi);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc-n small{font-size:.42em;letter-spacing:0;color:var(--text-mid);margin-left:.18em}
+.rc:first-child .rc-n{color:var(--primary);text-shadow:0 0 30px var(--primary-glow)}
+.rc-l{margin:12px 0 10px;font-size:19px;line-height:1.3;color:var(--text-hi)}
+.rc-p{font-family:var(--font-mono);font-size:11.5px;color:var(--text-low);line-height:1.5}
+.rc-p a{color:var(--text-mid)}
+@media (max-width:900px){.rc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rc:nth-child(3){border-left:0;padding-left:0}.rc:nth-child(n+3){border-top:1px solid var(--border-subtle)}}
+@media (max-width:520px){.rc-grid{grid-template-columns:1fr}.rc{border-left:0;padding-left:0}.rc+.rc{border-top:1px solid var(--border-subtle)}}
+
+/* ---------- sections */
+section{padding:clamp(72px,9vw,120px) 0}
+h2{font-weight:400;font-size:clamp(2.3rem,4.4vw,3.7rem);line-height:1;letter-spacing:-.015em;margin:0 0 18px;text-wrap:balance}
+h2 em{font-style:italic;color:var(--primary)}
+.lede{font-size:clamp(19px,1.5vw,21px);color:var(--text-mid);max-width:38em;margin:0 0 40px}
+.lede i{color:var(--text-hi)}
+h3{font-weight:400;font-size:27px;line-height:1.1;margin:0 0 10px;letter-spacing:-.005em}
+
+/* ---------- replay player */
+.tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--border-default);border-radius:999px;margin-bottom:22px;background:rgba(255,255,255,.02)}
+.tab{font-family:var(--font-mono);font-size:13px;letter-spacing:.02em;padding:9px 16px;border-radius:999px;border:0;background:transparent;color:var(--text-mid);cursor:pointer;transition:background .2s var(--ease-out),color .2s var(--ease-out)}
+.tab:hover{color:var(--text-hi);background:rgba(255,255,255,.05)}
+.tab[aria-selected="true"]{background:rgba(60,255,143,.12);color:var(--primary)}
+.tab[data-bar="bar2"][aria-selected="true"]{background:rgba(255,179,71,.12);color:var(--accent)}
+.player-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);gap:22px;align-items:start}
+.term{border:1px solid var(--border-default);border-radius:16px;background:#070A08;overflow:hidden;min-width:0}
+.term-head{display:flex;justify-content:space-between;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:11.5px;color:var(--text-low);letter-spacing:.04em}
+.term-head b{font-weight:500;color:var(--text-mid)}
+.term ol{list-style:none;margin:0;padding:12px 0;font-family:var(--font-mono);font-size:12.5px;line-height:1.55}
+.term li{display:grid;grid-template-columns:8.6em 5.6em 6.6em minmax(0,1fr);gap:0 12px;padding:4px 16px;transition:opacity .3s var(--ease-out),background .3s}
+.term li .t-at{color:var(--text-low)}
+.term li .t-rel{color:var(--text-mid)}
+.term li .t-kind{color:var(--text-mid)}
+.term li .t-text{color:var(--text-hi);overflow-wrap:anywhere}
+.term li.veto .t-kind,.term li.tap .t-kind{color:var(--primary)}
+.term li.close .t-kind{color:var(--accent)}
+.term li.now{background:rgba(255,255,255,.035)}
+.term li.pending{opacity:.16}
+.term ol[hidden]{display:none}
+pre.order{margin:0;padding:14px 16px 16px;border-top:1px solid var(--border-subtle);font-size:12px;line-height:1.6;color:var(--text-mid);white-space:pre-wrap;overflow-wrap:anywhere}
+pre.order b{font-weight:500;color:var(--accent)}
+pre.order .c{color:var(--text-low)}
+pre.order .c a{color:var(--text-low)}
+.scrub{display:flex;align-items:center;gap:14px;margin-top:18px}
+.scrub-play{flex:none}
+.scrub-track{position:relative;flex:1;height:34px}
+.scrub-track input{position:absolute;inset:0;width:100%;margin:0;opacity:0;cursor:pointer}
+.scrub-rail{position:absolute;left:0;right:0;top:16px;height:2px;background:var(--border-default);border-radius:2px}
+.scrub-fill{position:absolute;left:0;top:16px;height:2px;background:var(--primary);border-radius:2px;width:100%}
+.scrub-zero{position:absolute;top:6px;bottom:6px;width:2px;background:var(--accent);border-radius:2px}
+.scrub-zero::after{content:"close";position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-family:var(--font-mono);font-size:10.5px;color:var(--accent);letter-spacing:.06em}
+.scrub-mark{position:absolute;top:12px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--bg-base);border:1.5px solid var(--text-mid)}
+.scrub-mark.f{border-color:var(--primary)}
+.scrub-mark.e.close{border-color:var(--accent)}
+.scrub-tc{font-family:var(--font-mono);font-size:13px;color:var(--text-hi);min-width:6.4em;text-align:right}
+.scrub-track input:focus-visible+.scrub-rail{outline:2px solid var(--primary);outline-offset:8px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 26px;margin:22px 0 0;padding:0;list-style:none;font-family:var(--font-mono);font-size:12.5px;color:var(--text-mid)}
+.facts li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:1px;background:var(--primary);margin-right:9px;vertical-align:middle}
+.facts.b2 li::before{background:var(--accent)}
+.facts[hidden]{display:none}
+
+/* ---------- wick ledger */
+.wedge-stats{display:flex;flex-wrap:wrap;gap:14px 40px;margin:0 0 26px}
+.ws{display:flex;align-items:baseline;gap:12px}
+.ws-n{font-family:var(--font-mono);font-weight:500;font-size:clamp(30px,3vw,42px);letter-spacing:-.03em}
+.ws-l{font-size:18px;color:var(--text-mid);max-width:13em;line-height:1.25}
+.ws.wick .ws-n{color:var(--primary)}
+.ws.close .ws-n{color:var(--accent)}
+.wedge-box{position:relative;border:1px solid var(--border-subtle);border-radius:18px;padding:26px 22px 16px;background:linear-gradient(180deg,rgba(60,255,143,.025),transparent 60%),#090D0A}
+.wedge-box svg{display:block;width:100%;height:clamp(200px,24vw,280px);overflow:visible}
+.wedge-week{display:none!important}
+.w-line{stroke:var(--text-hi);stroke-width:1.2;stroke-dasharray:3 3;vector-effect:non-scaling-stroke;opacity:.55}
+.w-calm{stroke:rgba(157,179,166,.26);stroke-width:1.4;vector-effect:non-scaling-stroke;fill:none}
+.w-wick{stroke:var(--primary);stroke-width:1.6;vector-effect:non-scaling-stroke;fill:none}
+.w-close{stroke:var(--accent);stroke-width:1.6;vector-effect:non-scaling-stroke;fill:none}
+.w-wick-up{stroke:rgba(60,255,143,.3);stroke-width:1.4;vector-effect:non-scaling-stroke;fill:none}
+.wedge-axis{display:flex;justify-content:space-between;margin-top:10px;font-family:var(--font-mono);font-size:11.5px;color:var(--text-low)}
+.wedge-y{position:absolute;left:22px;top:50%;transform:translateY(-140%);font-family:var(--font-mono);font-size:11px;color:var(--text-hi);background:#090D0A;padding:0 6px;opacity:.85}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:16px 0 0;padding:0;list-style:none;font-family:var(--font-mono);font-size:12px;color:var(--text-mid)}
+.legend i{display:inline-block;width:3px;height:14px;vertical-align:-2px;margin-right:8px;border-radius:1px}
+.cursor{position:absolute;top:26px;bottom:42px;width:1px;background:var(--text-hi);opacity:0;pointer-events:none;transition:opacity .15s}
+.tip{position:absolute;z-index:3;pointer-events:none;min-width:230px;padding:10px 12px;border-radius:10px;background:#0F1511;border:1px solid var(--border-default);box-shadow:0 18px 40px -16px #000;font-family:var(--font-mono);font-size:12px;line-height:1.55;color:var(--text-mid);opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s}
+.tip b{font-weight:500;color:var(--text-hi)}
+.tip .v1{color:var(--primary)} .tip .v2{color:var(--accent)}
+.wedge-box.hover .cursor,.wedge-box.hover .tip{opacity:1;transform:none}
+.caveat{margin:20px 0 0;font-size:16.5px;line-height:1.5;color:var(--text-low);max-width:56em;font-style:italic}
+.caveat span{font-style:normal;font-family:var(--font-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-mid);margin-right:8px}
+.week-note{display:none;font-family:var(--font-mono);font-size:11.5px;color:var(--text-low);margin:0 0 10px}
+
+/* ---------- layers bento */
+.layers{background:linear-gradient(180deg,transparent,rgba(60,255,143,.025) 50%,transparent)}
+.bento{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.card{position:relative;border:1px solid var(--border-subtle);border-radius:18px;padding:26px 26px 24px;background:#0D120E;transition:border-color .25s var(--ease-out),transform .25s var(--ease-out),background .25s}
+.card:hover{border-color:rgba(60,255,143,.32);transform:translateY(-2px);background:#0F1510}
+.card.a{grid-column:span 4}.card.b{grid-column:span 2}.card.c,.card.d,.card.e{grid-column:span 2}
+.card.d{border-color:rgba(255,179,71,.28);background:linear-gradient(180deg,rgba(255,179,71,.05),transparent 70%),#0D120E}
+.card.d:hover{border-color:rgba(255,179,71,.55)}
+.glyph{width:28px;height:28px;margin-bottom:18px;display:block}
+.glyph rect{fill:var(--primary)}
+.card.d .glyph rect{fill:var(--accent)}
+.card p{margin:0;color:var(--text-mid);font-size:18.5px;line-height:1.45}
+.chip{display:inline-block;margin-top:16px;font-family:var(--font-mono);font-size:11.5px;color:var(--text-mid);border:1px solid var(--border-default);border-radius:999px;padding:4px 10px}
+.flow{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-family:var(--font-mono);font-size:12.5px;color:var(--text-hi)}
+.flow span{border:1px solid rgba(60,255,143,.3);border-radius:8px;padding:5px 9px;background:rgba(60,255,143,.05)}
+.flow span.end{border-color:rgba(255,179,71,.45);background:rgba(255,179,71,.07);color:var(--accent)}
+.flow i{font-style:normal;color:var(--text-low)}
+.metric{margin-top:14px;font-family:var(--font-mono);font-size:12px;color:var(--text-low)}
+.metric b{font-weight:500;color:var(--text-hi)}
+@media (max-width:900px){.card.a,.card.b,.card.c,.card.d,.card.e{grid-column:span 6}}
+
+/* ---------- state wall */
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 16px}
+.wall-item{margin:0}
+.wall-lens{aspect-ratio:2/1;border-radius:12px;background:var(--bg-lens);border:1px solid rgba(60,255,143,.12);display:grid;place-items:center;overflow:hidden;transition:border-color .25s var(--ease-out),box-shadow .25s var(--ease-out)}
+.wall-lens img{width:94%;height:auto;filter:drop-shadow(0 0 4px rgba(60,255,143,.45))}
+.wall-item:hover .wall-lens{border-color:rgba(60,255,143,.4);box-shadow:0 0 40px -18px var(--primary-glow)}
+.wall-item figcaption{margin-top:9px;font-family:var(--font-mono);font-size:12px;color:var(--text-mid)}
+@media (max-width:1000px){.wall{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.wall{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- architecture */
+.arch-fig{margin:0;border:1px solid var(--border-subtle);border-radius:18px;overflow:hidden;background:#0B0F0C}
+.arch-fig a{display:block}
+.arch-fig figcaption{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 18px;border-top:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:12px;color:var(--text-low)}
+.arch-split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,4vw,56px);align-items:start}
+.arch-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--border-subtle)}
+.arch-list li{padding:16px 0;border-bottom:1px solid var(--border-subtle);font-size:18.5px;color:var(--text-mid)}
+.arch-list li b{display:block;font-family:var(--font-mono);font-weight:500;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-hi);margin-bottom:4px}
+@media (max-width:900px){.arch-split{grid-template-columns:1fr}}
+
+/* ---------- honest band */
+.honest{background:linear-gradient(180deg,var(--bg-amber),#0E0D09);border-block:1px solid rgba(255,179,71,.14)}
+.honest .eyebrow{color:var(--accent)}
+.hq{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1.15fr);gap:0}
+.hq li{padding:6px 28px 4px;border-left:1px solid rgba(255,179,71,.22)}
+.hq li:first-child{padding-left:0;border-left:0}
+.hq blockquote{margin:0;font-size:20px;line-height:1.45;color:var(--text-hi)}
+.hq blockquote strong{font-style:italic;color:var(--accent)}
+.hq cite{display:block;margin-top:14px;font-style:normal;font-family:var(--font-mono);font-size:11.5px;color:var(--text-low)}
+.honest .more{margin-top:34px;font-family:var(--font-mono);font-size:13px}
+@media (max-width:900px){.hq{grid-template-columns:1fr}.hq li{padding:20px 0;border-left:0;border-top:1px solid rgba(255,179,71,.18)}.hq li:first-child{border-top:0;padding-top:0}}
+
+/* ---------- faq */
+.faq-grid{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(28px,5vw,72px);align-items:start}
+.faq details{border-top:1px solid var(--border-subtle)}
+.faq details:last-child{border-bottom:1px solid var(--border-subtle)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:20px 0;font-size:23px;line-height:1.25;transition:color .2s var(--ease-out)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{color:var(--primary)}
+.faq summary::after{content:"+";font-family:var(--font-mono);font-size:18px;color:var(--text-low);transition:transform .25s var(--ease-out),color .2s}
+.faq details[open] summary::after{transform:rotate(45deg);color:var(--primary)}
+.faq details p{margin:0 0 22px;color:var(--text-mid);font-size:19px;max-width:36em}
+@media (max-width:900px){.faq-grid{grid-template-columns:1fr}}
+
+/* ---------- final */
+.final{position:relative;overflow:hidden;text-align:center;padding:clamp(90px,11vw,150px) 0;isolation:isolate}
+.final::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(46% 70% at 50% 100%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%),radial-gradient(40% 60% at 50% 0%,color-mix(in srgb,var(--primary) 9%,transparent),transparent 70%)}
+.final h2{font-size:clamp(2.8rem,6vw,5rem)}
+.final h2 em{color:var(--accent)}
+.final p{color:var(--text-mid);max-width:30em;margin:0 auto 30px}
+.final .ctas{justify-content:center}
+footer{border-top:1px solid var(--border-subtle);padding:28px 0 40px;font-family:var(--font-mono);font-size:12px;color:var(--text-low)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 28px}
+.foot nav{display:flex;flex-wrap:wrap;gap:8px 20px}
+.foot a{color:var(--text-mid)}
+
+/* ---------- responsive */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;grid-template-areas:"head" "lens" "body";row-gap:26px}
+  .hero-head h1{margin-bottom:0}
+  .player-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  body{font-size:18px}
+  .lens{border-radius:14px}
+  .lens-lines{display:block}
+  .lens-foot .ev{display:none}
+  .ruler-win{font-size:10px}
+  .ruler-cap{font-size:11px}
+  .term li{grid-template-columns:6.4em minmax(0,1fr);gap:0 10px}
+  .term li .t-at{display:none}
+  .term li .t-kind{grid-column:1;grid-row:2;font-size:11px}
+  .term li .t-text{grid-column:2;grid-row:1 / span 2}
+  .wedge-all{display:none!important}
+  .wedge-week{display:block!important}
+  .week-note{display:block}
+  .wedge-box{padding:20px 14px 14px}
+  .wedge-y{left:14px}
+  .scrub{gap:10px}
+}
+@media print{
+  .nav,.scrub,.tabs{display:none}
+  .term li.pending{opacity:1!important}
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" aria-label="Primary">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><img src="assets/icon.svg" width="28" height="28" alt="">Close <em>Call</em></a>
+    <div class="nav-links">
+      <a href="#minute">The last 20 s</a><a href="#wicks">Wicks</a><a href="#layers">Layers</a><a href="#screens">Screens</a><a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-cta">
+      <a class="btn btn-sm btn-ghost" href="deck/">Pitch deck</a>
+      <a class="btn btn-sm btn-solid" href="https://github.com/edycutjong/closecall">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-head">
+      <p class="eyebrow rv">Even Realities · Heads Up · Exchanges &amp; Stocks</p>
+      <h1><span class="l rv">Your <span class="nb">stop-loss</span> finally</span><span class="l rv">waits for the candle</span><span class="l rv">to <em class="state-word">close.</em></span></h1>
+    </div>
+    <div class="hero-body">
+      <p class="sub rv">You are in a meeting on a 1H chart. Price wicks through your line and snaps back; a plain stop has already sold. Close Call keeps the rule <i>“if it closes below my line, I’m out”</i>, counts the bar’s last seconds down on your Even G2, and sends a <i>reduce-only</i> close on Binance testnet only if the candle closes past the line. <i>One tap</i> skips it. In <b>500</b> testnet hours, <b>107</b> of <b>259</b> plain-stop hits were only wicks.</p>
+      <div class="ctas rv">
+        <a class="btn btn-solid" href="https://github.com/edycutjong/closecall"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.66 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg>View on GitHub</a>
+        <a class="btn" href="deck/">Pitch deck</a>
+        <a class="btn" href="architecture/">Architecture</a>
+      </div>
+      <p class="proof rv"><span>testnet only</span> · reduce-only · disaster stop on Binance<br>your API key stays on the machine that runs the server</p>
+    </div>
+    <figure class="lens-fig" id="hero-lens">
+      <div class="lens-head"><span>Even G2 · 576 × 288</span><span class="live">simulator framebuffer</span></div>
+      <div class="lens"><img id="hero-frame" src="assets/frames/b2-closed.png" width="576" height="288" alt="Closed 0.002 BTC | fill 59,200.1 / 1m DEMO closed 59,202 &lt; 59,359.6 / disaster stop cancelled" fetchpriority="high"></div>
+      <div class="lens-foot"><span class="tc" id="hero-tc" aria-hidden="true">T+02.33s</span><span class="ev" id="hero-ev">01:51:01.767Z closed · Closed 0.002 BTC | fill 59,200.1</span></div>
+      <ul class="lens-lines" id="hero-lines" aria-hidden="true"><li>Closed 0.002 BTC | fill 59,200.1</li><li>1m DEMO closed 59,202 &lt; 59,359.6</li><li>disaster stop cancelled</li></ul>
+    </figure>
+  </div>
+  <div class="wrap ruler-wrap" aria-hidden="true">
+    <div class="ruler" id="ruler"><span class="ruler-win">countdown · last 20 s</span><span class="ruler-line"></span><span class="ruler-end"></span></div>
+  </div>
+  <div class="wrap"><p class="ruler-cap"><span>Bar 2 of one Binance testnet run · 1m DEMO · staged line 59,359.6</span><span>each frame appears at the second it was captured</span></p></div>
+</header>
+
+<main id="main">
+<div class="receipts">
+  <div class="wrap rc-grid">
+    <div class="rc"><div class="rc-n"><span class="cu" data-to="41.3" data-dec="1">41.3</span><small>%</small></div><p class="rc-l">of plain-stop hits were only wicks</p><div class="rc-p">107 of 259 · descriptive replay, not P&amp;L · <a href="https://github.com/edycutjong/closecall/blob/main/evidence/wedge-replay-btcusdt-1h-500bars.json">wedge-replay.json</a></div></div>
+    <div class="rc"><div class="rc-n"><span class="cu" data-to="408">408</span><small>ms</small></div><p class="rc-l">p50 from the bar boundary to Binance’s close event</p><div class="rc-p">n = 13, max 2,051 ms · <a href="https://github.com/edycutjong/closecall/blob/main/evidence/BENCH.md">BENCH.md</a></div></div>
+    <div class="rc"><div class="rc-n"><span class="cu" data-to="689">689</span><small>ms</small></div><p class="rc-l">p50 for the reduce-only close, send to response</p><div class="rc-p">7 real testnet fires, max 750 ms · <a href="https://github.com/edycutjong/closecall/blob/main/evidence/BENCH.md">BENCH.md</a></div></div>
+    <div class="rc"><div class="rc-n"><span class="cu" data-to="194">194</span></div><p class="rc-l">Vitest tests on the money path and the lens</p><div class="rc-p">149 server + 45 lens · <a href="https://github.com/edycutjong/closecall/blob/main/README.md#-engineering-rigor">README</a></div></div>
+  </div>
+</div>
+
+<section id="minute">
+  <div class="wrap">
+    <p class="eyebrow">T−20 s · one testnet run, two bars</p>
+    <h2>Tap, or let the <em>close</em> decide.</h2>
+    <p class="lede">Both bars come from one run on Binance Futures testnet, driven through the Even Hub simulator’s touchpad. On bar 1 a tap at 0:07 skips the close. On bar 2 nobody taps: the candle closes under the line and a reduce-only order fills.</p>
+    <div class="player" id="player">
+      <div class="tabs" role="tablist" aria-label="Choose a bar">
+        <button class="tab" role="tab" id="tab-bar1" data-bar="bar1" aria-selected="false" aria-controls="term-bar1">Bar 1 · tap → Vetoed</button>
+        <button class="tab" role="tab" id="tab-bar2" data-bar="bar2" aria-selected="true" aria-controls="term-bar2">Bar 2 · no tap → Closed</button>
+      </div>
+      <div class="player-grid">
+        <figure class="lens-fig">
+          <div class="lens-head"><span id="p-label">bar 2 · 01:50 UTC · 1m DEMO</span><span class="live">real frame</span></div>
+          <div class="lens"><img id="p-frame" src="assets/frames/b2-closed.png" width="576" height="288" loading="lazy" alt="Closed 0.002 BTC | fill 59,200.1 / 1m DEMO closed 59,202 &lt; 59,359.6 / disaster stop cancelled"></div>
+          <ul class="lens-lines" id="p-lines" aria-hidden="true"><li>Closed 0.002 BTC | fill 59,200.1</li><li>1m DEMO closed 59,202 &lt; 59,359.6</li><li>disaster stop cancelled</li></ul>
+        </figure>
+        <div class="term">
+          <div class="term-head"><span><b>closecall server</b> · testnet.binancefuture.com</span><span>2026-11-29 UTC</span></div>
+          <ol id="term-bar1" role="tabpanel" aria-labelledby="tab-bar1" hidden>
+<li data-t="-18.0" class=""><span class="t-at">01:49:11.116Z</span><span class="t-rel">T−48.88s</span><span class="t-kind">armed</span><span class="t-text">Armed | 1m DEMO &lt; 59,359.6 (disaster stop accepted)</span></li>
+<li data-t="-6.786" class="tap"><span class="t-at">01:49:53.214Z</span><span class="t-rel">T−06.79s</span><span class="t-kind">tap</span><span class="t-text">touchpad click (simulator automation)</span></li>
+<li data-t="-6.77" class="veto"><span class="t-at">01:49:53.230Z</span><span class="t-rel">T−06.77s</span><span class="t-kind">veto</span><span class="t-text">Veto accepted | glasses (7,770 ms before the cutoff)</span></li>
+<li data-t="1.002" class="veto"><span class="t-at">01:50:01.002Z</span><span class="t-rel">T+01.00s</span><span class="t-kind">vetoed</span><span class="t-text">Vetoed | stop still on exchange</span></li>
+          </ol>
+          <ol id="term-bar2" role="tabpanel" aria-labelledby="tab-bar2">
+<li data-t="-13.089" class=""><span class="t-at">01:50:46.911Z</span><span class="t-rel">T−13.09s</span><span class="t-kind">menu</span><span class="t-text">menu opened mid-countdown: clock kept, WebSocket kept</span></li>
+<li data-t="1.017" class="close"><span class="t-at">01:51:01.017Z</span><span class="t-rel">T+01.02s</span><span class="t-kind">closing</span><span class="t-text">Closing | 1m DEMO closed 59,202</span></li>
+<li data-t="1.218" class="close"><span class="t-at">01:51:01.218Z</span><span class="t-rel">T+01.22s</span><span class="t-kind">order-send</span><span class="t-text">POST /fapi/v1/order  SELL 0.0020 MARKET reduceOnly</span></li>
+<li data-t="1.283" class="close"><span class="t-at">01:51:01.283Z</span><span class="t-rel">T+01.28s</span><span class="t-kind">binance</span><span class="t-text">orderId 28699824914  status FILLED  executedQty 0.0020</span></li>
+<li data-t="1.766" class=""><span class="t-at">01:51:01.766Z</span><span class="t-rel">T+01.77s</span><span class="t-kind">stop-cancelled</span><span class="t-text">disaster stop cancelled (algoOrder)</span></li>
+<li data-t="1.767" class="close"><span class="t-at">01:51:01.767Z</span><span class="t-rel">T+01.77s</span><span class="t-kind">closed</span><span class="t-text">Closed 0.002 BTC | fill 59,200.1</span></li>
+<li data-t="5.092" class=""><span class="t-at">01:51:05.092Z</span><span class="t-rel">T+05.09s</span><span class="t-kind">audit</span><span class="t-text">audit | settled close agrees</span></li>
+          </ol>
+          <pre class="order" id="order"><span class="c">excerpt · <a href="https://github.com/edycutjong/closecall/blob/main/evidence/orders/2026-11-29T01-51-01-356Z-006-close-reduce-only.json">2026-11-29T01-51-01-356Z-006-close-reduce-only.json</a></span>
+POST /fapi/v1/order  → testnet.binancefuture.com
+{ "orderId": <b>28699824914</b>, "status": "<b>FILLED</b>", "type": "MARKET",
+  "side": "SELL", "reduceOnly": <b>true</b>, "executedQty": "0.0020",
+  "updateTime": 1795917061283 }
+<span class="c">excerpt · <a href="https://github.com/edycutjong/closecall/blob/main/evidence/orders/2026-11-29T01-51-01-446Z-007-order-query-fill-price.json">2026-11-29T01-51-01-446Z-007-order-query-fill-price.json</a></span>
+GET /fapi/v1/order  → "avgPrice": "<b>59200.100000</b>"</pre>
+        </div>
+      </div>
+      <div class="scrub">
+        <button class="btn btn-sm scrub-play" id="p-play" type="button">Replay</button>
+        <div class="scrub-track" id="p-track">
+          <input type="range" id="p-range" min="0" max="1000" value="1000" aria-label="Replay position">
+          <span class="scrub-rail"></span><span class="scrub-fill" id="p-fill"></span><span class="scrub-zero" id="p-zero"></span>
+        </div>
+        <span class="scrub-tc" id="p-tc">T+06.00s</span>
+      </div>
+      <ul class="facts" id="facts-bar1" hidden>
+        <li>tap at 0:07, veto accepted 7,770 ms before the cutoff</li>
+        <li>tap → lens handler 1 ms · lens ↔ server WebSocket 4 ms (one simulator tap, one machine clock)</li>
+        <li>still armed: the disaster stop never left Binance</li>
+      </ul>
+      <ul class="facts b2" id="facts-bar2">
+        <li>menu opened mid-countdown: clock and WebSocket kept</li>
+        <li>Binance stamped the fill 1,283 ms after the close; 1,000 ms of that is the veto grace</li>
+        <li>FILLED 0.002 @ 59,200.1 · order 28699824914 · stop cancelled</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="wicks">
+  <div class="wrap">
+    <p class="eyebrow">500 hours · BTCUSDT 1H · testnet</p>
+    <h2>Four in ten stop hits were only a <em>wick.</em></h2>
+    <p class="lede">We replayed 500 testnet hours with the line at the previous bar’s low. A plain stop would have fired 259 times. Close Call fired 152. The other 107 dipped through the line and closed back above it.</p>
+    <div class="wedge-stats">
+      <div class="ws"><span class="ws-n">259</span><span class="ws-l">plain-stop fires (low touched the line)</span></div>
+      <div class="ws close"><span class="ws-n">152</span><span class="ws-l">Close Call fires (closed below)</span></div>
+      <div class="ws wick"><span class="ws-n">107</span><span class="ws-l">wick only: a plain stop sells, Close Call holds</span></div>
+    </div>
+    <p class="week-note">Shown here: the last 168 bars (one week from 2026-11-22 02:00 UTC): 80 plain fires, 46 close fires, 34 wick only.</p>
+    <div class="wedge-box" id="wedge">
+      <span class="wedge-y">your line</span>
+      <svg class="wedge-all" viewBox="0 0 1000 240" preserveAspectRatio="none" role="img" aria-labelledby="wedge-title"><title id="wedge-title-wedge-all">500 BTCUSDT 1H testnet bars, each drawn from its close to its low relative to that bar's line</title><line class="w-line" x1="0" x2="1000" y1="120.0" y2="120.0"/><path class="w-calm" d="M5.00 113.3V114.3M11.00 107.2V114.1M13.00 114.3V116.8M19.00 109.0V113.5M25.00 101.3V112.9M27.00 108.0V114.6M35.00 80.2V105.3M37.00 62.6V109.8M39.00 78.1V105.3M41.00 85.4V95.4M55.00 85.4V90.7M61.00 57.5V98.1M63.00 91.9V99.3M67.00 37.4V99.7M69.00 93.8V107.3M75.00 89.9V111.8M77.00 97.0V112.5M79.00 95.7V109.5M81.00 90.4V110.4M83.00 92.0V107.9M93.00 93.1V111.1M95.00 97.9V104.3M99.00 96.9V115.5M107.00 100.1V115.3M109.00 105.5V118.9M121.00 71.1V92.8M123.00 98.8V107.7M127.00 81.6V88.2M139.00 87.2V98.7M143.00 91.7V107.1M147.00 80.9V118.5M149.00 110.0V110.8M153.00 85.9V114.1M155.00 91.7V96.7M165.00 64.0V87.3M167.00 78.7V105.4M169.00 94.6V100.1M173.00 84.8V107.9M175.00 113.9V113.9M181.00 77.3V94.1M185.00 106.8V118.6M187.00 109.3V114.8M197.00 116.5V117.1M201.00 111.1V114.9M205.00 110.3V119.8M211.00 96.5V120.0M213.00 80.9V111.5M215.00 80.8V97.3M243.00 84.7V85.3M245.00 108.5V120.0M247.00 80.6V109.3M249.00 66.0V93.0M251.00 99.2V109.1M253.00 119.1V119.5M261.00 78.0V97.9M263.00 78.3V110.2M265.00 83.7V99.2M267.00 100.0V113.3M269.00 118.7V119.7M277.00 87.5V97.3M279.00 111.7V119.1M287.00 71.0V98.7M289.00 76.1V97.0M295.00 89.0V120.0M297.00 97.4V102.8M313.00 83.9V84.9M325.00 115.8V119.4M329.00 8.0V99.3M331.00 8.0V8.0M341.00 32.1V113.7M343.00 8.0V40.6M345.00 52.2V73.6M351.00 101.0V108.0M359.00 105.7V109.7M361.00 101.0V117.2M363.00 78.0V104.5M365.00 80.5V114.7M367.00 95.4V103.2M369.00 95.0V118.2M377.00 81.6V119.9M379.00 84.1V101.5M387.00 62.2V109.2M389.00 115.4V115.4M393.00 91.9V111.7M395.00 107.6V107.6M399.00 92.2V103.0M403.00 80.3V116.0M405.00 60.5V109.4M407.00 67.8V75.6M409.00 96.9V117.6M413.00 96.0V106.6M415.00 89.6V117.8M417.00 87.3V92.5M423.00 98.1V110.2M427.00 65.1V113.0M429.00 71.4V80.4M435.00 89.2V103.2M443.00 55.5V120.0M445.00 41.3V61.1M447.00 103.3V112.4M455.00 91.9V113.4M457.00 101.2V108.1M459.00 112.8V120.0M461.00 98.9V120.0M463.00 62.6V100.1M465.00 48.3V94.0M467.00 57.5V75.3M475.00 100.5V111.9M477.00 112.4V119.0M479.00 91.3V118.6M481.00 95.1V101.4M485.00 108.6V112.8M503.00 51.3V97.9M505.00 64.0V74.0M515.00 43.4V116.5M517.00 35.1V80.5M521.00 114.3V114.3M525.00 21.1V63.6M527.00 98.5V100.4M529.00 92.3V120.0M531.00 84.0V97.1M533.00 109.2V118.1M535.00 97.1V113.0M537.00 108.1V108.5M553.00 61.6V83.4M561.00 52.6V115.7M563.00 78.2V98.2M565.00 95.4V102.7M571.00 48.0V76.5M575.00 80.1V117.4M577.00 73.5V90.5M581.00 99.0V103.2M585.00 78.9V114.4M587.00 105.4V109.3M605.00 82.4V97.4M609.00 29.9V50.1M613.00 105.0V119.9M615.00 108.6V113.1M621.00 8.0V120.0M623.00 8.0V8.0M627.00 8.0V8.0M631.00 59.8V76.6M633.00 108.4V118.7M635.00 86.5V119.0M637.00 25.4V92.6M639.00 8.0V53.7M641.00 8.0V8.0M647.00 96.5V103.0M649.00 107.8V113.7M651.00 91.8V114.1M653.00 92.1V103.7M655.00 105.8V112.7M661.00 112.4V113.3M669.00 106.5V115.7M673.00 85.5V106.4M675.00 98.9V110.0M677.00 50.4V115.0M679.00 8.0V63.2M681.00 8.0V74.5M683.00 37.0V56.9M687.00 106.8V115.5M689.00 89.1V119.6M691.00 96.9V107.9M693.00 74.7V109.0M699.00 112.1V119.1M703.00 87.2V93.9M707.00 80.1V115.2M709.00 78.8V90.7M715.00 44.1V108.0M717.00 57.8V74.9M719.00 65.8V113.1M721.00 89.1V94.8M723.00 116.8V117.0M727.00 98.5V109.2M729.00 108.9V117.6M735.00 64.8V119.6M739.00 8.0V8.0M745.00 100.5V104.0M751.00 100.7V116.4M755.00 103.7V113.3M759.00 112.4V112.4M765.00 39.1V46.4M767.00 94.1V115.6M769.00 103.8V117.3M779.00 29.4V105.4M781.00 45.4V64.1M785.00 67.8V105.7M793.00 68.6V72.1M799.00 84.8V100.6M801.00 93.9V105.5M811.00 86.3V107.1M817.00 99.4V119.8M821.00 52.7V113.4M823.00 90.7V111.6M829.00 97.1V119.5M835.00 35.4V92.6M837.00 52.3V82.0M839.00 8.0V98.8M841.00 8.0V8.7M843.00 84.3V102.7M845.00 64.7V104.5M847.00 84.0V89.5M853.00 72.4V84.7M855.00 77.1V108.4M857.00 99.7V99.7M861.00 94.1V110.9M863.00 117.0V117.6M867.00 111.3V115.9M869.00 78.4V115.4M871.00 84.8V98.3M877.00 85.0V110.0M879.00 96.0V101.1M885.00 92.1V103.5M887.00 109.5V117.5M889.00 112.2V113.4M893.00 95.0V102.3M895.00 106.4V112.6M901.00 96.1V112.1M903.00 102.6V107.9M905.00 57.7V114.8M907.00 54.8V63.1M909.00 108.6V115.0M911.00 88.6V113.6M913.00 95.6V96.8M917.00 105.1V112.4M933.00 22.0V27.8M937.00 86.6V101.7M939.00 105.3V111.3M943.00 115.4V116.4M947.00 99.0V114.4M949.00 102.9V109.0M953.00 108.5V109.7M957.00 114.0V114.5M965.00 112.9V116.2M967.00 115.5V119.8M973.00 115.6V115.6M977.00 90.7V111.3M979.00 84.3V106.9M981.00 86.2V103.4M993.00 98.2V113.6M995.00 109.0V109.0"/><path class="w-wick-up" d="M1.00 119.3V120.0M3.00 108.1V120.0M7.00 115.3V120.0M9.00 118.9V120.0M17.00 110.3V120.0M53.00 65.3V120.0M59.00 97.1V120.0M65.00 101.4V120.0M87.00 114.4V120.0M101.00 114.1V120.0M113.00 82.5V120.0M119.00 86.5V120.0M125.00 87.5V120.0M131.00 108.5V120.0M135.00 115.1V120.0M137.00 100.8V120.0M141.00 111.4V120.0M151.00 117.5V120.0M163.00 86.3V120.0M179.00 114.9V120.0M189.00 117.2V120.0M195.00 113.2V120.0M217.00 115.0V120.0M219.00 119.3V120.0M223.00 110.5V120.0M225.00 119.2V120.0M231.00 114.5V120.0M241.00 47.5V120.0M255.00 90.2V120.0M273.00 104.9V120.0M275.00 107.4V120.0M285.00 95.6V120.0M291.00 118.2V120.0M299.00 115.2V120.0M307.00 105.9V120.0M309.00 99.7V120.0M311.00 60.2V120.0M315.00 106.0V120.0M323.00 59.4V120.0M333.00 107.0V120.0M347.00 110.7V120.0M349.00 101.4V120.0M355.00 110.8V120.0M357.00 108.0V120.0M371.00 95.8V120.0M373.00 119.2V120.0M385.00 99.9V120.0M401.00 24.1V120.0M411.00 99.1V120.0M439.00 115.7V120.0M449.00 113.5V120.0M453.00 111.0V120.0M469.00 113.2V120.0M483.00 97.6V120.0M487.00 117.1V120.0M491.00 113.8V120.0M499.00 119.2V120.0M519.00 105.3V120.0M523.00 70.6V120.0M539.00 106.6V120.0M541.00 107.4V120.0M543.00 93.3V120.0M545.00 119.3V120.0M569.00 69.8V120.0M579.00 116.1V120.0M591.00 82.1V120.0M593.00 97.8V120.0M603.00 102.7V120.0M607.00 44.0V120.0M625.00 8.0V120.0M629.00 105.0V120.0M645.00 100.9V120.0M659.00 113.0V120.0M701.00 96.4V120.0M705.00 106.3V120.0M725.00 118.0V120.0M731.00 111.9V120.0M737.00 8.0V120.0M749.00 103.8V120.0M753.00 110.3V120.0M757.00 110.7V120.0M763.00 98.8V120.0M771.00 117.5V120.0M791.00 65.9V120.0M797.00 111.5V120.0M809.00 119.5V120.0M813.00 114.6V120.0M815.00 104.9V120.0M825.00 108.8V120.0M851.00 83.2V120.0M859.00 116.8V120.0M875.00 101.7V120.0M891.00 101.9V120.0M899.00 115.1V120.0M921.00 116.3V120.0M923.00 114.8V120.0M925.00 115.7V120.0M927.00 116.4V120.0M931.00 96.0V120.0M951.00 90.1V120.0M955.00 113.2V120.0M961.00 117.8V120.0M963.00 105.6V120.0M971.00 118.6V120.0M985.00 113.0V120.0M989.00 117.6V120.0M999.00 116.5V120.0"/><path class="w-wick" d="M1.00 120.0V120.3M3.00 120.0V120.0M7.00 120.0V120.1M9.00 120.0V124.8M17.00 120.0V120.0M53.00 120.0V120.2M59.00 120.0V120.2M65.00 120.0V137.2M87.00 120.0V122.6M101.00 120.0V124.6M113.00 120.0V125.2M119.00 120.0V120.7M125.00 120.0V120.1M131.00 120.0V125.1M135.00 120.0V132.6M137.00 120.0V124.7M141.00 120.0V124.9M151.00 120.0V129.2M163.00 120.0V120.0M179.00 120.0V151.8M189.00 120.0V122.6M195.00 120.0V122.0M217.00 120.0V120.9M219.00 120.0V131.9M223.00 120.0V122.1M225.00 120.0V122.3M231.00 120.0V124.9M241.00 120.0V120.7M255.00 120.0V125.8M273.00 120.0V121.8M275.00 120.0V134.8M285.00 120.0V135.3M291.00 120.0V127.7M299.00 120.0V125.5M307.00 120.0V150.1M309.00 120.0V122.8M311.00 120.0V120.5M315.00 120.0V126.5M323.00 120.0V122.8M333.00 120.0V129.5M347.00 120.0V124.4M349.00 120.0V121.2M355.00 120.0V126.5M357.00 120.0V138.9M371.00 120.0V120.0M373.00 120.0V137.2M385.00 120.0V132.9M401.00 120.0V121.4M411.00 120.0V122.9M439.00 120.0V126.7M449.00 120.0V121.8M453.00 120.0V132.3M469.00 120.0V121.2M483.00 120.0V126.4M487.00 120.0V120.6M491.00 120.0V123.0M499.00 120.0V130.0M519.00 120.0V133.0M523.00 120.0V132.4M539.00 120.0V126.2M541.00 120.0V122.8M543.00 120.0V121.3M545.00 120.0V128.6M569.00 120.0V152.9M579.00 120.0V139.4M591.00 120.0V122.5M593.00 120.0V120.8M603.00 120.0V162.0M607.00 120.0V120.6M625.00 120.0V150.8M629.00 120.0V149.1M645.00 120.0V121.0M659.00 120.0V120.9M701.00 120.0V125.5M705.00 120.0V127.7M725.00 120.0V145.4M731.00 120.0V121.2M737.00 120.0V121.7M749.00 120.0V121.3M753.00 120.0V120.6M757.00 120.0V126.7M763.00 120.0V174.2M771.00 120.0V121.3M791.00 120.0V124.4M797.00 120.0V137.0M809.00 120.0V138.9M813.00 120.0V133.4M815.00 120.0V120.5M825.00 120.0V121.0M851.00 120.0V123.8M859.00 120.0V126.1M875.00 120.0V121.2M891.00 120.0V121.0M899.00 120.0V126.9M921.00 120.0V121.3M923.00 120.0V129.5M925.00 120.0V123.6M927.00 120.0V127.2M931.00 120.0V200.9M951.00 120.0V122.0M955.00 120.0V122.2M961.00 120.0V123.9M963.00 120.0V138.5M971.00 120.0V123.7M985.00 120.0V122.0M989.00 120.0V123.2M999.00 120.0V124.4"/><path class="w-close" d="M15.00 121.3V122.2M21.00 133.5V133.5M23.00 123.8V130.9M29.00 125.6V125.6M31.00 198.1V198.1M33.00 136.6V151.2M43.00 138.4V138.4M45.00 122.2V127.9M47.00 142.1V152.2M49.00 123.5V143.7M51.00 135.4V135.4M57.00 123.1V129.7M71.00 126.2V134.2M73.00 121.1V133.6M85.00 125.5V128.2M89.00 128.9V131.5M91.00 140.4V150.5M97.00 127.7V133.3M103.00 124.8V140.2M105.00 125.2V133.2M111.00 146.8V149.3M115.00 159.2V175.3M117.00 129.3V134.1M129.00 125.3V129.5M133.00 120.6V120.6M145.00 127.9V131.0M157.00 125.8V126.3M159.00 126.5V131.8M161.00 132.8V135.7M171.00 122.1V134.5M177.00 159.2V159.2M183.00 134.3V137.3M191.00 126.5V131.4M193.00 120.5V120.5M199.00 124.8V136.5M203.00 155.7V163.8M207.00 140.6V141.1M209.00 194.7V217.5M221.00 122.0V124.2M227.00 121.2V133.4M229.00 129.1V149.3M233.00 159.4V184.1M235.00 173.8V216.9M237.00 135.1V135.1M239.00 154.2V154.2M257.00 130.1V133.9M259.00 132.2V184.3M271.00 160.7V179.1M281.00 167.1V207.0M283.00 153.2V153.6M293.00 121.0V121.6M301.00 129.4V129.4M303.00 141.9V156.5M305.00 178.8V213.4M317.00 133.0V157.8M319.00 165.4V181.4M321.00 187.7V190.5M327.00 190.0V219.3M335.00 135.4V136.0M337.00 121.8V148.1M339.00 131.5V153.7M353.00 164.3V186.6M375.00 123.1V123.3M381.00 130.4V131.1M383.00 146.4V146.7M391.00 136.6V145.7M397.00 148.6V165.5M419.00 151.8V158.6M421.00 137.2V148.7M425.00 129.9V137.1M431.00 130.2V133.8M433.00 141.0V158.1M437.00 140.5V141.0M441.00 125.6V126.3M451.00 204.5V229.0M471.00 154.1V154.1M473.00 120.1V128.2M489.00 138.1V152.6M493.00 126.2V133.6M495.00 126.4V126.4M497.00 147.3V185.2M501.00 164.7V186.7M507.00 147.9V159.1M509.00 126.8V132.7M511.00 135.6V135.6M513.00 125.2V130.9M547.00 164.4V182.1M549.00 122.5V122.5M551.00 128.3V170.7M555.00 147.5V152.7M557.00 142.0V150.0M559.00 161.0V165.7M567.00 142.4V142.4M573.00 146.8V155.2M583.00 128.7V136.1M589.00 137.0V148.8M595.00 232.0V232.0M597.00 123.3V158.2M599.00 123.1V133.3M601.00 171.3V172.6M611.00 124.8V126.0M617.00 151.1V151.1M619.00 232.0V232.0M643.00 151.4V158.4M657.00 143.1V143.6M663.00 127.4V135.7M665.00 160.5V165.2M667.00 136.8V154.1M671.00 146.8V160.4M685.00 122.3V146.0M695.00 124.9V127.6M697.00 122.6V134.3M711.00 145.2V145.2M713.00 147.0V158.9M733.00 123.1V132.2M741.00 165.7V180.4M743.00 153.0V199.1M747.00 128.1V143.1M761.00 218.9V220.1M773.00 131.4V142.3M775.00 130.1V145.9M777.00 131.2V155.0M783.00 139.1V153.3M787.00 139.0V143.6M789.00 142.4V149.2M795.00 141.3V141.3M803.00 124.6V128.1M805.00 133.8V145.6M807.00 140.6V146.4M819.00 140.9V152.3M827.00 137.4V150.7M831.00 154.9V154.9M833.00 123.5V183.2M849.00 129.6V134.4M865.00 141.3V153.2M873.00 142.4V143.2M881.00 124.7V126.5M883.00 131.1V167.2M897.00 140.2V143.9M915.00 122.8V131.0M919.00 123.0V124.2M929.00 232.0V232.0M935.00 132.0V155.9M941.00 121.8V129.4M945.00 123.4V129.1M959.00 143.2V143.2M969.00 146.1V151.0M975.00 131.4V140.6M983.00 120.1V120.2M987.00 123.9V129.0M991.00 120.2V126.6M997.00 133.3V137.0"/></svg>
+      <svg class="wedge-week" viewBox="0 0 672 240" preserveAspectRatio="none" role="img" aria-labelledby="wedge-title"><title id="wedge-title-wedge-week">168 BTCUSDT 1H testnet bars, each drawn from its close to its low relative to that bar's line</title><line class="w-line" x1="0" x2="672" y1="120.0" y2="120.0"/><path class="w-calm" d="M10.00 106.5V115.7M18.00 85.5V106.4M22.00 98.9V110.0M26.00 50.4V115.0M30.00 8.0V63.2M34.00 8.0V74.5M38.00 37.0V56.9M46.00 106.8V115.5M50.00 89.1V119.6M54.00 96.9V107.9M58.00 74.7V109.0M70.00 112.1V119.1M78.00 87.2V93.9M86.00 80.1V115.2M90.00 78.8V90.7M102.00 44.1V108.0M106.00 57.8V74.9M110.00 65.8V113.1M114.00 89.1V94.8M118.00 116.8V117.0M126.00 98.5V109.2M130.00 108.9V117.6M142.00 64.8V119.6M150.00 8.0V8.0M162.00 100.5V104.0M174.00 100.7V116.4M182.00 103.7V113.3M190.00 112.4V112.4M202.00 39.1V46.4M206.00 94.1V115.6M210.00 103.8V117.3M230.00 29.4V105.4M234.00 45.4V64.1M242.00 67.8V105.7M258.00 68.6V72.1M270.00 84.8V100.6M274.00 93.9V105.5M294.00 86.3V107.1M306.00 99.4V119.8M314.00 52.7V113.4M318.00 90.7V111.6M330.00 97.1V119.5M342.00 35.4V92.6M346.00 52.3V82.0M350.00 8.0V98.8M354.00 8.0V8.7M358.00 84.3V102.7M362.00 64.7V104.5M366.00 84.0V89.5M378.00 72.4V84.7M382.00 77.1V108.4M386.00 99.7V99.7M394.00 94.1V110.9M398.00 117.0V117.6M406.00 111.3V115.9M410.00 78.4V115.4M414.00 84.8V98.3M426.00 85.0V110.0M430.00 96.0V101.1M442.00 92.1V103.5M446.00 109.5V117.5M450.00 112.2V113.4M458.00 95.0V102.3M462.00 106.4V112.6M474.00 96.1V112.1M478.00 102.6V107.9M482.00 57.7V114.8M486.00 54.8V63.1M490.00 108.6V115.0M494.00 88.6V113.6M498.00 95.6V96.8M506.00 105.1V112.4M538.00 22.0V27.8M546.00 86.6V101.7M550.00 105.3V111.3M558.00 115.4V116.4M566.00 99.0V114.4M570.00 102.9V109.0M578.00 108.5V109.7M586.00 114.0V114.5M602.00 112.9V116.2M606.00 115.5V119.8M618.00 115.6V115.6M626.00 90.7V111.3M630.00 84.3V106.9M634.00 86.2V103.4M658.00 98.2V113.6M662.00 109.0V109.0"/><path class="w-wick-up" d="M74.00 96.4V120.0M82.00 106.3V120.0M122.00 118.0V120.0M134.00 111.9V120.0M146.00 8.0V120.0M170.00 103.8V120.0M178.00 110.3V120.0M186.00 110.7V120.0M198.00 98.8V120.0M214.00 117.5V120.0M254.00 65.9V120.0M266.00 111.5V120.0M290.00 119.5V120.0M298.00 114.6V120.0M302.00 104.9V120.0M322.00 108.8V120.0M374.00 83.2V120.0M390.00 116.8V120.0M422.00 101.7V120.0M454.00 101.9V120.0M470.00 115.1V120.0M514.00 116.3V120.0M518.00 114.8V120.0M522.00 115.7V120.0M526.00 116.4V120.0M534.00 96.0V120.0M574.00 90.1V120.0M582.00 113.2V120.0M594.00 117.8V120.0M598.00 105.6V120.0M614.00 118.6V120.0M642.00 113.0V120.0M650.00 117.6V120.0M670.00 116.5V120.0"/><path class="w-wick" d="M74.00 120.0V125.5M82.00 120.0V127.7M122.00 120.0V145.4M134.00 120.0V121.2M146.00 120.0V121.7M170.00 120.0V121.3M178.00 120.0V120.6M186.00 120.0V126.7M198.00 120.0V174.2M214.00 120.0V121.3M254.00 120.0V124.4M266.00 120.0V137.0M290.00 120.0V138.9M298.00 120.0V133.4M302.00 120.0V120.5M322.00 120.0V121.0M374.00 120.0V123.8M390.00 120.0V126.1M422.00 120.0V121.2M454.00 120.0V121.0M470.00 120.0V126.9M514.00 120.0V121.3M518.00 120.0V129.5M522.00 120.0V123.6M526.00 120.0V127.2M534.00 120.0V200.9M574.00 120.0V122.0M582.00 120.0V122.2M594.00 120.0V123.9M598.00 120.0V138.5M614.00 120.0V123.7M642.00 120.0V122.0M650.00 120.0V123.2M670.00 120.0V124.4"/><path class="w-close" d="M2.00 160.5V165.2M6.00 136.8V154.1M14.00 146.8V160.4M42.00 122.3V146.0M62.00 124.9V127.6M66.00 122.6V134.3M94.00 145.2V145.2M98.00 147.0V158.9M138.00 123.1V132.2M154.00 165.7V180.4M158.00 153.0V199.1M166.00 128.1V143.1M194.00 218.9V220.1M218.00 131.4V142.3M222.00 130.1V145.9M226.00 131.2V155.0M238.00 139.1V153.3M246.00 139.0V143.6M250.00 142.4V149.2M262.00 141.3V141.3M278.00 124.6V128.1M282.00 133.8V145.6M286.00 140.6V146.4M310.00 140.9V152.3M326.00 137.4V150.7M334.00 154.9V154.9M338.00 123.5V183.2M370.00 129.6V134.4M402.00 141.3V153.2M418.00 142.4V143.2M434.00 124.7V126.5M438.00 131.1V167.2M466.00 140.2V143.9M502.00 122.8V131.0M510.00 123.0V124.2M530.00 232.0V232.0M542.00 132.0V155.9M554.00 121.8V129.4M562.00 123.4V129.1M590.00 143.2V143.2M610.00 146.1V151.0M622.00 131.4V140.6M638.00 120.1V120.2M646.00 123.9V129.0M654.00 120.2V126.6M666.00 133.3V137.0"/></svg>
+      <div class="wedge-axis"><span>2026-11-08 06:00 UTC</span><span>one stroke per bar, close → low, clipped at ±2 %</span><span>2026-11-29 01:00 UTC</span></div>
+      <span class="cursor" id="w-cursor"></span>
+      <div class="tip" id="w-tip" role="status" aria-live="polite"></div>
+    </div>
+    <ul class="legend">
+      <li><i style="background:var(--primary)"></i>wick only: low below the line, close back above</li>
+      <li><i style="background:var(--accent)"></i>closed below the line: both rules exit</li>
+      <li><i style="background:rgba(157,179,166,.5)"></i>never touched the line</li>
+    </ul>
+    <p class="caveat"><span>Caveat, verbatim from the file</span>Descriptive replay, not a stop-out rate and not P&amp;L: the line re-arms every bar (a real rule holds one fixed line and ends the position once it fires) and bars are counted independently. Testnet candles: wick frequency is likely higher than on mainnet. Price basis is the raw bar low/close, not mark price.</p>
+  </div>
+</section>
+
+<section id="layers" class="layers">
+  <div class="wrap">
+    <h2>Two layers, said <em>together.</em></h2>
+    <p class="lede">Your line decides at the close. A wider disaster stop, held by Binance itself, catches the disaster: it is there in case our server, the phone or the glasses die.</p>
+    <div class="bento">
+      <article class="card a">
+        <svg class="glyph" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="0" width="2" height="2"/><rect x="4" y="2" width="4" height="2"/><rect x="4" y="4" width="4" height="2"/><rect x="0" y="6" width="12" height="1"/><rect x="4" y="7" width="4" height="2"/><rect x="5" y="9" width="2" height="3"/></svg>
+        <h3>The candle’s close decides</h3>
+        <p>The server watches Binance’s kline stream. When the bar is marked closed (<code>k.x = true</code>) and the close is past your line, it waits out a 1,000 ms grace for a late tap, then sends the order. A wick that closes back over the line sends nothing.</p>
+        <div class="flow" aria-label="Decision flow"><span>k.x = true</span><i>→</i><span>close past your line?</span><i>→</i><span>vetoed?</span><i>→</i><span>1,000 ms grace</span><i>→</i><span class="end">reduce-only MARKET</span></div>
+        <div class="metric">close event p50 <b>408 ms</b> after the boundary · 12 of 13 bars within 2 s</div>
+        <span class="chip">&lt;symbol&gt;@kline_&lt;interval&gt; · k.x</span>
+      </article>
+      <article class="card b">
+        <svg class="glyph" viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="0" width="4" height="4"/><rect x="5" y="5" width="2" height="2"/><rect x="2" y="8" width="2" height="2"/><rect x="8" y="8" width="2" height="2"/><rect x="0" y="10" width="2" height="2"/><rect x="10" y="10" width="2" height="2"/></svg>
+        <h3>One tap skips this close</h3>
+        <p>In the bar’s last 60 s (20 s in the 1m demo) the glasses count down. A touchpad tap sends a veto for that bar only. The next bar decides again.</p>
+        <span class="chip">Even Hub SDK · click</span>
+      </article>
+      <article class="card c">
+        <svg class="glyph" viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="0" width="12" height="2"/><rect x="2" y="4" width="8" height="2"/><rect x="4" y="8" width="4" height="2"/><rect x="5" y="10" width="2" height="2"/></svg>
+        <h3>Reduce-only, always</h3>
+        <p>The close is a <code>MARKET</code> order with <code>reduceOnly</code>: it can shrink or flatten your position, never open or add. The fill price is read back from the exchange.</p>
+        <span class="chip">POST /fapi/v1/order</span>
+      </article>
+      <article class="card d">
+        <svg class="glyph" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="0" width="2" height="6"/><rect x="0" y="7" width="12" height="2"/><rect x="0" y="9" width="2" height="3"/><rect x="10" y="9" width="2" height="3"/></svg>
+        <h3>A disaster stop underneath</h3>
+        <p>Arming first places a wide <code>STOP_MARKET</code> on Binance; no stop, no arm. Testnet refuses the classic endpoint (<code>-4120</code>), so it goes through the algo endpoint. It is a normal price stop and can fire on a deep wick.</p>
+        <span class="chip">POST /fapi/v1/algoOrder</span>
+      </article>
+      <article class="card e">
+        <svg class="glyph" viewBox="0 0 12 12" aria-hidden="true"><rect x="0" y="2" width="6" height="2"/><rect x="0" y="4" width="2" height="4"/><rect x="4" y="4" width="2" height="4"/><rect x="0" y="8" width="6" height="2"/><rect x="6" y="5" width="6" height="2"/><rect x="9" y="7" width="1" height="2"/><rect x="11" y="7" width="1" height="3"/></svg>
+        <h3>Your key stays home</h3>
+        <p>The backend runs where your testnet key lives. The lens pairs with a single-use code and a bearer token and never sees a key; the order client refuses any non-testnet host.</p>
+        <span class="chip">pairing code · bearer token</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap">
+    <p class="eyebrow">576 × 288 · one font · no size control</p>
+    <h2>Every state fits in <em>three lines.</em></h2>
+    <p class="lede">These 16 cards were rendered in the simulator at their longest realistic content (layout fixtures, no orders). In the live cycle every card drew exactly three lines with no wrap; the widest line ends at x = 500 of 564.</p>
+    <div class="wall">
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-05-armed.png" width="576" height="288" loading="lazy" decoding="async" alt="Armed | 1m DEMO &lt; 109,999.9 / disaster stop 104,499.9 on Binance / testnet | reduce-only | not advice"></div><figcaption>Armed</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-06-countdown-wrong-side.png" width="576" height="288" loading="lazy" decoding="async" alt="1m DEMO closes 0:14 / 109,888.8 BELOW 109,999.9 | exits at close / ━━━━━━━━━━━━━━──────  tap = skip"></div><figcaption>Countdown · wrong side</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-07-countdown-right-side.png" width="576" height="288" loading="lazy" decoding="async" alt="1m DEMO closes 0:06 / 110,012.5 ABOVE 109,999.9 | holding / ━━━━━━──────────────  tap = skip"></div><figcaption>Countdown · right side</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-08-countdown-skipped.png" width="576" height="288" loading="lazy" decoding="async" alt="1m DEMO closes 0:09 / 109,888.8 BELOW 109,999.9 | skipped / ━━━━━━━━━───────────  skipped"></div><figcaption>Skipped</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-09-grace.png" width="576" height="288" loading="lazy" decoding="async" alt="1m DEMO closes 0:00 / 109,888.8 BELOW 109,999.9 | exits at close / ────────────────────  tap = skip"></div><figcaption>Grace (1,000 ms)</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-10-reading.png" width="576" height="288" loading="lazy" decoding="async" alt="1m DEMO closed | reading close / waiting for the exchange"></div><figcaption>Reading the close</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-11-closing.png" width="576" height="288" loading="lazy" decoding="async" alt="Closing | 1m DEMO closed 109,888.8 / below 109,999.9 | sending reduce-only / testnet"></div><figcaption>Closing</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-13-closed.png" width="576" height="288" loading="lazy" decoding="async" alt="Closed 0.12345 BTC @ 109,876.5 / 1m DEMO closed 109,888.8 &lt; 109,999.9 / testnet | stop cancelled | dbl-tap = back"></div><figcaption>Closed</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-14-vetoed.png" width="576" height="288" loading="lazy" decoding="async" alt="Vetoed | stop still on exchange / still armed for next 1m DEMO close / double-tap = back"></div><figcaption>Vetoed</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-15-held.png" width="576" height="288" loading="lazy" decoding="async" alt="Bar closed above | holding / still armed for next 1m DEMO close / double-tap = back"></div><figcaption>Held (closed on the right side)</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-12-too-late.png" width="576" height="288" loading="lazy" decoding="async" alt="too late | closing / 1m DEMO closed 109,888.8 / testnet"></div><figcaption>Too late to act</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-17-closed-by-stop.png" width="576" height="288" loading="lazy" decoding="async" alt="Closed by disaster stop / check fill on Binance / rule disarmed | dbl-tap = back"></div><figcaption>Closed by the disaster stop</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-21-stop-missing.png" width="576" height="288" loading="lazy" decoding="async" alt="Stop missing on Binance / disarm, then arm again / code -2013 | dbl-tap = back"></div><figcaption>Stop missing</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-22-hedge.png" width="576" height="288" loading="lazy" decoding="async" alt="Hedge mode | switch to one-way / not armed / one-way only | dbl-tap = back"></div><figcaption>Hedge mode refused</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-28-offline.png" width="576" height="288" loading="lazy" decoding="async" alt="Offline | reconnecting / disaster stop 104,499.9 on Binance / stop was on Binance | skip unavailable"></div><figcaption>Offline</figcaption></figure>
+<figure class="wall-item"><div class="wall-lens"><img src="assets/frames/p1c-19-missed.png" width="576" height="288" loading="lazy" decoding="async" alt="No close data | stop on Binance / disaster stop 104,499.9 still live / still armed | line 109,999.9"></div><figcaption>No close data</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <div class="wrap arch-split">
+    <div>
+      <h2>Where each decision <em>lives.</em></h2>
+      <ul class="arch-list">
+        <li><b>Lens app</b>renders frames and forwards taps; holds a pairing token, never a key.</li>
+        <li><b>Backend on your machine</b>watches the kline stream, decides at the close, sends the order, manages the stop.</li>
+        <li><b>Binance Futures testnet</b>fills the reduce-only close and holds the disaster stop when everything else is down.</li>
+      </ul>
+    </div>
+    <figure class="arch-fig">
+      <a href="architecture/"><img src="assets/architecture.png" width="1920" height="1744" loading="lazy" decoding="async" alt="Close Call architecture: Even G2 glasses and lens app, a backend on your machine that decides at the candle close, Binance Futures testnet with the disaster stop"></a>
+      <figcaption><span>drawn from the code as built</span><a href="architecture/">open the full diagram →</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="honest" class="honest">
+  <div class="wrap">
+    <p class="eyebrow">Honest by design</p>
+    <h2>What we did not prove.</h2>
+    <p class="lede">Lifted from the README’s ten honest limits, word for word.</p>
+    <ul class="hq">
+      <li><blockquote><strong>Simulator only.</strong> No Even G2 / R1 hardware was available; every glasses frame here comes from the Even Hub simulator 0.9.5.</blockquote><cite>README · Honest limits #1</cite></li>
+      <li><blockquote><strong>The disaster stop is a normal price stop</strong> and can fire on a deep wick. It is what bounds the loss from a mistaken veto or a dead backend, to roughly the stop distance plus slippage (untested here: no stop fired in the evidence).</blockquote><cite>README · Honest limits #6</cite></li>
+      <li><blockquote><strong>The demo uses a 1m interval mode</strong> (same engine, 20 s countdown) so a full cycle fits on camera. It is labelled <code>1m DEMO</code> on the glasses and in the evidence. The staged breach (line set 150 USDT above the mark) is staged, and says so.</blockquote><cite>README · Honest limits #3</cite></li>
+    </ul>
+    <p class="more"><a href="https://github.com/edycutjong/closecall/blob/main/README.md#honest-limits-10">Read all ten limits →</a></p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap faq-grid">
+    <div>
+      <h2>Questions a judge would <em>ask.</em></h2>
+    </div>
+    <div class="faq">
+      <details><summary>Did you run it on real G2 glasses?</summary><p>No. No G2 or R1 hardware was available. Every frame on this page is an Even Hub simulator 0.9.5 framebuffer, driven through the simulator’s touchpad automation API. It is untested on hardware.</p></details>
+      <details><summary>Is any order mocked?</summary><p>No order on the demo path is mocked. Every file in <code>evidence/orders/</code> comes from the testnet host with an exchange order id and timestamp, or an exchange error code (evidence gate: 88 pass, 7 legacy, 0 fail). The state wall above uses layout fixtures and says so.</p></details>
+      <details><summary>What if I tap by mistake?</summary><p>That bar’s close is skipped (<code>VETOED</code>) and the next bar decides again. The disaster stop stays on Binance the whole time, so the loss is bounded by roughly the stop distance plus slippage.</p></details>
+      <details><summary>What if your server dies while armed?</summary><p>The disaster stop held by Binance still protects the position. Arming is refused unless Binance accepted that stop first.</p></details>
+      <details><summary>Why not just a stop order on Binance?</summary><p>No exchange order type triggers on a candle close. A price stop sells the touch, including a wick that closes back over your line: the 107 of 259 above.</p></details>
+      <details><summary>Where does my API key live?</summary><p>On the machine that runs the server, in an env file outside the repo. The glasses and the phone never see it; they hold a pairing token.</p></details>
+      <details><summary>Why no voice?</summary><p>Microphone input is unproven in the simulator, and a spoken instruction that moves money is a long dictation. One tap is the only interaction.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Arm it on <em>testnet.</em></h2>
+    <p>Bring your own Binance Futures testnet key, run the server, pair the simulator. Every step is in the README.</p>
+    <div class="ctas">
+      <a class="btn btn-solid" href="https://github.com/edycutjong/closecall#-getting-started">Setup in the README</a>
+      <a class="btn" href="deck/">Pitch deck</a>
+      <a class="btn" href="architecture/">Architecture</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>Close Call v0.1.0 · build ee42eec · MIT · Binance USDⓈ-M Futures testnet only · not financial advice</span>
+    <nav aria-label="Footer"><a href="https://github.com/edycutjong/closecall">GitHub</a><a href="deck/">Deck</a><a href="architecture/">Architecture</a><a href="https://github.com/edycutjong/closecall/tree/main/evidence">Evidence</a><a href="https://dorahacks.io/hackathon/even-realities/detail">Even Realities · Heads Up</a></nav>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const D = {"bar1":{"id":"bar1","boundary":1795917000000,"start":-18.0,"end":4.5,"frames":[{"t":-15.997,"src":"frames/b1-0-17.png","id":"b1-0-17","lines":["1m DEMO closes 0:17","59,202 BELOW 59,359.6 | exits at close","\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2500\u2500\u2500  tap = skip"],"at":"01:49:44.003"},{"t":-6.786,"src":"frames/b1-0-08.png","id":"b1-0-08","lines":["1m DEMO closes 0:08","59,202 BELOW 59,359.6 | exits at close","\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500  tap = skip"],"at":"01:49:53.214"},{"t":-6.274,"src":"frames/b1-skipped.png","id":"b1-skipped","lines":["1m DEMO closes 0:07","59,202 BELOW 59,359.6 | skipped","\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500  skipped"],"at":"01:49:53.726"},{"t":1.606,"src":"frames/b1-vetoed.png","id":"b1-vetoed","lines":["Vetoed | stop still on exchange","still armed for next 1m DEMO close","double-tap = back"],"at":"01:50:01.606"}],"events":[{"t":-18.0,"at":"01:49:11.116","kind":"armed","text":"Armed | 1m DEMO < 59,359.6 (disaster stop accepted)","cls":""},{"t":-6.786,"at":"01:49:53.214","kind":"tap","text":"touchpad click (simulator automation)","cls":"tap"},{"t":-6.77,"at":"01:49:53.230","kind":"veto","text":"Veto accepted | glasses (7,770 ms before the cutoff)","cls":"veto"},{"t":1.002,"at":"01:50:01.002","kind":"vetoed","text":"Vetoed | stop still on exchange","cls":"veto"}]},"bar2":{"id":"bar2","boundary":1795917060000,"start":-20.0,"end":6.0,"frames":[{"t":-18.999,"src":"frames/b2-0-20.png","id":"b2-0-20","lines":["1m DEMO closes 0:20","59,202 BELOW 59,359.6 | exits at close","\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501  tap = skip"],"at":"01:50:41.001"},{"t":-13.089,"src":"frames/b2-menu.png","id":"b2-menu","lines":["menu: Arm close rule / Disarm","countdown keeps running behind it","tap = skip"],"at":"01:50:46.911"},{"t":-12.175,"src":"frames/b2-0-13.png","id":"b2-0-13","lines":["1m DEMO closes 0:13","59,202 BELOW 59,359.6 | exits at close","\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2500\u2500\u2500\u2500\u2500\u2500\u2500  tap = skip"],"at":"01:50:47.825"},{"t":-3.483,"src":"frames/b2-0-04.png","id":"b2-0-04","lines":["1m DEMO closes 0:04","59,202 BELOW 59,359.6 | exits at close","\u2501\u2501\u2501\u2501\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500  tap = skip"],"at":"01:50:56.517"},{"t":0.213,"src":"frames/b2-0-00.png","id":"b2-0-00","lines":["1m DEMO closes 0:00","59,202 BELOW 59,359.6 | exits at close","\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500  tap = skip"],"at":"01:51:00.213"},{"t":1.087,"src":"frames/b2-closing.png","id":"b2-closing","lines":["Closing | 1m DEMO closed 59,202","below 59,359.6 | sending reduce-only","testnet"],"at":"01:51:01.087"},{"t":2.334,"src":"frames/b2-closed.png","id":"b2-closed","lines":["Closed 0.002 BTC | fill 59,200.1","1m DEMO closed 59,202 < 59,359.6","disaster stop cancelled"],"at":"01:51:02.334"}],"events":[{"t":-13.089,"at":"01:50:46.911","kind":"menu","text":"menu opened mid-countdown: clock kept, WebSocket kept","cls":""},{"t":1.017,"at":"01:51:01.017","kind":"closing","text":"Closing | 1m DEMO closed 59,202","cls":"close"},{"t":1.218,"at":"01:51:01.218","kind":"order-send","text":"POST /fapi/v1/order  SELL 0.0020 MARKET reduceOnly","cls":"close"},{"t":1.283,"at":"01:51:01.283","kind":"binance","text":"orderId 28699824914  status FILLED  executedQty 0.0020","cls":"close"},{"t":1.766,"at":"01:51:01.766","kind":"stop-cancelled","text":"disaster stop cancelled (algoOrder)","cls":""},{"t":1.767,"at":"01:51:01.767","kind":"closed","text":"Closed 0.002 BTC | fill 59,200.1","cls":"close"},{"t":5.092,"at":"01:51:05.092","kind":"audit","text":"audit | settled close agrees","cls":""}]},"chart":[["11-08 06:00",75782.3,75778.8,75792.1,1],["11-08 07:00",75778.8,75778.6,75939.4,1],["11-08 08:00",75778.6,75856.2,75869.3,0],["11-08 09:00",75856.2,75854.7,75920.2,1],["11-08 10:00",75854.7,75790.1,75870,1],["11-08 11:00",75790.1,75870,75963.1,0],["11-08 12:00",75870,75913.6,75947.9,0],["11-08 13:00",75913.6,75883.4,75895.8,2],["11-08 14:00",75883.4,75883.3,76015,1],["11-08 15:00",75883.3,75970.9,76032.9,0],["11-08 16:00",75970.9,75787.5,75787.5,2],["11-08 17:00",75787.5,75640,75736.4,2],["11-08 18:00",75640,75736.1,75893,0],["11-08 19:00",75736.1,75808.6,75898.2,0],["11-08 20:00",75808.6,75732.9,75732.9,2],["11-08 21:00",75732.9,74677.2,74677.2,2],["11-08 22:00",74677.2,74260.9,74456.4,2],["11-08 23:00",74260.9,74456.4,74789,0],["11-09 00:00",74456.4,74591.4,75220.2,0],["11-09 01:00",74591.4,74787,75150,0],["11-09 02:00",74787,75115.6,75248.8,0],["11-09 03:00",75115.6,74869.1,74869.1,2],["11-09 04:00",74869.1,74763.8,74839.8,2],["11-09 05:00",74763.8,74334.2,74469.1,2],["11-09 06:00",74334.2,74019.7,74287.4,2],["11-09 07:00",74019.7,73816.2,73816.7,2],["11-09 08:00",73816.2,73814,74536.8,1],["11-09 09:00",73814,74200,74270.1,0],["11-09 10:00",74200,74072,74158.7,2],["11-09 11:00",74072,74068.8,74375.2,1],["11-09 12:00",74068.8,74358,74895.9,0],["11-09 13:00",74358,74632.3,74730.9,0],["11-09 14:00",74632.3,74403.1,74879.9,1],["11-09 15:00",74403.1,74672.5,75500.1,0],["11-09 16:00",74672.5,74841.4,75021.6,0],["11-09 17:00",74841.4,74651.3,74758.5,2],["11-09 18:00",74651.3,74469.9,74636.5,2],["11-09 19:00",74469.9,74579.6,74870.4,0],["11-09 20:00",74579.6,74680.1,74886,0],["11-09 21:00",74680.1,74819.6,75004.1,0],["11-09 22:00",74819.6,74947.3,75214.7,0],["11-09 23:00",74947.3,75108.8,75321.6,0],["11-10 00:00",75108.8,74998.7,75035.5,2],["11-10 01:00",74998.7,74963.3,75073.5,1],["11-10 02:00",74963.3,74809.9,74843.6,2],["11-10 03:00",74809.9,74403.1,74537.5,2],["11-10 04:00",74403.1,74521.7,74760.5,0],["11-10 05:00",74521.7,74730,74815.5,0],["11-10 06:00",74730,74552.6,74627.1,2],["11-10 07:00",74552.6,74612.3,74860.4,0],["11-10 08:00",74612.3,74551.5,74691.4,1],["11-10 09:00",74551.5,74282.7,74487.9,2],["11-10 10:00",74282.7,74107.5,74213.1,2],["11-10 11:00",74107.5,74170,74370.2,0],["11-10 12:00",74170,74184.4,74362,0],["11-10 13:00",74184.4,73796.8,73830,2],["11-10 14:00",73796.8,73728.1,74291.3,1],["11-10 15:00",73728.1,73000,73211.8,2],["11-10 16:00",73000,72816.3,72879,2],["11-10 17:00",72816.3,72807,73252,1],["11-10 18:00",72807,73160.6,73442.8,0],["11-10 19:00",73160.6,73320.8,73437.6,0],["11-10 20:00",73320.8,73319.9,73746.7,1],["11-10 21:00",73319.9,73736.2,73823,0],["11-10 22:00",73736.2,73611.1,73666.4,2],["11-10 23:00",73611.1,73544.7,73762.9,1],["11-11 00:00",73544.7,73536.7,73536.7,2],["11-11 01:00",73536.7,73371.5,73601.1,1],["11-11 02:00",73371.5,73310.2,73623.3,1],["11-11 03:00",73310.2,73588.5,73740.2,0],["11-11 04:00",73588.5,73524.5,73700.9,1],["11-11 05:00",73524.5,73693.5,73895.5,0],["11-11 06:00",73693.5,73549.2,73590,2],["11-11 07:00",73549.2,73568.5,74062.8,0],["11-11 08:00",73568.5,73690,73699.6,0],["11-11 09:00",73690,73568.5,73722.7,1],["11-11 10:00",73568.5,73646.4,74016.8,0],["11-11 11:00",73646.4,73952.9,74019,0],["11-11 12:00",73952.9,73869.9,73876.1,2],["11-11 13:00",73869.9,73714.3,73784,2],["11-11 14:00",73714.3,73507.8,73545.2,2],["11-11 15:00",73507.8,73507.2,73950.3,1],["11-11 16:00",73507.2,73936.2,74242.9,0],["11-11 17:00",73936.2,74128.6,74482,0],["11-11 18:00",74128.6,74391.5,74465.1,0],["11-11 19:00",74391.5,74199.2,74364.2,2],["11-11 20:00",74199.2,74360.1,74666,0],["11-11 21:00",74360.1,74441,74441,0],["11-11 22:00",74441,73920.1,73920.1,2],["11-11 23:00",73920.1,73500.1,73987.6,1],["11-12 00:00",73500.1,73840.4,74060.2,0],["11-12 01:00",73840.4,73612.7,73652,2],["11-12 02:00",73612.7,73631.2,73785.7,0],["11-12 03:00",73631.2,73700,73771.4,0],["11-12 04:00",73700,73665.9,73736.4,1],["11-12 05:00",73665.9,73515.7,73580.5,2],["11-12 06:00",73515.7,73509,73509,2],["11-12 07:00",73509,73483,73598.4,1],["11-12 08:00",73483,73521.2,73529.5,0],["11-12 09:00",73521.2,73304.2,73458,2],["11-12 10:00",73304.2,73371.4,73420.6,0],["11-12 11:00",73371.4,72797.8,72903.3,2],["11-12 12:00",72797.8,72801,72923.9,0],["11-12 13:00",72801,72527,72533.2,2],["11-12 14:00",72527,71264.4,71559.5,2],["11-12 15:00",71264.4,71264.4,71563.4,0],["11-12 16:00",71264.4,71372,71762.6,0],["11-12 17:00",71372,71661.5,71871.7,0],["11-12 18:00",71661.5,71650.5,71725,1],["11-12 19:00",71650.5,71497.8,71659.3,1],["11-12 20:00",71497.8,71444.8,71472.7,2],["11-12 21:00",71444.8,71417.4,71566.3,1],["11-12 22:00",71417.4,71388.1,71428,1],["11-12 23:00",71388.1,71217.9,71372.7,2],["11-13 00:00",71217.9,70845.9,71101.8,2],["11-13 01:00",70845.9,70783.8,70915.1,1],["11-13 02:00",70783.8,69973.6,70285.2,2],["11-13 03:00",69973.6,68762.6,69301.2,2],["11-13 04:00",68762.6,68576.9,68576.9,2],["11-13 05:00",68576.9,68158.6,68158.7,2],["11-13 06:00",68158.6,68150.2,69041.6,1],["11-13 07:00",68150.2,68572.2,68579.4,0],["11-13 08:00",68572.2,68572.2,68712.5,0],["11-13 09:00",68572.2,68703.2,69055,0],["11-13 10:00",68703.2,69034.4,69365.8,0],["11-13 11:00",69034.4,69168.9,69290.2,0],["11-13 12:00",69168.9,69174.6,69180.4,0],["11-13 13:00",69174.6,69102.8,69542.4,1],["11-13 14:00",69102.8,68931.7,68978,2],["11-13 15:00",68931.7,68140,68781.9,2],["11-13 16:00",68140,68409.5,68650.9,0],["11-13 17:00",68409.5,68529.2,68918.3,0],["11-13 18:00",68529.2,68783.2,68972.9,0],["11-13 19:00",68783.2,68866.1,69028.7,0],["11-13 20:00",68866.1,68869.2,68881.7,0],["11-13 21:00",68869.2,68142.5,68368.4,2],["11-13 22:00",68142.5,68121,68326.7,1],["11-13 23:00",68121,67940.6,68274.3,1],["11-14 00:00",67940.6,68216.3,68335,0],["11-14 01:00",68216.3,68227.5,68316.8,0],["11-14 02:00",68227.5,67167.1,67653.8,2],["11-14 03:00",67167.1,66764.4,66769.3,2],["11-14 04:00",66764.4,66582.1,67055.8,1],["11-14 05:00",66582.1,66834.8,67165.2,0],["11-14 06:00",66834.8,67109.2,67358.8,0],["11-14 07:00",67109.2,67017.3,67131,1],["11-14 08:00",67017.3,66998.3,67005,2],["11-14 09:00",66998.3,66998.3,67369.6,0],["11-14 10:00",66998.3,67204.6,67268.7,0],["11-14 11:00",67204.6,67138.6,67262,1],["11-14 12:00",67138.6,67025.7,67025.7,2],["11-14 13:00",67025.7,66589.1,66763,2],["11-14 14:00",66589.1,65478.1,65889.8,2],["11-14 15:00",65478.1,65125.7,65642.7,1],["11-14 16:00",65125.7,65092.6,65362,1],["11-14 17:00",65092.6,65087.2,65787.6,1],["11-14 18:00",65087.2,65495.6,65506.4,0],["11-14 19:00",65495.6,65419.6,65659.9,1],["11-14 20:00",65419.6,64977.6,65267.5,2],["11-14 21:00",64977.6,64264.9,64450.3,2],["11-14 22:00",64264.9,63455.6,63487.7,2],["11-14 23:00",63455.6,63423.7,64142,1],["11-15 00:00",63423.7,63430,63471.5,0],["11-15 01:00",63430,62304.9,62636.6,2],["11-15 02:00",62304.9,62535.4,64856.2,0],["11-15 03:00",62535.4,64804.6,64852.2,0],["11-15 04:00",64804.6,64694.4,64955,1],["11-15 05:00",64694.4,64509.6,64516.9,2],["11-15 06:00",64509.6,64186,64488.6,2],["11-15 07:00",64186,63800.1,64053.8,2],["11-15 08:00",63800.1,63871.9,64801,0],["11-15 09:00",63871.9,64778,65321.2,0],["11-15 10:00",64778,65314.3,65561.7,0],["11-15 11:00",65314.3,65262.5,65422.8,1],["11-15 12:00",65262.5,65248.5,65479.3,1],["11-15 13:00",65248.5,65388.7,65470,0],["11-15 14:00",65388.7,64611.3,64871.6,2],["11-15 15:00",64611.3,64536,64717.1,1],["11-15 16:00",64536,64318.3,64674.3,1],["11-15 17:00",64318.3,64436.4,64482.7,0],["11-15 18:00",64436.4,64469,64655,0],["11-15 19:00",64469,64647.5,64952.9,0],["11-15 20:00",64647.5,64708.7,65104,0],["11-15 21:00",64708.7,64902.4,64992.6,0],["11-15 22:00",64902.4,64922.9,65192.3,0],["11-15 23:00",64922.9,64922.8,65203.2,1],["11-16 00:00",64922.8,64723.6,64931.9,1],["11-16 01:00",64723.6,64685.3,64688.2,2],["11-16 02:00",64685.3,64686.5,65128.7,0],["11-16 03:00",64686.5,64900.1,65101.1,0],["11-16 04:00",64900.1,64771.8,64779.9,2],["11-16 05:00",64771.8,64463.3,64466.1,2],["11-16 06:00",64463.3,64315.1,64694.2,1],["11-16 07:00",64315.1,64439.3,64978.7,0],["11-16 08:00",64439.3,64492.3,64492.3,0],["11-16 09:00",64492.3,64196.5,64300.9,2],["11-16 10:00",64196.5,64292.2,64518.6,0],["11-16 11:00",64292.2,64434.3,64434.3,0],["11-16 12:00",64434.3,63911.1,64105.8,2],["11-16 13:00",63911.1,64105.3,64228.8,0],["11-16 14:00",64105.3,64089.6,65203.4,1],["11-16 15:00",64089.6,64134.9,64543.6,0],["11-16 16:00",64134.9,64256.1,64816.4,0],["11-16 17:00",64256.1,64765.4,64855.6,0],["11-16 18:00",64765.4,64793.6,65032.4,0],["11-16 19:00",64793.6,64760.5,65035.9,1],["11-16 20:00",64760.5,64915.9,65038.2,0],["11-16 21:00",64915.9,64941,65268.6,0],["11-16 22:00",64941,65259.4,65320.2,0],["11-16 23:00",65259.4,64809.9,64889.4,2],["11-17 00:00",64809.9,64477.4,64611.2,2],["11-17 01:00",64477.4,64590.5,64729.1,0],["11-17 02:00",64590.5,64393.5,64476,2],["11-17 03:00",64393.5,64474,65025.2,0],["11-17 04:00",64474,64930,65033.5,0],["11-17 05:00",64930,64770,64811.2,2],["11-17 06:00",64770,64329.4,64527.3,2],["11-17 07:00",64329.4,64522.9,64683.6,0],["11-17 08:00",64522.9,64281.5,64286.6,2],["11-17 09:00",64281.5,64204.9,64330.7,1],["11-17 10:00",64204.9,64132.8,64140.5,2],["11-17 11:00",64132.8,64132.8,64871,0],["11-17 12:00",64132.8,64807.8,65033.8,0],["11-17 13:00",64807.8,64896.2,65001.1,0],["11-17 14:00",64896.2,64874.8,64971.3,1],["11-17 15:00",64874.8,63612.1,63896,2],["11-17 16:00",63612.1,63472.6,63714.8,1],["11-17 17:00",63472.6,63546.9,63790.9,0],["11-17 18:00",63546.9,63681.9,63760.8,0],["11-17 19:00",63681.9,63681.9,63764,0],["11-17 20:00",63681.9,63682,63921.8,0],["11-17 21:00",63682,63908.3,64335,0],["11-17 22:00",63908.3,64205,64726,0],["11-17 23:00",64205,64717.2,64921.1,0],["11-18 00:00",64717.2,64703.5,64795.9,1],["11-18 01:00",64703.5,64309.8,64309.8,2],["11-18 02:00",64309.8,64215.1,64308.3,2],["11-18 03:00",64215.1,64308.3,64438.8,0],["11-18 04:00",64308.3,64319.8,64395.2,0],["11-18 05:00",64319.8,64336.1,64649.2,0],["11-18 06:00",64336.1,64550.1,64621.8,0],["11-18 07:00",64550.1,64476.1,64808.8,1],["11-18 08:00",64476.1,64558.7,64607.9,0],["11-18 09:00",64558.7,64551.3,64592,1],["11-18 10:00",64551.3,64175.4,64342.3,2],["11-18 11:00",64175.4,64140.9,64246,1],["11-18 12:00",64140.9,63984.7,64069.6,2],["11-18 13:00",63984.7,63911.9,63911.9,2],["11-18 14:00",63911.9,63168,63600.1,2],["11-18 15:00",63168,63055.5,63176.8,1],["11-18 16:00",63055.5,62304.3,62552.4,2],["11-18 17:00",62304.3,62550.3,63068.1,0],["11-18 18:00",62550.3,63064.2,63176.2,0],["11-18 19:00",63064.2,62624.1,62750.1,2],["11-18 20:00",62624.1,62481.6,62547.9,2],["11-18 21:00",62481.6,62308,62308,2],["11-18 22:00",62308,62187,62250,2],["11-18 23:00",62187,62225.9,63037.3,0],["11-19 00:00",62225.9,62665.3,63169.3,0],["11-19 01:00",62665.3,62519.7,62829.9,1],["11-19 02:00",62519.7,62583.1,62583.1,0],["11-19 03:00",62583.1,62444.7,63134.8,1],["11-19 04:00",62444.7,63073.7,63547,0],["11-19 05:00",63073.7,63295,63315.9,0],["11-19 06:00",63295,63295,63608,0],["11-19 07:00",63295,63553.5,63702.4,0],["11-19 08:00",63553.5,63574.8,63675.6,0],["11-19 09:00",63574.8,63654,63835,0],["11-19 10:00",63654,63785.1,63789.8,0],["11-19 11:00",63785.1,63714.2,63937.3,1],["11-19 12:00",63714.2,63682.9,63858,1],["11-19 13:00",63682.9,63668.4,63987,1],["11-19 14:00",63668.4,63570.9,63676.9,1],["11-19 15:00",63570.9,62865.7,63066.5,2],["11-19 16:00",62865.7,62838,62838,2],["11-19 17:00",62838,62269,62744.5,2],["11-19 18:00",62269,62675.6,62918.5,0],["11-19 19:00",62675.6,62309.5,62367.5,2],["11-19 20:00",62309.5,61975.5,62065,2],["11-19 21:00",61975.5,61469.9,61522,2],["11-19 22:00",61469.9,61517.3,62210,0],["11-19 23:00",61517.3,61757.2,61976.8,0],["11-20 00:00",61757.2,61947.9,62028.4,0],["11-20 01:00",61947.9,61700,61700,2],["11-20 02:00",61700,61337.6,62253.5,1],["11-20 03:00",61337.6,61814.4,62126.2,0],["11-20 04:00",61814.4,61426.4,61518.7,2],["11-20 05:00",61426.4,61455.3,61864.2,0],["11-20 06:00",61455.3,61779.2,61965.7,0],["11-20 07:00",61779.2,61565,61822.4,1],["11-20 08:00",61565,61750,61796.2,0],["11-20 09:00",61750,61572.8,61653.7,2],["11-20 10:00",61572.8,61634,62025.1,0],["11-20 11:00",61634,61751.3,61795.1,0],["11-20 12:00",61751.3,61433.2,61563.7,2],["11-20 13:00",61433.2,61405.4,61848.9,1],["11-20 14:00",61405.4,61396.8,61648.9,1],["11-20 15:00",61396.8,59506.2,59564.2,2],["11-20 16:00",59506.2,59100.1,59471,2],["11-20 17:00",59100.1,58959.8,59067.8,2],["11-20 18:00",58959.8,58405.7,58420.1,2],["11-20 19:00",58405.7,57967.3,58586.5,1],["11-20 20:00",57967.3,58201.6,58356.3,0],["11-20 21:00",58201.6,58195.2,58991.1,1],["11-20 22:00",58195.2,58922.1,59131.8,0],["11-20 23:00",58922.1,58858.9,58871.2,2],["11-21 00:00",58858.9,58860,59016.2,0],["11-21 01:00",58860,58932.1,58979.9,0],["11-21 02:00",58932.1,58604.4,58604.4,2],["11-21 03:00",58604.4,50000,56682.2,2],["11-21 04:00",50000,50000,56273.7,0],["11-21 05:00",50000,55769.9,55770.7,0],["11-21 06:00",55769.9,55463.6,57938.4,1],["11-21 07:00",55463.6,57673.8,57964.9,0],["11-21 08:00",57673.8,57374.6,57828.2,1],["11-21 09:00",57374.6,57818.9,57991.5,0],["11-21 10:00",57818.9,57832.1,57938.2,0],["11-21 11:00",57832.1,57842.8,58177.6,0],["11-21 12:00",57842.8,58125.7,58819.5,0],["11-21 13:00",58125.7,58814,60460.7,0],["11-21 14:00",58814,60224.4,60317.2,0],["11-21 15:00",60224.4,59811.8,59887.2,2],["11-21 16:00",59811.8,59801.6,60015.3,1],["11-21 17:00",59801.6,59983.3,60052.2,0],["11-21 18:00",59983.3,60050.6,60114,0],["11-21 19:00",60050.6,60114,60353.3,0],["11-21 20:00",60114,60289.2,60413,0],["11-21 21:00",60289.2,60368.3,60442.3,0],["11-21 22:00",60368.3,60114,60119.6,2],["11-21 23:00",60114,60104.2,60188.7,1],["11-22 00:00",60104.2,60176.3,60186.1,0],["11-22 01:00",60176.3,60008.1,60096.6,2],["11-22 02:00",60008.1,59524,59573.8,2],["11-22 03:00",59524,59161.9,59345.7,2],["11-22 04:00",59161.9,59207.4,59304.6,0],["11-22 05:00",59207.4,58780.1,58924.2,2],["11-22 06:00",58780.1,58923.3,59141.8,0],["11-22 07:00",58923.3,59028,59145.1,0],["11-22 08:00",59028,59080.4,59761.8,0],["11-22 09:00",59080.4,59680,60487.5,0],["11-22 10:00",59680,60165,60897.3,0],["11-22 11:00",60165,60842.5,61057,0],["11-22 12:00",60842.5,60559.9,60817.2,2],["11-22 13:00",60559.9,60608.7,60702.5,0],["11-22 14:00",60608.7,60613.2,60943.2,0],["11-22 15:00",60613.2,60744.2,60863.6,0],["11-22 16:00",60744.2,60863.3,61236,0],["11-22 17:00",60863.3,60781.1,60810.4,2],["11-22 18:00",60781.1,60625.5,60752.9,2],["11-22 19:00",60625.5,60635.1,60710.6,0],["11-22 20:00",60635.1,60576,60890.3,1],["11-22 21:00",60576,60858.5,60930.4,0],["11-22 22:00",60858.5,60774.5,61007.6,1],["11-22 23:00",60774.5,60826.9,61208,0],["11-23 00:00",60826.9,61145.6,61273.9,0],["11-23 01:00",61145.6,60870.7,60870.7,2],["11-23 02:00",60870.7,60447.5,60577.3,2],["11-23 03:00",60447.5,60577.2,61266.9,0],["11-23 04:00",60577.2,61065.3,61249.5,0],["11-23 05:00",61065.3,61140.4,61656.4,0],["11-23 06:00",61140.4,61415.1,61478.1,0],["11-23 07:00",61415.1,61447.6,61450.7,0],["11-23 08:00",61447.6,61168.8,61469,1],["11-23 09:00",61168.8,61287.3,61403.2,0],["11-23 10:00",61287.3,61313.4,61408.9,0],["11-23 11:00",61313.4,61299.9,61402.2,1],["11-23 12:00",61299.9,61166.1,61266.2,2],["11-23 13:00",61166.1,61170.2,61768.7,0],["11-23 14:00",61170.2,61151.7,62886.8,1],["11-23 15:00",61151.7,62703.9,62829.5,0],["11-23 16:00",62703.9,62027.8,62192.4,2],["11-23 17:00",62027.8,61151.7,61662.1,2],["11-23 18:00",61151.7,61326.2,61364.6,0],["11-23 19:00",61326.2,61072.8,61238,2],["11-23 20:00",61072.8,61058.1,61249.3,1],["11-23 21:00",61058.1,61097.2,61268.3,0],["11-23 22:00",61097.2,61091,61203,1],["11-23 23:00",61091,61164.1,61269.2,0],["11-24 00:00",61164.1,61091,61265.8,1],["11-24 01:00",61091,61174.1,61174.1,0],["11-24 02:00",61174.1,60080.7,60093.2,2],["11-24 03:00",60080.7,59498.9,60308.3,1],["11-24 04:00",59498.9,60281.4,60358.1,0],["11-24 05:00",60281.4,60329.3,60560,0],["11-24 06:00",60329.3,60358.1,60503.7,0],["11-24 07:00",60358.1,60343.9,60385.3,1],["11-24 08:00",60343.9,60103.1,60221.3,2],["11-24 09:00",60103.1,59825.1,59994.9,2],["11-24 10:00",59825.1,59451,59705.6,2],["11-24 11:00",59451,59606,60412.9,0],["11-24 12:00",59606,60201,60400,0],["11-24 13:00",60201,59842.7,59995.9,2],["11-24 14:00",59842.7,59995.9,60400,0],["11-24 15:00",59995.9,59742.6,59792.7,2],["11-24 16:00",59742.6,59431,59504.1,2],["11-24 17:00",59431,59383.8,60005.3,1],["11-24 18:00",59383.8,59891.5,59929,0],["11-24 19:00",59891.5,59663.5,59663.5,2],["11-24 20:00",59663.5,59482.5,59753.8,1],["11-24 21:00",59482.5,59688.4,59856.4,0],["11-24 22:00",59688.4,59842.9,59966.6,0],["11-24 23:00",59842.9,59755.9,59794,2],["11-25 00:00",59755.9,59482.5,59608.8,2],["11-25 01:00",59482.5,59202.1,59263.4,2],["11-25 02:00",59202.1,59002.1,59207.2,1],["11-25 03:00",59002.1,59138.1,59357.3,0],["11-25 04:00",59138.1,58996.6,59195,1],["11-25 05:00",58996.6,58991.2,59155.2,1],["11-25 06:00",58991.2,58993.4,59208.6,0],["11-25 07:00",58993.4,58652.9,58773.7,2],["11-25 08:00",58652.9,58722.1,59358,0],["11-25 09:00",58722.1,58810.7,59029.8,0],["11-25 10:00",58810.7,58800,58928.1,1],["11-25 11:00",58800,58477.5,58617.6,2],["11-25 12:00",58477.5,58482.4,58716.3,0],["11-25 13:00",58482.4,58117.6,58117.6,2],["11-25 14:00",58117.6,57461.2,58081.4,2],["11-25 15:00",57461.2,57742.4,58329.4,0],["11-25 16:00",57742.4,58134.3,58440.7,0],["11-25 17:00",58134.3,58354.8,59586.7,0],["11-25 18:00",58354.8,59514.2,59722.8,0],["11-25 19:00",59514.2,59698.5,59893.8,0],["11-25 20:00",59698.5,59863.8,60288.4,0],["11-25 21:00",59863.8,60190.1,60249.1,0],["11-25 22:00",60190.1,60035,60086.9,2],["11-25 23:00",60035,59994.1,60429.9,1],["11-26 00:00",59994.1,60371.8,60504,0],["11-26 01:00",60371.8,60497.2,60834,0],["11-26 02:00",60497.2,60716.2,60716.2,0],["11-26 03:00",60716.2,60650.3,60751,1],["11-26 04:00",60650.3,60748.7,60931,0],["11-26 05:00",60748.7,60775.1,60781.3,0],["11-26 06:00",60775.1,60415.2,60544.4,2],["11-26 07:00",60415.2,60459.1,60509.3,0],["11-26 08:00",60459.1,60509.3,60907.7,0],["11-26 09:00",60509.3,60743.3,60890.1,0],["11-26 10:00",60743.3,60491.5,60500.2,2],["11-26 11:00",60491.5,60478.3,60689.1,1],["11-26 12:00",60478.3,60586.5,60855.9,0],["11-26 13:00",60586.5,60790.9,60846.1,0],["11-26 14:00",60790.9,60719.8,60739.5,2],["11-26 15:00",60719.8,60207.7,60599,2],["11-26 16:00",60207.7,60385.5,60508,0],["11-26 17:00",60385.5,60412.4,60499.2,0],["11-26 18:00",60412.4,60483.1,60496.9,0],["11-26 19:00",60483.1,60472,60678.7,1],["11-26 20:00",60472,60662.6,60742.3,0],["11-26 21:00",60662.6,60742.3,60810,0],["11-26 22:00",60742.3,60483.3,60523.5,2],["11-26 23:00",60483.3,60408.7,60535.8,1],["11-27 00:00",60408.7,60494.1,60667,0],["11-27 01:00",60494.1,60625.3,60682.1,0],["11-27 02:00",60625.3,60681.1,61299.9,0],["11-27 03:00",60681.1,61297.8,61388.1,0],["11-27 04:00",61297.8,61352.6,61422.7,0],["11-27 05:00",61352.6,61422.7,61697,0],["11-27 06:00",61422.7,61676.9,61690.4,0],["11-27 07:00",61676.9,61556,61645.9,2],["11-27 08:00",61556,61639.4,61720.3,0],["11-27 09:00",61639.4,61593.7,61606.1,2],["11-27 10:00",61593.7,61579.4,61634.1,1],["11-27 11:00",61579.4,61474.5,61636.5,1],["11-27 12:00",61474.5,61435.4,61522.1,1],["11-27 13:00",61435.4,61356.9,61474.6,1],["11-27 14:00",61356.9,59812,60107,2],["11-27 15:00",59812,58948.3,60068,1],["11-27 16:00",58948.3,59918.4,59980.1,0],["11-27 17:00",59918.4,59533.8,59789.6,2],["11-27 18:00",59533.8,59728.2,59889.2,0],["11-27 19:00",59728.2,59820.8,59884.5,0],["11-27 20:00",59820.8,59720.6,59802,2],["11-27 21:00",59720.6,59758.8,59769.3,0],["11-27 22:00",59758.8,59661.9,59722,2],["11-27 23:00",59661.9,59722,59886,0],["11-28 00:00",59722,59839.3,59904.5,0],["11-28 01:00",59839.3,59817.5,60158.7,1],["11-28 02:00",59817.5,59927,59940.1,0],["11-28 03:00",59927,59903.8,60000.1,1],["11-28 04:00",59903.8,59962.3,59968,0],["11-28 05:00",59962.3,59714,59714,2],["11-28 06:00",59714,59671.9,59737.6,1],["11-28 07:00",59671.9,59475.1,59825.5,1],["11-28 08:00",59475.1,59515.2,59550.8,0],["11-28 09:00",59515.2,59517,59563,0],["11-28 10:00",59517,59187.7,59239.1,2],["11-28 11:00",59187.7,59149.1,59202.9,1],["11-28 12:00",59149.1,59196.1,59196.1,0],["11-28 13:00",59196.1,58978.5,59075.1,2],["11-28 14:00",58978.5,59070,59287.2,0],["11-28 15:00",59070,59207.9,59446.1,0],["11-28 16:00",59207.9,59382.9,59565,0],["11-28 17:00",59382.9,59381.2,59381.7,2],["11-28 18:00",59381.2,59359.8,59455.2,1],["11-28 19:00",59359.8,59264.6,59318.5,2],["11-28 20:00",59264.6,59230.5,59290.3,1],["11-28 21:00",59230.5,59161.2,59228.4,2],["11-28 22:00",59161.2,59228.4,59391.9,0],["11-28 23:00",59228.4,59345.1,59345.1,0],["11-29 00:00",59345.1,59164.7,59204.2,2],["11-29 01:00",59164.7,59118.6,59202,1]]};
+  const root = document.documentElement;
+  root.classList.add('js');
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s, el = document) => el.querySelector(s);
+  const fmtT = t => (t < 0 ? 'T−' : 'T+') + Math.abs(t).toFixed(2).padStart(5, '0') + 's';
+  const frameAt = (bar, t) => { let cur = bar.frames[0]; for (const f of bar.frames) if (f.t <= t) cur = f; return cur; };
+  const lastEv = (bar, t) => { let cur = null; for (const e of bar.events) if (e.t <= t) cur = e; return cur; };
+  // preload every frame so swaps are instant, as on the display
+  for (const b of [D.bar1, D.bar2]) for (const f of b.frames) { const i = new Image(); i.src = 'assets/' + f.src; }
+  const setLines = (ul, lines) => { if (ul) ul.innerHTML = lines.map(l => '<li>' + l.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</li>').join(''); };
+
+  /* ---------- hero: bar 2 replayed at the real capture offsets, looping */
+  const hero = $('#top'), hImg = $('#hero-frame'), hTc = $('#hero-tc'), hEv = $('#hero-ev'), hLines = $('#hero-lines'), ruler = $('#ruler');
+  for (let i = 0; i < 60; i++) { const s = document.createElement('span'); s.className = 'tick' + (i >= 40 ? ' win' : ''); ruler.appendChild(s); }
+  const ticks = ruler.querySelectorAll('.tick');
+  const B2 = D.bar2, hStart = B2.frames[0].t, hEnd = B2.end, hHold = 2.6;
+  let hSrc = '';
+  function heroRender(t) {
+    const f = frameAt(B2, t);
+    if (f.src !== hSrc) { hImg.src = 'assets/' + f.src; hImg.alt = f.lines.join(' / '); setLines(hLines, f.lines); hSrc = f.src; }
+    hTc.textContent = fmtT(t);
+    const e = lastEv(B2, t);
+    hEv.textContent = e ? e.at + 'Z ' + e.kind + ' · ' + e.text : 'armed · counting down to the close';
+    const sec = 60 + t;
+    ticks.forEach((k, i) => k.classList.toggle('on', i < sec && i >= 40));
+    hero.classList.toggle('open', t < 0);
+  }
+  addEventListener('load', () => setTimeout(() => hero.classList.add('settled'), 1500));
+  if (!RM) {
+    let t0 = performance.now(), raf = 0, visible = true;
+    const loop = now => {
+      const span = hEnd - hStart + hHold;
+      let t = hStart + ((now - t0) / 1000) % span;
+      if (t > hEnd) t = hEnd;
+      heroRender(t);
+      raf = visible ? requestAnimationFrame(loop) : 0;
+    };
+    new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(loop);
+    }).observe(hero);
+    raf = requestAnimationFrame(loop);
+  } else heroRender(hEnd);
+
+  /* ---------- player: both bars, terminal lines appear at their real offsets */
+  const P = {
+    img: $('#p-frame'), lines: $('#p-lines'), label: $('#p-label'), tc: $('#p-tc'), range: $('#p-range'), fill: $('#p-fill'),
+    zero: $('#p-zero'), track: $('#p-track'), play: $('#p-play'), order: $('#order'),
+    bar: D.bar2, t: D.bar2.end, playing: false, raf: 0, src: ''
+  };
+  const terms = { bar1: $('#term-bar1'), bar2: $('#term-bar2') };
+  const facts = { bar1: $('#facts-bar1'), bar2: $('#facts-bar2') };
+  const tabs = document.querySelectorAll('.tab');
+  const frac = t => (t - P.bar.start) / (P.bar.end - P.bar.start);
+  function marks() {
+    P.track.querySelectorAll('.scrub-mark').forEach(m => m.remove());
+    const add = (t, cls) => { const m = document.createElement('span'); m.className = 'scrub-mark ' + cls; m.style.left = (frac(t) * 100) + '%'; P.track.appendChild(m); };
+    P.bar.frames.forEach(f => add(f.t, 'f'));
+    P.bar.events.forEach(e => add(e.t, 'e ' + (e.cls || '')));
+    P.zero.style.left = (frac(0) * 100) + '%';
+  }
+  function pRender(t) {
+    P.t = t;
+    const f = frameAt(P.bar, t);
+    if (f.src !== P.src) { P.img.src = 'assets/' + f.src; P.img.alt = f.lines.join(' / '); setLines(P.lines, f.lines); P.src = f.src; }
+    const lis = terms[P.bar.id].querySelectorAll('li');
+    let nowLi = null;
+    lis.forEach(li => { const pend = +li.dataset.t > t + 1e-6; li.classList.toggle('pending', pend); li.classList.remove('now'); if (!pend) nowLi = li; });
+    if (nowLi) nowLi.classList.add('now');
+    P.order.style.opacity = P.bar.id === 'bar2' ? (t >= D.bar2.events.find(e => e.kind === 'binance').t ? 1 : .16) : 0;
+    const p = Math.max(0, Math.min(1, frac(t)));
+    P.fill.style.width = (p * 100) + '%';
+    P.range.value = Math.round(p * 1000);
+    P.tc.textContent = fmtT(t);
+  }
+  function select(id, autoplay) {
+    P.bar = D[id];
+    tabs.forEach(b => b.setAttribute('aria-selected', String(b.dataset.bar === id)));
+    for (const k of ['bar1', 'bar2']) { terms[k].hidden = k !== id; facts[k].hidden = k !== id; }
+    P.order.hidden = id !== 'bar2';
+    P.label.textContent = id === 'bar1' ? 'bar 1 · 01:49 UTC · 1m DEMO' : 'bar 2 · 01:50 UTC · 1m DEMO';
+    P.src = '';
+    marks();
+    if (autoplay && !RM) play(); else { stop(); pRender(P.bar.end); }
+  }
+  function stop() { P.playing = false; cancelAnimationFrame(P.raf); P.play.textContent = 'Replay'; }
+  function play(from) {
+    stop();
+    P.playing = true; P.play.textContent = 'Pause';
+    const t0 = performance.now(), s = from ?? P.bar.start;
+    const step = now => {
+      const t = s + (now - t0) / 1000;
+      if (t >= P.bar.end) { pRender(P.bar.end); stop(); return; }
+      pRender(t); P.raf = requestAnimationFrame(step);
+    };
+    P.raf = requestAnimationFrame(step);
+  }
+  tabs.forEach(b => b.addEventListener('click', () => select(b.dataset.bar, true)));
+  tabs.forEach(b => b.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const o = [...tabs].find(x => x !== b); o.focus(); select(o.dataset.bar, false); }
+  }));
+  P.play.addEventListener('click', () => { if (P.playing) stop(); else play(P.t >= P.bar.end - 0.01 ? undefined : P.t); });
+  P.range.addEventListener('input', () => { stop(); pRender(P.bar.start + (P.range.value / 1000) * (P.bar.end - P.bar.start)); });
+  marks(); pRender(P.bar.end);
+  if (!RM) {
+    let played = false;
+    new IntersectionObserver(([en], ob) => { if (en.isIntersecting && !played) { played = true; ob.disconnect(); play(); } }, { threshold: .55 }).observe($('#player'));
+  }
+
+  /* ---------- count-ups (final value is already in the markup) */
+  if (!RM) {
+    const io = new IntersectionObserver(ens => ens.forEach(en => {
+      if (!en.isIntersecting) return; io.unobserve(en.target);
+      const el = en.target, to = parseFloat(el.dataset.to), dec = +(el.dataset.dec || 0), t0 = performance.now(), dur = 1300;
+      const step = now => { const k = Math.min(1, (now - t0) / dur), v = to * (1 - Math.pow(1 - k, 3)); el.textContent = v.toFixed(dec); if (k < 1) requestAnimationFrame(step); else el.textContent = to.toFixed(dec); };
+      requestAnimationFrame(step);
+    }), { threshold: .6 });
+    document.querySelectorAll('.cu').forEach(el => io.observe(el));
+  }
+
+  /* ---------- wick ledger tooltip */
+  const box = $('#wedge'), tip = $('#w-tip'), cur = $('#w-cursor');
+  const verdict = ['never touched the line', '<span class="v1">wick only: a plain stop sells, Close Call holds</span>', '<span class="v2">closed below: both rules exit</span>'];
+  const num = v => v.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  box.addEventListener('pointermove', e => {
+    const svg = [...box.querySelectorAll('svg')].find(s => s.getBoundingClientRect().width > 0);
+    if (!svg) return;
+    const r = svg.getBoundingClientRect(), b = box.getBoundingClientRect();
+    const rows = svg.classList.contains('wedge-week') ? D.chart.slice(-168) : D.chart;
+    const i = Math.max(0, Math.min(rows.length - 1, Math.floor((e.clientX - r.left) / r.width * rows.length)));
+    const [t, line, low, close, k] = rows[i];
+    tip.innerHTML = '<b>' + t + ' UTC</b><br>line ' + num(line) + ' · low ' + num(low) + ' · close ' + num(close) + '<br>' + verdict[k];
+    const x = r.left - b.left + (i + .5) / rows.length * r.width;
+    cur.style.left = x + 'px';
+    tip.style.left = Math.min(b.width - tip.offsetWidth - 8, Math.max(8, x + 12)) + 'px';
+    tip.style.top = '18px';
+    box.classList.add('hover');
+  });
+  box.addEventListener('pointerleave', () => box.classList.remove('hover'));
+
+  addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d => d.open = true));
+})();
+</script>
+</body>
+</html>
