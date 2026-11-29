@@ -1,0 +1,248 @@
+{
+  "what": "Close Call live engine cycle on Binance Futures TESTNET, 1m DEMO, mode=force-rest; breach STAGED (line 150 USDT above mark)",
+  "host": "https://testnet.binancefuture.com",
+  "mode": "force-rest",
+  "klineSource": "REST fallback only (WebSocket disabled): last aggTrade before the boundary, two equal reads",
+  "open": {
+    "orderId": 28699781503,
+    "avgPrice": 59213.5,
+    "exchangeTime": 1795913935831
+  },
+  "rule": {
+    "id": "bf89cc8ab0",
+    "line": 59360.5,
+    "interval": "1m",
+    "stopPrice": 58470,
+    "stopEndpoint": "algoOrder",
+    "stopId": 1000000306996050,
+    "stopAttempts": [
+      {
+        "endpoint": "POST /fapi/v1/order",
+        "ok": false,
+        "code": -4120,
+        "msg": "Order type not supported for this endpoint. Please use the Algo Order API endpoints instead."
+      },
+      {
+        "endpoint": "POST /fapi/v1/algoOrder",
+        "ok": true,
+        "id": 1000000306996050
+      }
+    ]
+  },
+  "veto": null,
+  "result": {
+    "kind": "closed",
+    "text": "Closed 0.002 BTC | fill 59,200",
+    "data": {
+      "kind": "closed",
+      "qty": 0.002,
+      "avgPrice": 59200,
+      "orderId": 28699782368,
+      "clientOrderId": "cc-bf89cc8ab0-1795913940000",
+      "exchangeTime": 1795914005407,
+      "stopCancelled": true,
+      "close": 59204.2,
+      "line": 59360.5,
+      "boundary": 1795914000000,
+      "graceEnd": 1795914001000,
+      "kxSeenAt": null,
+      "decisionSource": "rest",
+      "sendAt": 1795914005193,
+      "doneAt": 1795914005831,
+      "boundaryToOrderAcceptedMs": 5407
+    }
+  },
+  "positionAfter": 0,
+  "events": [
+    {
+      "at": 1795913943415,
+      "kind": "armed",
+      "text": "Armed | 1m DEMO < 59,360.5",
+      "data": {
+        "via": "phone",
+        "ruleId": "bf89cc8ab0",
+        "stopPrice": 58470,
+        "stopEndpoint": "algoOrder",
+        "stopId": 1000000306996050,
+        "attempts": [
+          {
+            "endpoint": "POST /fapi/v1/order",
+            "ok": false,
+            "code": -4120,
+            "msg": "Order type not supported for this endpoint. Please use the Algo Order API endpoints instead."
+          },
+          {
+            "endpoint": "POST /fapi/v1/algoOrder",
+            "ok": true,
+            "id": 1000000306996050
+          }
+        ]
+      }
+    },
+    {
+      "at": 1795914005832,
+      "kind": "closed",
+      "text": "Closed 0.002 BTC | fill 59,200",
+      "data": {
+        "kind": "closed",
+        "qty": 0.002,
+        "avgPrice": 59200,
+        "orderId": 28699782368,
+        "clientOrderId": "cc-bf89cc8ab0-1795913940000",
+        "exchangeTime": 1795914005407,
+        "stopCancelled": true,
+        "close": 59204.2,
+        "line": 59360.5,
+        "boundary": 1795914000000,
+        "graceEnd": 1795914001000,
+        "kxSeenAt": null,
+        "decisionSource": "rest",
+        "sendAt": 1795914005193,
+        "doneAt": 1795914005831,
+        "boundaryToOrderAcceptedMs": 5407
+      }
+    }
+  ],
+  "countdownFrames": [
+    {
+      "at": 1795913935879,
+      "phase": "none",
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913980040,
+      "phase": "countdown",
+      "secsLeft": 20,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913981044,
+      "phase": "countdown",
+      "secsLeft": 19,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913982047,
+      "phase": "countdown",
+      "secsLeft": 18,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913983050,
+      "phase": "countdown",
+      "secsLeft": 17,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913984052,
+      "phase": "countdown",
+      "secsLeft": 16,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913985054,
+      "phase": "countdown",
+      "secsLeft": 15,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913986058,
+      "phase": "countdown",
+      "secsLeft": 14,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913987063,
+      "phase": "countdown",
+      "secsLeft": 13,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913988067,
+      "phase": "countdown",
+      "secsLeft": 12,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913989070,
+      "phase": "countdown",
+      "secsLeft": 11,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913990073,
+      "phase": "countdown",
+      "secsLeft": 10,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913991077,
+      "phase": "countdown",
+      "secsLeft": 9,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913992080,
+      "phase": "countdown",
+      "secsLeft": 8,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913993082,
+      "phase": "countdown",
+      "secsLeft": 7,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913994084,
+      "phase": "countdown",
+      "secsLeft": 6,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913995088,
+      "phase": "countdown",
+      "secsLeft": 5,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913996091,
+      "phase": "countdown",
+      "secsLeft": 4,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913997095,
+      "phase": "countdown",
+      "secsLeft": 3,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913998099,
+      "phase": "countdown",
+      "secsLeft": 2,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795913999102,
+      "phase": "countdown",
+      "secsLeft": 1,
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795914000105,
+      "phase": "grace",
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795914001108,
+      "phase": "reading",
+      "price": 59208.58759058
+    },
+    {
+      "at": 1795914005878,
+      "phase": "none",
+      "price": 59208.58759058
+    }
+  ]
+}

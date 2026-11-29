@@ -1,0 +1,315 @@
+{
+  "what": "Testnet REST kline row settling time vs k.x close (1m). limit2Close = /fapi/v1/klines?limit=2 row; startTimeClose = ?startTime=<open>&limit=1; settled = re-read at boundary + 65 s",
+  "symbol": "BTCUSDT",
+  "bars": 6,
+  "kxEqualsSettled": 6,
+  "generatedAt": "2026-11-29T00:58:05.105Z",
+  "rows": [
+    {
+      "openTimeUtc": "2026-11-29T00:51:00.000Z",
+      "openTime": 1795913460000,
+      "kxClose": 59200.4,
+      "kxLatencyMs": 986,
+      "reads": [
+        {
+          "offsetMs": 1000,
+          "limit2Close": 59200.4,
+          "startTimeClose": 59200.4
+        },
+        {
+          "offsetMs": 2000,
+          "limit2Close": 59200.4,
+          "startTimeClose": 59200.4
+        },
+        {
+          "offsetMs": 3000,
+          "limit2Close": 59200.4,
+          "startTimeClose": 59200.4
+        },
+        {
+          "offsetMs": 5000,
+          "limit2Close": 59200.4,
+          "startTimeClose": 59200.4
+        },
+        {
+          "offsetMs": 8000,
+          "limit2Close": 59200.4,
+          "startTimeClose": 59200.4
+        },
+        {
+          "offsetMs": 13000,
+          "limit2Close": 59200.4,
+          "startTimeClose": 59200.4
+        },
+        {
+          "offsetMs": 21000,
+          "limit2Close": 59200.4,
+          "startTimeClose": 59200.4
+        },
+        {
+          "offsetMs": 34000,
+          "limit2Close": 59200.4,
+          "startTimeClose": 59200.4
+        }
+      ],
+      "settledClose": 59200.4,
+      "kxEqualsSettled": true,
+      "firstSettledOffsetMs": 1000
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:52:00.000Z",
+      "openTime": 1795913520000,
+      "kxClose": 59191.2,
+      "kxLatencyMs": 310,
+      "reads": [
+        {
+          "offsetMs": 1000,
+          "limit2Close": 59192,
+          "startTimeClose": 59192
+        },
+        {
+          "offsetMs": 2000,
+          "limit2Close": 59191.2,
+          "startTimeClose": 59191.2
+        },
+        {
+          "offsetMs": 3000,
+          "limit2Close": 59191.2,
+          "startTimeClose": 59191.2
+        },
+        {
+          "offsetMs": 5000,
+          "limit2Close": 59191.2,
+          "startTimeClose": 59191.2
+        },
+        {
+          "offsetMs": 8000,
+          "limit2Close": 59191.2,
+          "startTimeClose": 59191.2
+        },
+        {
+          "offsetMs": 13000,
+          "limit2Close": 59191.2,
+          "startTimeClose": 59191.2
+        },
+        {
+          "offsetMs": 21000,
+          "limit2Close": 59191.2,
+          "startTimeClose": 59191.2
+        },
+        {
+          "offsetMs": 34000,
+          "limit2Close": 59191.2,
+          "startTimeClose": 59191.2
+        }
+      ],
+      "settledClose": 59191.2,
+      "kxEqualsSettled": true,
+      "firstSettledOffsetMs": 2000
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:53:00.000Z",
+      "openTime": 1795913580000,
+      "kxClose": 59205.2,
+      "kxLatencyMs": 1508,
+      "reads": [
+        {
+          "offsetMs": 1000,
+          "limit2Close": 59213.5,
+          "startTimeClose": 59213.5
+        },
+        {
+          "offsetMs": 2000,
+          "limit2Close": 59213.5,
+          "startTimeClose": 59213.5
+        },
+        {
+          "offsetMs": 3000,
+          "limit2Close": 59213.5,
+          "startTimeClose": 59213.5
+        },
+        {
+          "offsetMs": 5000,
+          "limit2Close": 59213.5,
+          "startTimeClose": 59213.5
+        },
+        {
+          "offsetMs": 8000,
+          "limit2Close": 59213.5,
+          "startTimeClose": 59213.5
+        },
+        {
+          "offsetMs": 13000,
+          "limit2Close": 59205.2,
+          "startTimeClose": 59205.2
+        },
+        {
+          "offsetMs": 21000,
+          "limit2Close": 59205.2,
+          "startTimeClose": 59205.2
+        },
+        {
+          "offsetMs": 34000,
+          "limit2Close": 59205.2,
+          "startTimeClose": 59205.2
+        }
+      ],
+      "settledClose": 59205.2,
+      "kxEqualsSettled": true,
+      "firstSettledOffsetMs": 13000
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:54:00.000Z",
+      "openTime": 1795913640000,
+      "kxClose": 59204,
+      "kxLatencyMs": 624,
+      "reads": [
+        {
+          "offsetMs": 1000,
+          "limit2Close": 59204,
+          "startTimeClose": 59204
+        },
+        {
+          "offsetMs": 2000,
+          "limit2Close": 59204,
+          "startTimeClose": 59204
+        },
+        {
+          "offsetMs": 3000,
+          "limit2Close": 59204,
+          "startTimeClose": 59204
+        },
+        {
+          "offsetMs": 5000,
+          "limit2Close": 59204,
+          "startTimeClose": 59204
+        },
+        {
+          "offsetMs": 8000,
+          "limit2Close": 59204,
+          "startTimeClose": 59204
+        },
+        {
+          "offsetMs": 13000,
+          "limit2Close": 59204,
+          "startTimeClose": 59204
+        },
+        {
+          "offsetMs": 21000,
+          "limit2Close": 59204,
+          "startTimeClose": 59204
+        },
+        {
+          "offsetMs": 34000,
+          "limit2Close": 59204,
+          "startTimeClose": 59204
+        }
+      ],
+      "settledClose": 59204,
+      "kxEqualsSettled": true,
+      "firstSettledOffsetMs": 1000
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:55:00.000Z",
+      "openTime": 1795913700000,
+      "kxClose": 59194.2,
+      "kxLatencyMs": 320,
+      "reads": [
+        {
+          "offsetMs": 1000,
+          "limit2Close": 59195,
+          "startTimeClose": 59195
+        },
+        {
+          "offsetMs": 2000,
+          "limit2Close": 59195,
+          "startTimeClose": 59195
+        },
+        {
+          "offsetMs": 3000,
+          "limit2Close": 59195,
+          "startTimeClose": 59195
+        },
+        {
+          "offsetMs": 5000,
+          "limit2Close": 59194.2,
+          "startTimeClose": 59194.2
+        },
+        {
+          "offsetMs": 8000,
+          "limit2Close": 59194.2,
+          "startTimeClose": 59194.2
+        },
+        {
+          "offsetMs": 13000,
+          "limit2Close": 59194.2,
+          "startTimeClose": 59194.2
+        },
+        {
+          "offsetMs": 21000,
+          "limit2Close": 59194.2,
+          "startTimeClose": 59194.2
+        },
+        {
+          "offsetMs": 34000,
+          "limit2Close": 59194.2,
+          "startTimeClose": 59194.2
+        }
+      ],
+      "settledClose": 59194.2,
+      "kxEqualsSettled": true,
+      "firstSettledOffsetMs": 5000
+    },
+    {
+      "openTimeUtc": "2026-11-29T00:56:00.000Z",
+      "openTime": 1795913760000,
+      "kxClose": 59202,
+      "kxLatencyMs": 64,
+      "reads": [
+        {
+          "offsetMs": 1000,
+          "limit2Close": 59200.5,
+          "startTimeClose": 59200.5
+        },
+        {
+          "offsetMs": 2000,
+          "limit2Close": 59200.5,
+          "startTimeClose": 59200.5
+        },
+        {
+          "offsetMs": 3000,
+          "limit2Close": 59200.5,
+          "startTimeClose": 59200.5
+        },
+        {
+          "offsetMs": 5000,
+          "limit2Close": 59200.5,
+          "startTimeClose": 59200.5
+        },
+        {
+          "offsetMs": 8000,
+          "limit2Close": 59202,
+          "startTimeClose": 59202
+        },
+        {
+          "offsetMs": 13000,
+          "limit2Close": 59202,
+          "startTimeClose": 59202
+        },
+        {
+          "offsetMs": 21000,
+          "limit2Close": 59202,
+          "startTimeClose": 59202
+        },
+        {
+          "offsetMs": 34000,
+          "limit2Close": 59202,
+          "startTimeClose": 59202
+        }
+      ],
+      "settledClose": 59202,
+      "kxEqualsSettled": true,
+      "firstSettledOffsetMs": 8000
+    }
+  ]
+}
