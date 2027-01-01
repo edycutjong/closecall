@@ -17,10 +17,10 @@
     "@evenrealities/even_hub_sdk": "0.0.16"
   },
   "devDependencies": {
-    "@evenrealities/evenhub-cli": "0.2.0",
+    "@evenrealities/evenhub-cli": "0.3.2",
     "@evenrealities/evenhub-simulator": "0.9.5",
     "typescript": "^5.9.3",
-    "vite": "^8.4.0",
+    "vite": "^8.4.6",
     "vitest": "^4.1.12"
   }
 }
